@@ -7,7 +7,9 @@ package copernic.cat.gestiovehicles.model;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import java.util.Date;
 
+@Document(collection = "agents")
 public class Agent {
 
     public enum Rol {
@@ -15,19 +17,20 @@ public class Agent {
         AGENT
     }
 
+    @Id
+    private String dni;
+    private Rol rol;
+    private Localitzacio localitzacio;
+    private boolean disponibilitat;
+    private Date dataAssignacio;
+    private String observacions;
 
-    private String DNI;                 
-    private Rol rol;                       
-    private Localitzacio localitzacio;   
-    private boolean disponibilitat;      
-    private java.util.Date dataAssignacio;
-    private String observacions;  
+    public Agent() {}
 
-
-    public Agent(String DNI, Rol rol, Localitzacio localitzacio,
-                 boolean disponibilitat, java.util.Date dataAssignacio,
+    public Agent(String dni, Rol rol, Localitzacio localitzacio,
+                 boolean disponibilitat, Date dataAssignacio,
                  String observacions) {
-        this.DNI = DNI;
+        this.dni = dni;
         this.rol = rol;
         this.localitzacio = localitzacio;
         this.disponibilitat = disponibilitat;
@@ -35,12 +38,12 @@ public class Agent {
         this.observacions = observacions;
     }
 
-    public String getDNI() {
-        return DNI;
+    public String getDni() {
+        return dni;
     }
 
-    public void setDNI(String DNI) {
-        this.DNI = DNI;
+    public void setDni(String dni) {
+        this.dni = dni;
     }
 
     public Rol getRol() {
@@ -67,11 +70,11 @@ public class Agent {
         this.disponibilitat = disponibilitat;
     }
 
-    public java.util.Date getDataAssignacio() {
+    public Date getDataAssignacio() {
         return dataAssignacio;
     }
 
-    public void setDataAssignacio(java.util.Date dataAssignacio) {
+    public void setDataAssignacio(Date dataAssignacio) {
         this.dataAssignacio = dataAssignacio;
     }
 
@@ -85,8 +88,8 @@ public class Agent {
 
     @Override
     public String toString() {
-        return "Agent {" +
-                "DNI='" + DNI + '\'' +
+        return "Agent{" +
+                "dni='" + dni + '\'' +
                 ", rol=" + rol +
                 ", localitzacio=" + localitzacio +
                 ", disponibilitat=" + disponibilitat +
