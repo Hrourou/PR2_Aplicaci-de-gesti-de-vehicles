@@ -6,63 +6,95 @@
 package copernic.cat.gestiovehicles.entities;
 
 import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.MappedSuperclass;
-import java.util.Date;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import java.time.LocalDate;
 
-@MappedSuperclass  // Marca la clase para que otras clases hereden sus campos
-public abstract class Usuari {
+@Entity
+public class Client extends Usuari {
 
-    @Id
-    private String dni; // PK
+    private String documentIdentificacio;
+    private LocalDate dataCaducitatDoc;
+    private String llicenciaConduir;
+    private LocalDate dataCaducitatLlicencia;
+    private String numTargetaCredit;
+    private String adrecaDomicili;
 
-    private String nom;
-    private String cognoms;
-    private String usuari;
-    private String contrasenya;
-    private String correuElectronic;
-    private String telefon;
-    private Date dataAlta;
+    @Enumerated(EnumType.STRING)
+    private Reputacio reputacio;
 
-    // Constructor vacío para JPA
-    public Usuari() {
+    public Client() {
+        super();
     }
 
-    // Constructor completo
-    public Usuari(String dni, String nom, String cognoms, String usuari, String contrasenya,
-                  String correuElectronic, String telefon, Date dataAlta) {
-        this.dni = dni;
-        this.nom = nom;
-        this.cognoms = cognoms;
-        this.usuari = usuari;
-        this.contrasenya = contrasenya;
-        this.correuElectronic = correuElectronic;
-        this.telefon = telefon;
-        this.dataAlta = dataAlta;
+    public Client(String dni, String nom, String cognoms,
+                  String documentIdentificacio, LocalDate dataCaducitatDoc,
+                  String llicenciaConduir, LocalDate dataCaducitatLlicencia,
+                  String numTargetaCredit, String adrecaDomicili,
+                  Reputacio reputacio) {
+        super(dni, nom, cognoms, null, null, null, null, null);
+        this.documentIdentificacio = documentIdentificacio;
+        this.dataCaducitatDoc = dataCaducitatDoc;
+        this.llicenciaConduir = llicenciaConduir;
+        this.dataCaducitatLlicencia = dataCaducitatLlicencia;
+        this.numTargetaCredit = numTargetaCredit;
+        this.adrecaDomicili = adrecaDomicili;
+        this.reputacio = reputacio;
     }
 
-    // Getters y setters
-    public String getDni() { return dni; }
-    public void setDni(String dni) { this.dni = dni; }
+    public String getDocumentIdentificacio() {
+        return documentIdentificacio;
+    }
 
-    public String getNom() { return nom; }
-    public void setNom(String nom) { this.nom = nom; }
+    public void setDocumentIdentificacio(String documentIdentificacio) {
+        this.documentIdentificacio = documentIdentificacio;
+    }
 
-    public String getCognoms() { return cognoms; }
-    public void setCognoms(String cognoms) { this.cognoms = cognoms; }
+    public LocalDate getDataCaducitatDoc() {
+        return dataCaducitatDoc;
+    }
 
-    public String getUsuari() { return usuari; }
-    public void setUsuari(String usuari) { this.usuari = usuari; }
+    public void setDataCaducitatDoc(LocalDate dataCaducitatDoc) {
+        this.dataCaducitatDoc = dataCaducitatDoc;
+    }
 
-    public String getContrasenya() { return contrasenya; }
-    public void setContrasenya(String contrasenya) { this.contrasenya = contrasenya; }
+    public String getLlicenciaConduir() {
+        return llicenciaConduir;
+    }
 
-    public String getCorreuElectronic() { return correuElectronic; }
-    public void setCorreuElectronic(String correuElectronic) { this.correuElectronic = correuElectronic; }
+    public void setLlicenciaConduir(String llicenciaConduir) {
+        this.llicenciaConduir = llicenciaConduir;
+    }
 
-    public String getTelefon() { return telefon; }
-    public void setTelefon(String telefon) { this.telefon = telefon; }
+    public LocalDate getDataCaducitatLlicencia() {
+        return dataCaducitatLlicencia;
+    }
 
-    public Date getDataAlta() { return dataAlta; }
-    public void setDataAlta(Date dataAlta) { this.dataAlta = dataAlta; }
+    public void setDataCaducitatLlicencia(LocalDate dataCaducitatLlicencia) {
+        this.dataCaducitatLlicencia = dataCaducitatLlicencia;
+    }
+
+    public String getNumTargetaCredit() {
+        return numTargetaCredit;
+    }
+
+    public void setNumTargetaCredit(String numTargetaCredit) {
+        this.numTargetaCredit = numTargetaCredit;
+    }
+
+    public String getAdrecaDomicili() {
+        return adrecaDomicili;
+    }
+
+    public void setAdrecaDomicili(String adrecaDomicili) {
+        this.adrecaDomicili = adrecaDomicili;
+    }
+
+    public Reputacio getReputacio() {
+        return reputacio;
+    }
+
+    public void setReputacio(Reputacio reputacio) {
+        this.reputacio = reputacio;
+    }
 }
