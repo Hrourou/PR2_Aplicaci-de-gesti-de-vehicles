@@ -75,7 +75,6 @@
 
     </dependencies>
 
-
     <build>
         <plugins>
             <!-- Compiler con Lombok -->

@@ -5,37 +5,25 @@
 
 package copernic.cat.gestiovehicles.model;
 
-import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Document;
-import java.util.Date;
+import jakarta.persistence.*;
 
-@Document(collection = "agents")
-public class Agent {
+@Entity
+@Table(name = "agents")
+public class Agent extends Usuaris {
 
-    public enum Rol {
-        ADMIN,
-        AGENT
+    @Column(unique = true, nullable = false)
+    private String dni;
+
+    private String telefon;
+
+    public Agent() {
+        super();
     }
 
-    @Id
-    private String dni;
-    private Rol rol;
-    private Localitzacio localitzacio;
-    private boolean disponibilitat;
-    private Date dataAssignacio;
-    private String observacions;
-
-    public Agent() {}
-
-    public Agent(String dni, Rol rol, Localitzacio localitzacio,
-                 boolean disponibilitat, Date dataAssignacio,
-                 String observacions) {
+    public Agent(String nom, String email, String password, Rol rol, String dni, String telefon) {
+        super(nom, email, password, rol);
         this.dni = dni;
-        this.rol = rol;
-        this.localitzacio = localitzacio;
-        this.disponibilitat = disponibilitat;
-        this.dataAssignacio = dataAssignacio;
-        this.observacions = observacions;
+        this.telefon = telefon;
     }
 
     public String getDni() {
@@ -46,55 +34,11 @@ public class Agent {
         this.dni = dni;
     }
 
-    public Rol getRol() {
-        return rol;
+    public String getTelefon() {
+        return telefon;
     }
 
-    public void setRol(Rol rol) {
-        this.rol = rol;
-    }
-
-    public Localitzacio getLocalitzacio() {
-        return localitzacio;
-    }
-
-    public void setLocalitzacio(Localitzacio localitzacio) {
-        this.localitzacio = localitzacio;
-    }
-
-    public boolean isDisponibilitat() {
-        return disponibilitat;
-    }
-
-    public void setDisponibilitat(boolean disponibilitat) {
-        this.disponibilitat = disponibilitat;
-    }
-
-    public Date getDataAssignacio() {
-        return dataAssignacio;
-    }
-
-    public void setDataAssignacio(Date dataAssignacio) {
-        this.dataAssignacio = dataAssignacio;
-    }
-
-    public String getObservacions() {
-        return observacions;
-    }
-
-    public void setObservacions(String observacions) {
-        this.observacions = observacions;
-    }
-
-    @Override
-    public String toString() {
-        return "Agent{" +
-                "dni='" + dni + '\'' +
-                ", rol=" + rol +
-                ", localitzacio=" + localitzacio +
-                ", disponibilitat=" + disponibilitat +
-                ", dataAssignacio=" + dataAssignacio +
-                ", observacions='" + observacions + '\'' +
-                '}';
+    public void setTelefon(String telefon) {
+        this.telefon = telefon;
     }
 }

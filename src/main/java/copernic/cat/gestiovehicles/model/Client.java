@@ -5,95 +5,48 @@
 
 package copernic.cat.gestiovehicles.model;
 
-import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Document;
-import java.time.LocalDate;
+import jakarta.persistence.*;
 
-@Document(collection = "clients")
-public class Client {
+@Entity
+@Table(name = "clients")
+public class Client extends Usuaris {
 
+    @Column(unique = true, nullable = false)
+    private String dni;
 
-
-    @Id
-    private String dni;  
-
-    private String nom;
-    private String cognoms;
-
-    private String documentIdentificacio;
-    private LocalDate dataCaducitatDoc;
-
-    private String llicenciaConduir;
-    private LocalDate dataCaducitatLlicencia;
-
+    private String adreca;
+    private String tipusLlicencia;
+    private boolean esPremium;
     private String numTargetaCredit;
 
-    private String adrecaDomicili;
-
-    private Reputacio reputacio;
-
-
-    public Client() {}
-
-    public Client(String dni, String nom, String cognoms, String documentIdentificacio,
-                  LocalDate dataCaducitatDoc, String llicenciaConduir, LocalDate dataCaducitatLlicencia,
-                  String numTargetaCredit, String adrecaDomicili, Reputacio reputacio) {
-        this.dni = dni;
-        this.nom = nom;
-        this.cognoms = cognoms;
-        this.documentIdentificacio = documentIdentificacio;
-        this.dataCaducitatDoc = dataCaducitatDoc;
-        this.llicenciaConduir = llicenciaConduir;
-        this.dataCaducitatLlicencia = dataCaducitatLlicencia;
-        this.numTargetaCredit = numTargetaCredit;
-        this.adrecaDomicili = adrecaDomicili;
-        this.reputacio = reputacio;
+    public Client() {
+        super();
     }
 
+    public Client(String nom, String email, String password, Rol rol,
+                  String dni, String adreca, String tipusLlicencia,
+                  boolean esPremium, String numTargetaCredit) {
+        super(nom, email, password, rol);
+        this.dni = dni;
+        this.adreca = adreca;
+        this.tipusLlicencia = tipusLlicencia;
+        this.esPremium = esPremium;
+        this.numTargetaCredit = numTargetaCredit;
+    }
 
+    // Getters i Setters
     public String getDni() { return dni; }
     public void setDni(String dni) { this.dni = dni; }
 
-    public String getNom() { return nom; }
-    public void setNom(String nom) { this.nom = nom; }
+    public String getAdreca() { return adreca; }
+    public void setAdreca(String adreca) { this.adreca = adreca; }
 
-    public String getCognoms() { return cognoms; }
-    public void setCognoms(String cognoms) { this.cognoms = cognoms; }
+    public String getTipusLlicencia() { return tipusLlicencia; }
+    public void setTipusLlicencia(String tipusLlicencia) { this.tipusLlicencia = tipusLlicencia; }
 
-    public String getDocumentIdentificacio() { return documentIdentificacio; }
-    public void setDocumentIdentificacio(String documentIdentificacio) { this.documentIdentificacio = documentIdentificacio; }
-
-    public LocalDate getDataCaducitatDoc() { return dataCaducitatDoc; }
-    public void setDataCaducitatDoc(LocalDate dataCaducitatDoc) { this.dataCaducitatDoc = dataCaducitatDoc; }
-
-    public String getLlicenciaConduir() { return llicenciaConduir; }
-    public void setLlicenciaConduir(String llicenciaConduir) { this.llicenciaConduir = llicenciaConduir; }
-
-    public LocalDate getDataCaducitatLlicencia() { return dataCaducitatLlicencia; }
-    public void setDataCaducitatLlicencia(LocalDate dataCaducitatLlicencia) { this.dataCaducitatLlicencia = dataCaducitatLlicencia; }
+    public boolean isEsPremium() { return esPremium; }
+    public void setEsPremium(boolean esPremium) { this.esPremium = esPremium; }
 
     public String getNumTargetaCredit() { return numTargetaCredit; }
     public void setNumTargetaCredit(String numTargetaCredit) { this.numTargetaCredit = numTargetaCredit; }
-
-    public String getAdrecaDomicili() { return adrecaDomicili; }
-    public void setAdrecaDomicili(String adrecaDomicili) { this.adrecaDomicili = adrecaDomicili; }
-
-    public Reputacio getReputacio() { return reputacio; }
-    public void setReputacio(Reputacio reputacio) { this.reputacio = reputacio; }
-
-    @Override
-    public String toString() {
-        return "Client{" +
-                "dni='" + dni + '\'' +
-                ", nom='" + nom + '\'' +
-                ", cognoms='" + cognoms + '\'' +
-                ", documentIdentificacio='" + documentIdentificacio + '\'' +
-                ", dataCaducitatDoc=" + dataCaducitatDoc +
-                ", llicenciaConduir='" + llicenciaConduir + '\'' +
-                ", dataCaducitatLlicencia=" + dataCaducitatLlicencia +
-                ", numTargetaCredit='" + numTargetaCredit + '\'' +
-                ", adrecaDomicili='" + adrecaDomicili + '\'' +
-                ", reputacio=" + reputacio +
-                '}';
-    }
 }
