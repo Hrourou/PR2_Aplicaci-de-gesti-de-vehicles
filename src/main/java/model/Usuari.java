@@ -3,15 +3,19 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 
-package copernic.cat.gestiovehicles.entities;
+package copernic.cat.gestiovehicles.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
 import java.time.LocalDate;
 
 @Entity
-public class Client extends Usuari {
+public class Usuari {
+
+    @Id
+    private String dni;
 
     private String documentIdentificacio;
     private LocalDate dataCaducitatDoc;
@@ -23,16 +27,18 @@ public class Client extends Usuari {
     @Enumerated(EnumType.STRING)
     private Reputacio reputacio;
 
-    public Client() {
-        super();
+
+    public Usuari() { 
     }
 
-    public Client(String dni, String nom, String cognoms,
+
+    public Usuari(String dni,
                   String documentIdentificacio, LocalDate dataCaducitatDoc,
                   String llicenciaConduir, LocalDate dataCaducitatLlicencia,
                   String numTargetaCredit, String adrecaDomicili,
                   Reputacio reputacio) {
-        super(dni, nom, cognoms, null, null, null, null, null);
+
+        this.dni = dni;
         this.documentIdentificacio = documentIdentificacio;
         this.dataCaducitatDoc = dataCaducitatDoc;
         this.llicenciaConduir = llicenciaConduir;
@@ -40,6 +46,15 @@ public class Client extends Usuari {
         this.numTargetaCredit = numTargetaCredit;
         this.adrecaDomicili = adrecaDomicili;
         this.reputacio = reputacio;
+    }
+
+
+    public String getDni() {
+        return dni;
+    }
+
+    public void setDni(String dni) {
+        this.dni = dni;
     }
 
     public String getDocumentIdentificacio() {

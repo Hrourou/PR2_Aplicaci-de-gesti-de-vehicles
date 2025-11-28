@@ -11,25 +11,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@RestController
-@RequestMapping("/vehicles")
+
 public class VehicleController {
 
-    private final VehicleService vehicleService;
-
-    public VehicleController(VehicleService vehicleService) {
-        this.vehicleService = vehicleService;
-    }
-
-    // GET /vehicles → devuelve lista de vehículos
-    @GetMapping
-    public List<Vehicle> getVehicles() {
-        return vehicleService.getAllVehicles();
-    }
-
-    // POST /vehicles → añade un vehículo
-    @PostMapping
-    public Vehicle addVehicle(@RequestBody Vehicle vehicle) {
-        return vehicleService.addVehicle(vehicle);
-    }
+ 
 }
