@@ -5,16 +5,17 @@
 
 package copernic.cat.gestiovehicles.model;
 
-import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Document;
+import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-@Document(collection = "reserves") 
+@Entity
+@Table(name = "reserves")
 public class Reserva {
 
     @Id
-    private String idReserva;  
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long idReserva;
 
     private LocalDate dataRecollida;
     private LocalTime horaRecollida;
@@ -25,14 +26,15 @@ public class Reserva {
     private String ubicacioRetorn;
 
     private Boolean milloraAsseguranca;
+
+    @Enumerated(EnumType.STRING)
     private EstatReserva estat;
 
     public Reserva() {}
 
-    public Reserva(String idReserva, LocalDate dataRecollida, LocalTime horaRecollida, String ubicacioRecollida,
+    public Reserva(LocalDate dataRecollida, LocalTime horaRecollida, String ubicacioRecollida,
                    LocalDate dataRetorn, LocalTime horaRetorn, String ubicacioRetorn,
                    Boolean milloraAsseguranca, EstatReserva estat) {
-        this.idReserva = idReserva;
         this.dataRecollida = dataRecollida;
         this.horaRecollida = horaRecollida;
         this.ubicacioRecollida = ubicacioRecollida;
@@ -43,11 +45,11 @@ public class Reserva {
         this.estat = estat;
     }
 
-    public String getIdReserva() {
+    public Long getIdReserva() {
         return idReserva;
     }
 
-    public void setIdReserva(String idReserva) {
+    public void setIdReserva(Long idReserva) {
         this.idReserva = idReserva;
     }
 
@@ -118,7 +120,7 @@ public class Reserva {
     @Override
     public String toString() {
         return "Reserva{" +
-                "idReserva='" + idReserva + '\'' +
+                "idReserva=" + idReserva +
                 ", dataRecollida=" + dataRecollida +
                 ", horaRecollida=" + horaRecollida +
                 ", ubicacioRecollida='" + ubicacioRecollida + '\'' +
