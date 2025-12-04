@@ -1,25 +1,21 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package copernic.cat.gestiovehicles.model;
 
-/**
- *
- * @author orjon
- */
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "administradors")
-public class Admin extends Usuaris {
+public class Admin extends Usuari {
 
-    public Admin() {
-        super();
+    @Column(nullable = false)
+    private boolean superAdmin = false;
+
+    public Admin() {}
+
+    public boolean isSuperAdmin() {
+        return superAdmin;
     }
 
-    public Admin(String nom, String email, String password, Rol rol) {
-        super(nom, email, password, rol);
+    public void setSuperAdmin(boolean superAdmin) {
+        this.superAdmin = superAdmin;
     }
 }
