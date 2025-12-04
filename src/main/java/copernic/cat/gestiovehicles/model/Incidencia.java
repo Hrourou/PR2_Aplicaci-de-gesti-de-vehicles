@@ -5,26 +5,32 @@
 
 package copernic.cat.gestiovehicles.model;
 
-import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Document;
+import jakarta.persistence.*;
 import java.time.LocalDate;
 
-@Document(collection = "incidencies") 
+@Entity
+@Table(name = "incidencies")
 public class Incidencia {
 
     @Id
-    private String idIncidencia; 
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long idIncidencia;
+
     private String descripcio;
+
     private LocalDate data;
+
     private Float cost;
+
+    @Enumerated(EnumType.STRING)
     private EstatIncidencia estat;
+
     private String documentsAdjunts;
 
     public Incidencia() {}
 
-    public Incidencia(String idIncidencia, String descripcio, LocalDate data, Float cost,
+    public Incidencia(String descripcio, LocalDate data, Float cost,
                       EstatIncidencia estat, String documentsAdjunts) {
-        this.idIncidencia = idIncidencia;
         this.descripcio = descripcio;
         this.data = data;
         this.cost = cost;
@@ -32,11 +38,11 @@ public class Incidencia {
         this.documentsAdjunts = documentsAdjunts;
     }
 
-    public String getIdIncidencia() {
+    public Long getIdIncidencia() {
         return idIncidencia;
     }
 
-    public void setIdIncidencia(String idIncidencia) {
+    public void setIdIncidencia(Long idIncidencia) {
         this.idIncidencia = idIncidencia;
     }
 
@@ -83,7 +89,7 @@ public class Incidencia {
     @Override
     public String toString() {
         return "Incidencia{" +
-                "idIncidencia='" + idIncidencia + '\'' +
+                "idIncidencia=" + idIncidencia +
                 ", descripcio='" + descripcio + '\'' +
                 ", data=" + data +
                 ", cost=" + cost +
