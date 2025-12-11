@@ -2,17 +2,67 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-
 package copernic.cat.gestiovehicles.controller;
 
 import copernic.cat.gestiovehicles.model.Vehicle;
+import copernic.cat.gestiovehicles.model.VehicleFoto;
+import copernic.cat.gestiovehicles.repository.VehicleFotoRepository;
+import copernic.cat.gestiovehicles.repository.VehicleRepository;
 import copernic.cat.gestiovehicles.service.VehicleService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
-
-
+@Controller
+@RequestMapping("/vehicles")
 public class VehicleController {
 
- 
+    @Autowired
+    private VehicleFotoRepository vehicleFotoRepository;
+
+    @Autowired
+    private VehicleRepository vehicleRepository;
+
+    private final VehicleService service;
+
+    public VehicleController(VehicleService service) {
+        this.service = service;
+    }
+
+    @GetMapping("/nou")
+    public String mostrarFormulari(Model model) {
+        model.addAttribute("vehicle", new Vehicle());
+        return "vehicle-form"; // thymeleaf template
+    }
+
+    @PostMapping("/guardar")
+    public String guardarVehicle(
+            @ModelAttribute Vehicle vehicle,
+            @RequestParam("imageFile") MultipartFile imageFile) {
+
+        vehicleRepository.save(vehicle);
+
+        if (!imageFile.isEmpty()) {
+            try {
+                VehicleFoto foto = new VehicleFoto();
+
+                // Relación con el vehículo
+                foto.setVehicle(vehicle);
+
+                // Datos de la imagen
+                foto.setContentType(imageFile.getContentType());
+                foto.setImageData(imageFile.getBytes());
+
+                vehicleFotoRepository.save(foto);
+
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+
+        return "redirect:/vehicles/llista";
+    }
+
 }

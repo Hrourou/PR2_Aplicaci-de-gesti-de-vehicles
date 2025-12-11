@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "administradors")
-public class Admin extends Usuari {
+public class Admin extends Usuaris {
 
     @Column(nullable = false)
     private boolean superAdmin = false;

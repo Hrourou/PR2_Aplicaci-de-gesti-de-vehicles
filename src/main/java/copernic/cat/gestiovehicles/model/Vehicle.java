@@ -21,7 +21,7 @@ public class Vehicle {
     private int kmLimit;
     private int minDiesLloguer;
     private int maxDiesLloguer;
-    private double fiançaStandard;
+    private double fiansaStandard;
 
     // Datos privados
     @ElementCollection
@@ -117,12 +117,12 @@ public class Vehicle {
         this.maxDiesLloguer = maxDiesLloguer;
     }
 
-    public double getFiançaStandard() {
-        return fiançaStandard;
+    public double getFiansaStandard() {
+        return fiansaStandard;
     }
 
-    public void setFiançaStandard(double fiançaStandard) {
-        this.fiançaStandard = fiançaStandard;
+    public void setFiansaStandard(double fiançaStandard) {
+        this.fiansaStandard = fiançaStandard;
     }
 
     public List<String> getFotos() {

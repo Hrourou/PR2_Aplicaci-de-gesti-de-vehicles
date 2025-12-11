@@ -1,14 +1,14 @@
 package copernic.cat.gestiovehicles.model;
 
 import copernic.cat.gestiovehicles.model.Reserva;
-import copernic.cat.gestiovehicles.model.Usuari;
+import copernic.cat.gestiovehicles.model.Usuaris;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
 @Table(name = "clients")
-public class Client extends Usuari {
+public class Client extends Usuaris {
 
     @Column(nullable = false)
     private String telefon;
