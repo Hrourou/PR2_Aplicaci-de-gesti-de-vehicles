@@ -19,7 +19,7 @@ public class VehicleFoto {
     private Long id;
 
     @Lob
-    @Column(columnDefinition = "LONGBLOB", nullable = false)
+    @Column(name="image_data", columnDefinition = "LONGBLOB", nullable = false)
     private byte[] imageData;
 
     @Column(nullable = false)
@@ -29,13 +29,8 @@ public class VehicleFoto {
     @JoinColumn(name = "vehicle_matricula", nullable = false)
     private Vehicle vehicle;
 
-    // Getters y setters
     public Long getId() {
         return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     public byte[] getImageData() {
@@ -61,5 +56,5 @@ public class VehicleFoto {
     public void setVehicle(Vehicle vehicle) {
         this.vehicle = vehicle;
     }
-
 }
+

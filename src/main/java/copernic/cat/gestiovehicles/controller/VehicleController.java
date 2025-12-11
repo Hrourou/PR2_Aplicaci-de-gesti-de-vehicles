@@ -9,9 +9,11 @@ import copernic.cat.gestiovehicles.model.VehicleFoto;
 import copernic.cat.gestiovehicles.repository.VehicleFotoRepository;
 import copernic.cat.gestiovehicles.repository.VehicleRepository;
 import copernic.cat.gestiovehicles.service.VehicleService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -39,8 +41,19 @@ public class VehicleController {
 
     @PostMapping("/guardar")
     public String guardarVehicle(
-            @ModelAttribute Vehicle vehicle,
-            @RequestParam("imageFile") MultipartFile imageFile) {
+            @Valid @ModelAttribute("vehicle") Vehicle vehicle,
+            BindingResult result,
+            @RequestParam("imageFile") MultipartFile imageFile,
+            Model model) {
+
+        if (result.hasErrors()) {
+            return "vehicle-form";
+        }
+        
+        if (vehicleRepository.existsById(vehicle.getMatricula())) {
+            model.addAttribute("errorMatricula", "La matrícula ja està registrada");
+            return "vehicle-form";
+        }
 
         vehicleRepository.save(vehicle);
 
