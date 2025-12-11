@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "agents")
-public class Agent extends Usuari {
+public class Agent extends Usuaris {
 
     @Column(nullable = false)
     private String oficina;
