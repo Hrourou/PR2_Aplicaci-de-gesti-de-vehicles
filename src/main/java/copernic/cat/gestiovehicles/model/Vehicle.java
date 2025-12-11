@@ -1,6 +1,8 @@
 package copernic.cat.gestiovehicles.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,11 +12,13 @@ public class Vehicle {
 
     @Id
     @Column(length = 10, nullable = false)
+    @Size(max = 10, message = "La matrícula no pot tenir més de 10 caràcters")
+    @NotBlank(message = "La matrícula es obligatoria")
     private String matricula; // PK
 
     // Datos comerciales
-    private String tipus; // coche, moto, bici...
-    private String motor; // eléctrico, híbrido...
+    private String tipus;
+    private String motor;
     private int potencia;
     private String color;
     private double preuHora;
@@ -23,12 +27,7 @@ public class Vehicle {
     private int maxDiesLloguer;
     private double fiansaStandard;
 
-    // Datos privados
-    @ElementCollection
-    @CollectionTable(name = "vehicle_fotos", joinColumns = @JoinColumn(name = "vehicle_matricula"))
-    @Column(name = "foto_path")
-    private List<String> fotos = new ArrayList<>();
-
+    // Documentos simples (si quieres seguir usando rutas)
     @ElementCollection
     @CollectionTable(name = "vehicle_documents", joinColumns = @JoinColumn(name = "vehicle_matricula"))
     @Column(name = "document_path")
@@ -41,8 +40,8 @@ public class Vehicle {
     @OneToMany(mappedBy = "vehicle", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Reserva> reserves = new ArrayList<>();
 
-    // Constructors
-    public Vehicle() {}
+    public Vehicle() {
+    }
 
     // Getters y setters
     public String getMatricula() {
@@ -121,16 +120,8 @@ public class Vehicle {
         return fiansaStandard;
     }
 
-    public void setFiansaStandard(double fiançaStandard) {
-        this.fiansaStandard = fiançaStandard;
-    }
-
-    public List<String> getFotos() {
-        return fotos;
-    }
-
-    public void setFotos(List<String> fotos) {
-        this.fotos = fotos;
+    public void setFiansaStandard(double fiansaStandard) {
+        this.fiansaStandard = fiansaStandard;
     }
 
     public List<String> getDocuments() {
