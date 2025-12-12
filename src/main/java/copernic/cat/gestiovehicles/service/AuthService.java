@@ -19,24 +19,19 @@ public class AuthService {
 
         System.out.println("🟪 [AuthService] Buscando usuario por email: " + email);
 
-        Usuaris user = usuariRepo.findByEmail(email);
-
-        System.out.println("🟪 [AuthService] Resultado de findByEmail: " + user);
+        Usuaris user = usuariRepo.findByEmail(email); //Cridael repositori per trobar un usuari amb aquest email
 
         if (user == null) {
-            System.out.println("❌ [AuthService] Usuario no encontrado");
+            System.out.println("Usuari no trobat");
             return null;
         }
-
-        System.out.println("🟨 [AuthService] Password BD: " + user.getPassword());
-        System.out.println("🟨 [AuthService] Password enviada: " + password);
 
         if (!user.getPassword().equals(password)) {
-            System.out.println("❌ [AuthService] Contraseña incorrecta");
+            System.out.println("Contrasenya incorrecta");
             return null;
         }
 
-        System.out.println("✅ [AuthService] Login correcto");
+        System.out.println("Login correcte");
         return user;
     }
 

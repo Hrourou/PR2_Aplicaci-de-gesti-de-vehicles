@@ -15,14 +15,12 @@ import org.springframework.web.bind.annotation.RequestParam;
  *
  * @author bharr
  */
-
 @Controller
 @RequestMapping("/vehicles") //Totes rutes han de tenir un /vehicles primer.
 public class LoginController {
 
     @Autowired
     private AuthService authService;
-
 
     @GetMapping("/login")
     public String loginForm() {
@@ -31,29 +29,24 @@ public class LoginController {
 
     /*
     Rep l'email i password i els envia a authService
-    */
+     */
     @PostMapping("/login")
-public String login(
-        @RequestParam String email,
-        @RequestParam String password,
-        HttpSession session,
-        Model model) {
+    public String login(
+            @RequestParam String email,
+            @RequestParam String password,
+            HttpSession session,
+            Model model) {
 
-    System.out.println("🟦 [LOGIN] Email recibido: " + email);
-    System.out.println("🟦 [LOGIN] Password recibida: " + password);
+        Usuaris user = authService.login(email, password); //Comprova si l'usuari es real o no
 
-    Usuaris user = authService.login(email, password); //Comprova si l'usuari es real o no
+        if (user == null) {
+            model.addAttribute("error", "Credencials incorrectes");
+            return "login";
+        }
 
-    System.out.println("🟩 [LOGIN] Usuario retornado por AuthService: " + user);
-
-    if (user == null) {
-        model.addAttribute("error", "Credencials incorrectes");
-        return "login";
+        session.setAttribute("usuari", user); //Guarda l'usuari 
+        return "redirect:/vehicles/nou";
     }
-
-    session.setAttribute("usuari", user); //Guarda l'usuari 
-    return "redirect:/vehicles/nou";
-}
 
 }
 
