@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <title>Alta Vehícle</title>
+
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+            const inputMatricula = document.querySelector("input[name='matricula']");
+
+            inputMatricula.addEventListener("invalid", function () {
+            // Cambia el mensaje del navegador al que quieras
+            this.setCustomValidity("El format de matrícula és incorrecte. Format vàlid: 1234ABC");
+            });
+
+            inputMatricula.addEventListener("input", function () {
+            // Limpia el mensaje cuando el usuario empieza a escribir
+            this.setCustomValidity("");
+            });
+            });
+        </script>
+    </head>
+    <body class="bg-light">
+
+        <div class="container mt-5">
+            <h2 class="mb-4">Registrar Vehicle</h2>
+            <div th:if="${errorMatricula}" class="alert alert-danger">
+                <p th:text="${errorMatricula}"></p>
+            </div>
+
+            <!-- FORMULARIO ÚNICO CORRECTO -->
+            <form th:action="@{/vehicles/guardar}" 
+                  th:object="${vehicle}" 
+                  method="post"
+                  enctype="multipart/form-data"
+                  class="card p-4 shadow">
+
+                <!-- DATOS DEL VEHÍCULO -->
+                <h4 class="mb-3">Dades del Vehícle</h4>
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label>Matrícula</label>
+                        <input type="text" 
+                               class="form-control" 
+                               th:field="*{matricula}" 
+                               maxlength="10"
+                               pattern="[0-9]{4}[A-Za-z]{3}" 
+                               required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label>Tipus / Model</label>
+                        <input type="text" class="form-control" th:field="*{tipus}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label>Color</label>
+                        <input type="text" class="form-control" th:field="*{color}">
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label>Potència (CV)</label>
+                        <input type="number" class="form-control" th:field="*{potencia}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label>Preu per hora (€)</label>
+                        <input type="number" step="0.01" class="form-control" th:field="*{preuHora}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label>Fiança (€)</label>
+                        <input type="number" step="0.01" class="form-control" th:field="*{fiansaStandard}">
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label>Límit de Quilòmetres</label>
+                        <input type="number" class="form-control" th:field="*{kmLimit}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label>Dies mínims</label>
+                        <input type="number" class="form-control" th:field="*{minDiesLloguer}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label>Dies màxims</label>
+                        <input type="number" class="form-control" th:field="*{maxDiesLloguer}">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label>Comentari privat (només agents/admin)</label>
+                    <textarea class="form-control" th:field="*{comentariPrivat}" rows="3"></textarea>
+                </div>
+
+                <!-- INPUT DE IMAGEN -->
+                <div class="mb-3">
+                    <label>Imatge del vehicle</label>
+                    <input type="file" name="imageFile" accept="image/*" class="form-control">
+                </div>
+
+                <!-- BOTONES -->
+                <button type="submit" class="btn btn-primary mt-3">Guardar Vehícle</button>
+                <a th:href="@{/vehicles/llista}" class="btn btn-secondary mt-3">Cancelar</a>
+
+            </form>
+        </div>
+
+    </body>
+</html>

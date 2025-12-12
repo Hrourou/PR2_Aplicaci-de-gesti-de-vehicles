@@ -9,10 +9,17 @@ import copernic.cat.gestiovehicles.model.Vehicle;
 import copernic.cat.gestiovehicles.repository.VehicleRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
-
+@Service
 public class VehicleService {
 
+    private final VehicleRepository repo;
 
+    public VehicleService(VehicleRepository repo) {
+        this.repo = repo;
+    }
+
+    public Vehicle guardar(Vehicle vehicle) {
+        return repo.save(vehicle);
+    }
 }
+

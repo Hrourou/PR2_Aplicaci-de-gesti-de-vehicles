@@ -4,15 +4,15 @@
  */
 
 package copernic.cat.gestiovehicles.model;
+import jakarta.persistence.*;
 
-import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Document;
-
-@Document(collection = "localitzacions")
+@Entity
+@Table(name = "localitzacion")
 public class Localitzacio {
 
     @Id
     private String codiPostal; 
+    
     private String nom;
     private String adreça;
     private String ciutat;
