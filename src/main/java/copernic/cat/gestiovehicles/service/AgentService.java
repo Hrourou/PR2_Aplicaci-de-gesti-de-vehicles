@@ -1,0 +1,38 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package copernic.cat.gestiovehicles.service;
+
+import copernic.cat.gestiovehicles.model.Agent;
+import copernic.cat.gestiovehicles.repository.AgentRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+
+/**
+ *
+ * @author HAMZA
+ */
+public class AgentService {
+    private final AgentRepository agentRepository;
+
+    public AgentService(AgentRepository agentRepository) {
+        this.agentRepository = agentRepository;
+    }
+
+    public Agent guardar(Agent agent) {
+        return agentRepository.save(agent);
+    }
+
+    public List<Agent> llistar() {
+        return agentRepository.findAll();
+    }
+}
+
+
+
+
+
