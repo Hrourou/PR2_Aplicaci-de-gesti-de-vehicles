@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <body>
+
+        <h2>Inici de sessió</h2>
+
+        <form th:action="@{/vehicles/login}" method="post">
+            <label>Email:</label>
+            <input type="text" name="email" required>
+
+            <label>Contrasenya:</label>
+            <input type="password" name="password" required>
+
+            <button type="submit">Entrar</button>
+
+            <p style="color:red" th:if="${error}" th:text="${error}"></p>
+        </form>
+
+    </body>
+</html>
+

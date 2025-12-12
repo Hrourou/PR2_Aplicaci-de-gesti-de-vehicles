@@ -15,7 +15,7 @@ import jakarta.validation.constraints.NotBlank;
 @Entity
 @Table(name = "usuaris")
 @Inheritance(strategy = InheritanceType.JOINED)
-public abstract class Usuaris {
+public class Usuaris {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
