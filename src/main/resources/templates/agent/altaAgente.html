@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alta d'Agent</title>
+    <link rel="stylesheet" th:href="@{/css/altaAgente.css}">
+</head>
+<body>
+
+<h2>Donar d'alta un agent</h2>
+
+<form th:action="@{/agents/guardar}" th:object="${agent}" method="post">
+
+    <label>Nom:</label>
+    <input type="text" th:field="*{nom}" required><br>
+
+    <label>Email:</label>
+    <input type="email" th:field="*{email}" required><br>
+
+    <label>Contrasenya:</label>
+    <input type="password" th:field="*{password}" required><br>
+
+    <label>Oficina:</label>
+    <input type="text" th:field="*{oficina}" required><br>
+
+    <button type="submit">Guardar</button>
+</form>
+
+</body>
+</html>
