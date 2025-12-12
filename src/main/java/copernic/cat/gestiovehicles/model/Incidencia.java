@@ -3,10 +3,16 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 
+
+
 package copernic.cat.gestiovehicles.model;
 
 import jakarta.persistence.*;
-import java.time.LocalDate;
+import org.springframework.web.multipart.MultipartFile;
+import java.util.Date;
+import java.util.List;
+
+
 
 @Entity
 @Table(name = "incidencies")
@@ -16,85 +22,53 @@ public class Incidencia {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idIncidencia;
 
+    private String vehicleId;
     private String descripcio;
-
-    private LocalDate data;
-
-    private Float cost;
+    private String documentsAdjunts;
+    private String responsabilitat;
+    private String tipus;
 
     @Enumerated(EnumType.STRING)
-    private EstatIncidencia estat;
+    private Estat estat;
 
-    private String documentsAdjunts;
+    private Float cost;
+    private Date data;
 
-    public Incidencia() {}
+    @Transient
+    private List<MultipartFile> fotos;
 
-    public Incidencia(String descripcio, LocalDate data, Float cost,
-                      EstatIncidencia estat, String documentsAdjunts) {
-        this.descripcio = descripcio;
-        this.data = data;
-        this.cost = cost;
-        this.estat = estat;
-        this.documentsAdjunts = documentsAdjunts;
-    }
+  
+    public Long getIdIncidencia() { return idIncidencia; }
+    public void setIdIncidencia(Long idIncidencia) { this.idIncidencia = idIncidencia; }
 
-    public Long getIdIncidencia() {
-        return idIncidencia;
-    }
+    public String getVehicleId() { return vehicleId; }
+    public void setVehicleId(String vehicleId) { this.vehicleId = vehicleId; }
 
-    public void setIdIncidencia(Long idIncidencia) {
-        this.idIncidencia = idIncidencia;
-    }
+    public String getDescripcio() { return descripcio; }
+    public void setDescripcio(String descripcio) { this.descripcio = descripcio; }
 
-    public String getDescripcio() {
-        return descripcio;
-    }
+    public String getDocumentsAdjunts() { return documentsAdjunts; }
+    public void setDocumentsAdjunts(String documentsAdjunts) { this.documentsAdjunts = documentsAdjunts; }
 
-    public void setDescripcio(String descripcio) {
-        this.descripcio = descripcio;
-    }
+    public String getResponsabilitat() { return responsabilitat; }
+    public void setResponsabilitat(String responsabilitat) { this.responsabilitat = responsabilitat; }
 
-    public LocalDate getData() {
-        return data;
-    }
+    public String getTipus() { return tipus; }
+    public void setTipus(String tipus) { this.tipus = tipus; }
 
-    public void setData(LocalDate data) {
-        this.data = data;
-    }
+    public Estat getEstat() { return estat; }
+    public void setEstat(Estat estat) { this.estat = estat; }
 
-    public Float getCost() {
-        return cost;
-    }
+    public Float getCost() { return cost; }
+    public void setCost(Float cost) { this.cost = cost; }
 
-    public void setCost(Float cost) {
-        this.cost = cost;
-    }
+    public Date getData() { return data; }
+    public void setData(Date data) { this.data = data; }
 
-    public EstatIncidencia getEstat() {
-        return estat;
-    }
+    public List<MultipartFile> getFotos() { return fotos; }
+    public void setFotos(List<MultipartFile> fotos) { this.fotos = fotos; }
 
-    public void setEstat(EstatIncidencia estat) {
-        this.estat = estat;
-    }
-
-    public String getDocumentsAdjunts() {
-        return documentsAdjunts;
-    }
-
-    public void setDocumentsAdjunts(String documentsAdjunts) {
-        this.documentsAdjunts = documentsAdjunts;
-    }
-
-    @Override
-    public String toString() {
-        return "Incidencia{" +
-                "idIncidencia=" + idIncidencia +
-                ", descripcio='" + descripcio + '\'' +
-                ", data=" + data +
-                ", cost=" + cost +
-                ", estat=" + estat +
-                ", documentsAdjunts='" + documentsAdjunts + '\'' +
-                '}';
+    public enum Estat {
+        EnCurs, Oberta, Tancada
     }
 }
