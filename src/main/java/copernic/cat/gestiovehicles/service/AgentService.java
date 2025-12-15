@@ -26,6 +26,9 @@ public class AgentService {
     public Agent guardar(Agent agent) {
         return agentRepository.save(agent);
     }
+    public List<Agent> llistarAgents() {
+        return agentRepository.findAll();
+    }
 
     public List<Agent> llistar() {
         return agentRepository.findAll();
