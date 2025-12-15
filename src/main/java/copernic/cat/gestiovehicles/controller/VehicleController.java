@@ -49,6 +49,8 @@ public class VehicleController {
         if (result.hasErrors()) {
             return "vehicle-form";
         }
+        //Forçar les majuscules a la matricula
+        vehicle.setMatricula(vehicle.getMatricula().toUpperCase());
 
         if (vehicleRepository.existsById(vehicle.getMatricula())) {
             model.addAttribute("errorMatricula", "La matrícula ja està registrada");
