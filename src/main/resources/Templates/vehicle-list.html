@@ -1,0 +1,61 @@
+
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Llistat de Vehicles</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+
+    <!-- Capçalera -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Llistat de Vehicles</h2>
+        <a th:href="@{/vehicles/nou}" class="btn btn-primary">
+            Nou vehicle
+        </a>
+    </div>
+
+    <!-- Taula -->
+    <div class="card shadow">
+        <table class="table table-striped mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Matrícula</th>
+                    <th>Tipus</th>
+                    <th>Color</th>
+                    <th>Potència</th>
+                    <th>Preu / hora (€)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="v : ${vehicles}">
+                    <td th:text="${v.matricula}"></td>
+                    <td th:text="${v.tipus}"></td>
+                    <td th:text="${v.color}"></td>
+                    <td th:text="${v.potencia}"></td>
+                    <td th:text="${v.preuHora}"></td>
+                </tr>
+
+                <!-- Quan no hi ha vehicles -->
+                <tr th:if="${#lists.isEmpty(vehicles)}">
+                    <td colspan="5" class="text-center text-muted">
+                        No hi ha vehicles registrats
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>
+

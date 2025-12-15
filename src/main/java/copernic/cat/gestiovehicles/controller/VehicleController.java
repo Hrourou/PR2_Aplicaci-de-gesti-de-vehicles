@@ -49,7 +49,7 @@ public class VehicleController {
         if (result.hasErrors()) {
             return "vehicle-form";
         }
-        
+
         if (vehicleRepository.existsById(vehicle.getMatricula())) {
             model.addAttribute("errorMatricula", "La matrícula ja està registrada");
             return "vehicle-form";
@@ -75,7 +75,13 @@ public class VehicleController {
             }
         }
 
-        return "redirect:/vehicles/llista";
+        return "redirect:/vehicles";
+    }
+
+    @GetMapping
+    public String llistarVehicles(Model model) {
+        model.addAttribute("vehicles", vehicleRepository.findAll());
+        return "vehicle-list";
     }
 
 }
