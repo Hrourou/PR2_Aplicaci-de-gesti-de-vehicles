@@ -1,0 +1,52 @@
+package copernic.cat.gestiovehicles.controller;
+
+import copernic.cat.gestiovehicles.model.Agent;
+import copernic.cat.gestiovehicles.model.Usuaris;
+import copernic.cat.gestiovehicles.service.AgentService;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+
+import org.springframework.validation.BindingResult;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+
+/**
+ *
+ * @author HAMZA
+ */
+
+@Controller
+@RequestMapping("/agents")
+public class AgentController {
+
+    private final AgentService agentService;
+
+    public AgentController(AgentService agentService) {
+        this.agentService = agentService;
+    }
+
+    @GetMapping("/alta")
+    public String formulariAlta(Model model) {
+        model.addAttribute("agent", new Agent());
+        return "agent/alta";
+    }
+
+    @PostMapping("/guardar")
+    public String guardar(@ModelAttribute Agent agent) {
+
+        // asignar el rol
+        agent.setRol(Usuaris.Rol.AGENT);
+
+        //  Guardar en BD
+        agentService.guardar(agent);
+
+        //  Redirigir a una página que creare luego
+        return "redirect:/agents/llista";
+    }
+}
