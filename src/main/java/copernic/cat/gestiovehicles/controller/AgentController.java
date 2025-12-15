@@ -39,14 +39,14 @@ public class AgentController {
 
     @PostMapping("/guardar")
     public String guardar(@ModelAttribute Agent agent) {
-        agent.setRol(Usuaris.Rol.AGENT);
-        agentService.guardar(agent);
-        return "redirect:/agents/llista";
-    }
 
-    @GetMapping("/llista")
-    public String llistarAgents(Model model) {
-        model.addAttribute("agents", agentService.llistar());
-        return "agent/llista";
+        // asignar el rol
+        agent.setRol(Usuaris.Rol.AGENT);
+
+        //  Guardar en BD
+        agentService.guardar(agent);
+
+        //  Redirigir a una página que creare luego
+        return "redirect:/agents/llista";
     }
 }
