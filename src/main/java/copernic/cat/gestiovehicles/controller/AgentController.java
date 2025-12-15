@@ -36,6 +36,12 @@ public class AgentController {
         model.addAttribute("agent", new Agent());
         return "agent/alta";
     }
+    @GetMapping("/llista")
+    public String llistarAgents(Model model) {
+        model.addAttribute("agents", agentService.llistar());
+        return "agent/llista";
+    }
+
 
     @PostMapping("/guardar")
     public String guardar(@ModelAttribute Agent agent) {

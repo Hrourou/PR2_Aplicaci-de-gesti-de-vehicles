@@ -8,6 +8,8 @@ h2 {
     text-align: center;
     color: #333;
     margin-bottom: 30px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #007bff;  /* AZUL - línea debajo del título */
 }
 
 form {
@@ -40,13 +42,13 @@ input[type="password"] {
 
 input:focus {
     outline: none;
-    border-color: #0000FF;
-    box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+    border-color: #007bff;  /* AZUL - color del borde al enfocar */
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.2);  /* AZUL - sombra suave */
 }
 
 button {
     width: 100%;
-    background-color: #0000FF;
+    background-color: #007bff;  
     color: white;
     padding: 12px;
     border: none;
@@ -58,5 +60,5 @@ button {
 }
 
 button:hover {
-    background-color: #0084FF;
+    background-color: #0069d9;  
 }
