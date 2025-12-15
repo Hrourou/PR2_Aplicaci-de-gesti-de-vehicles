@@ -41,6 +41,12 @@ public class AgentController {
         model.addAttribute("agents", agentService.llistar());
         return "agent/llista";
     }
+    @GetMapping("/eliminar/{id}")
+    public String eliminarAgent(@PathVariable Long id) {
+        agentService.eliminar(id);
+        return "redirect:/agents/llista";
+    }
+
 
 
     @PostMapping("/guardar")

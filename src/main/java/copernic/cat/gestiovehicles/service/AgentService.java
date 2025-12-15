@@ -29,6 +29,9 @@ public class AgentService {
     public List<Agent> llistarAgents() {
         return agentRepository.findAll();
     }
+    public void eliminar(Long id) {
+    agentRepository.deleteById(id);
+}
 
 
     public List<Agent> llistar() {
