@@ -3,16 +3,10 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 
-
-
 package copernic.cat.gestiovehicles.model;
 
 import jakarta.persistence.*;
-import org.springframework.web.multipart.MultipartFile;
-import java.util.Date;
-import java.util.List;
-
-
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "incidencies")
@@ -22,53 +16,85 @@ public class Incidencia {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idIncidencia;
 
-    private String vehicleId;
     private String descripcio;
-    private String documentsAdjunts;
-    private String responsabilitat;
-    private String tipus;
 
-    @Enumerated(EnumType.STRING)
-    private Estat estat;
+    private LocalDate data;
 
     private Float cost;
-    private Date data;
 
-    @Transient
-    private List<MultipartFile> fotos;
+    @Enumerated(EnumType.STRING)
+    private EstatIncidencia estat;
 
-  
-    public Long getIdIncidencia() { return idIncidencia; }
-    public void setIdIncidencia(Long idIncidencia) { this.idIncidencia = idIncidencia; }
+    private String documentsAdjunts;
 
-    public String getVehicleId() { return vehicleId; }
-    public void setVehicleId(String vehicleId) { this.vehicleId = vehicleId; }
+    public Incidencia() {}
 
-    public String getDescripcio() { return descripcio; }
-    public void setDescripcio(String descripcio) { this.descripcio = descripcio; }
+    public Incidencia(String descripcio, LocalDate data, Float cost,
+                      EstatIncidencia estat, String documentsAdjunts) {
+        this.descripcio = descripcio;
+        this.data = data;
+        this.cost = cost;
+        this.estat = estat;
+        this.documentsAdjunts = documentsAdjunts;
+    }
 
-    public String getDocumentsAdjunts() { return documentsAdjunts; }
-    public void setDocumentsAdjunts(String documentsAdjunts) { this.documentsAdjunts = documentsAdjunts; }
+    public Long getIdIncidencia() {
+        return idIncidencia;
+    }
 
-    public String getResponsabilitat() { return responsabilitat; }
-    public void setResponsabilitat(String responsabilitat) { this.responsabilitat = responsabilitat; }
+    public void setIdIncidencia(Long idIncidencia) {
+        this.idIncidencia = idIncidencia;
+    }
 
-    public String getTipus() { return tipus; }
-    public void setTipus(String tipus) { this.tipus = tipus; }
+    public String getDescripcio() {
+        return descripcio;
+    }
 
-    public Estat getEstat() { return estat; }
-    public void setEstat(Estat estat) { this.estat = estat; }
+    public void setDescripcio(String descripcio) {
+        this.descripcio = descripcio;
+    }
 
-    public Float getCost() { return cost; }
-    public void setCost(Float cost) { this.cost = cost; }
+    public LocalDate getData() {
+        return data;
+    }
 
-    public Date getData() { return data; }
-    public void setData(Date data) { this.data = data; }
+    public void setData(LocalDate data) {
+        this.data = data;
+    }
 
-    public List<MultipartFile> getFotos() { return fotos; }
-    public void setFotos(List<MultipartFile> fotos) { this.fotos = fotos; }
+    public Float getCost() {
+        return cost;
+    }
 
-    public enum Estat {
-        EnCurs, Oberta, Tancada
+    public void setCost(Float cost) {
+        this.cost = cost;
+    }
+
+    public EstatIncidencia getEstat() {
+        return estat;
+    }
+
+    public void setEstat(EstatIncidencia estat) {
+        this.estat = estat;
+    }
+
+    public String getDocumentsAdjunts() {
+        return documentsAdjunts;
+    }
+
+    public void setDocumentsAdjunts(String documentsAdjunts) {
+        this.documentsAdjunts = documentsAdjunts;
+    }
+
+    @Override
+    public String toString() {
+        return "Incidencia{" +
+                "idIncidencia=" + idIncidencia +
+                ", descripcio='" + descripcio + '\'' +
+                ", data=" + data +
+                ", cost=" + cost +
+                ", estat=" + estat +
+                ", documentsAdjunts='" + documentsAdjunts + '\'' +
+                '}';
     }
 }
