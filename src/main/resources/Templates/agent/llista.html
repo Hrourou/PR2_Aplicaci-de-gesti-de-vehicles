@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Llista d'agents</title>
+    <link rel="stylesheet" th:href="@{/css/LlistaAgente.css}">
+</head>
+<body>
+
+<h2>Llista d'agents</h2>
+
+<table border="1" style="margin: 0 auto; background: white;">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nom</th>
+            <th>Email</th>
+            <th>Oficina</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="agent : ${agents}">
+            <td th:text="${agent.id}"></td>
+            <td th:text="${agent.nom}"></td>
+            <td th:text="${agent.email}"></td>
+            <td th:text="${agent.oficina}"></td>
+        </tr>
+    </tbody>
+</table>
+
+</body>
+</html>
