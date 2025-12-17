@@ -65,34 +65,59 @@
                 <div class="row mb-3">
                     <div class="col-md-4">
                         <label>Potència (CV)</label>
-                        <input type="number" class="form-control" th:field="*{potencia}">
+                        <input type="number"
+                               class="form-control"
+                               th:field="*{potencia}"
+                               min="0"
+                               max="2000">
                     </div>
 
                     <div class="col-md-4">
                         <label>Preu per hora (€)</label>
-                        <input type="number" step="0.01" class="form-control" th:field="*{preuHora}">
+                        <input type="number"
+                               step="0.01"
+                               min="0"
+                               max="1000"
+                               class="form-control"
+                               th:field="*{preuHora}">
                     </div>
 
                     <div class="col-md-4">
                         <label>Fiança (€)</label>
-                        <input type="number" step="0.01" class="form-control" th:field="*{fiansaStandard}">
+                        <input type="number"
+                               min="0"
+                               max="1000000"
+                               class="form-control"
+                               th:field="*{kmLimit}">
                     </div>
                 </div>
 
                 <div class="row mb-3">
                     <div class="col-md-4">
                         <label>Límit de Quilòmetres</label>
-                        <input type="number" class="form-control" th:field="*{kmLimit}">
+                        <input type="number"
+                               min="0"
+                               max="1000000"
+                               class="form-control"
+                               th:field="*{kmLimit}">
                     </div>
 
                     <div class="col-md-4">
                         <label>Dies mínims</label>
-                        <input type="number" class="form-control" th:field="*{minDiesLloguer}">
+                        <input type="number"
+                               min="1"
+                               max="365"
+                               class="form-control"
+                               th:field="*{minDiesLloguer}">
                     </div>
 
                     <div class="col-md-4">
                         <label>Dies màxims</label>
-                        <input type="number" class="form-control" th:field="*{maxDiesLloguer}">
+                        <input type="number"
+                               min="1"
+                               max="365"
+                               class="form-control"
+                               th:field="*{maxDiesLloguer}">
                     </div>
                 </div>
 
