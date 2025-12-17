@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Llista d'agents</title>
-    <link rel="stylesheet" th:href="@{/css/LlistaAgente.css}">
+    <link rel="stylesheet" th:href="@{/css/llistaAgente.css}">
 </head>
 <body>
     <div class="container">
@@ -25,7 +25,11 @@
                     <td th:text="${agent.nom}"></td>
                     <td th:text="${agent.email}"></td>
                     <td th:text="${agent.oficina}"></td>
-                    <td>
+                    <td class="acciones">
+                        <a th:href="@{/agents/consultar/{id}(id=${agent.id})}" 
+                           class="btn-consultar">
+                            Consultar
+                        </a>
                         <a th:href="@{/agents/eliminar/{id}(id=${agent.id})}" 
                            class="btn-eliminar">
                             Eliminar
