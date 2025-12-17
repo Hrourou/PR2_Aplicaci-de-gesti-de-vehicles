@@ -54,71 +54,127 @@
 
                     <div class="col-md-4">
                         <label>Tipus / Model</label>
-                        <input type="text" class="form-control" th:field="*{tipus}">
+                        <input type="text"
+                               class="form-control"
+                               th:field="*{tipus}"
+                               required>
+
+                        <div class="text-danger"
+                             th:if="${#fields.hasErrors('tipus')}"
+                             th:errors="*{tipus}">
+                        </div>
                     </div>
 
                     <div class="col-md-4">
                         <label>Color</label>
-                        <input type="text" class="form-control" th:field="*{color}">
+                        <input type="text"
+                               class="form-control"
+                               th:field="*{color}"
+                               required>
+
+                        <div class="text-danger"
+                             th:if="${#fields.hasErrors('color')}"
+                             th:errors="*{color}">
+                        </div>
                     </div>
                 </div>
 
                 <div class="row mb-3">
                     <div class="col-md-4">
                         <label>Potència (CV)</label>
-                        <input type="number"
+                        <input type="text"
                                class="form-control"
                                th:field="*{potencia}"
-                               min="0"
-                               max="2000">
+                               maxlength="4"
+                               pattern="[0-9]{1,4}"
+                               inputmode="numeric"
+                               placeholder="Ex: 1234"
+                               oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                        <div class="text-danger"
+                             th:if="${#fields.hasErrors('potencia')}"
+                             th:errors="*{potencia}">
+                        </div>
                     </div>
 
                     <div class="col-md-4">
-                        <label>Preu per hora (€)</label>
-                        <input type="number"
-                               step="0.01"
-                               min="0"
-                               max="1000"
+                        <label>Preu per dia (€)</label>
+                        <input type="text"
                                class="form-control"
-                               th:field="*{preuHora}">
+                               th:field="*{preuDia}"
+                               maxlength="4"
+                               pattern="[0-9]{1,4}"
+                               inputmode="numeric"
+                               placeholder="Ex: 20 o 20.50"
+                               oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                        <div class="text-danger"
+                             th:if="${#fields.hasErrors('preuDia')}"
+                             th:errors="*{preuDia}">
+                        </div>
                     </div>
 
                     <div class="col-md-4">
                         <label>Fiança (€)</label>
-                        <input type="number"
-                               min="0"
-                               max="1000000"
+                        <input type="text"
                                class="form-control"
-                               th:field="*{kmLimit}">
+                               th:field="*{fiansaStandard}"
+                               maxlength="4"
+                               pattern="[0-9]{1,4}"
+                               inputmode="numeric"
+                               placeholder="Ex: 200 o 200.50"
+                               oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                        <div class="text-danger"
+                             th:if="${#fields.hasErrors('fiansaStandard')}"
+                             th:errors="*{fiansaStandard}">
+                        </div>
                     </div>
                 </div>
 
                 <div class="row mb-3">
                     <div class="col-md-4">
                         <label>Límit de Quilòmetres</label>
-                        <input type="number"
-                               min="0"
-                               max="1000000"
+                        <input type="text"
                                class="form-control"
-                               th:field="*{kmLimit}">
+                               th:field="*{kmLimit}"
+                               maxlength="4"
+                               pattern="[0-9]{1,4}"
+                               inputmode="numeric"
+                               placeholder="Ex: 1234"
+                               oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                        <div class="text-danger"
+                             th:if="${#fields.hasErrors('kmLimit')}"
+                             th:errors="*{kmLimit}">
+                        </div>
                     </div>
 
                     <div class="col-md-4">
                         <label>Dies mínims</label>
-                        <input type="number"
-                               min="1"
-                               max="365"
+                        <input type="text"
                                class="form-control"
-                               th:field="*{minDiesLloguer}">
+                               th:field="*{minDiesLloguer}"
+                               maxlength="4"
+                               pattern="[0-9]{1,4}"
+                               inputmode="numeric"
+                               placeholder="Ex: 1"
+                               oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                        <div class="text-danger"
+                             th:if="${#fields.hasErrors('minDiesLloguer')}"
+                             th:errors="*{minDiesLloguer}">
+                        </div>
                     </div>
 
                     <div class="col-md-4">
                         <label>Dies màxims</label>
-                        <input type="number"
-                               min="1"
-                               max="365"
+                        <input type="text"
                                class="form-control"
-                               th:field="*{maxDiesLloguer}">
+                               th:field="*{maxDiesLloguer}"
+                               maxlength="4"
+                               pattern="[0-9]{1,4}"
+                               inputmode="numeric"
+                               placeholder="Ex: 365">
+                        <div class="text-danger"
+                             th:if="${#fields.hasErrors('maxDiesLloguer')}"
+                             th:errors="*{maxDiesLloguer}">
+                        </div>
                     </div>
                 </div>
 
@@ -135,7 +191,7 @@
 
                 <!-- BOTONES -->
                 <button type="submit" class="btn btn-primary mt-3">Guardar Vehícle</button>
-                <a th:href="@{/vehicles/llista}" class="btn btn-secondary mt-3">Cancelar</a>
+                <a th:href="@{/vehicles}" class="btn btn-secondary mt-3">Cancelar</a>
 
             </form>
         </div>

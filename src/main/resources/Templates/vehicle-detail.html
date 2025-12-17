@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Informació del vehicle</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f6f6f6;
+        }
+
+        .page-title {
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .panel {
+            background: #fff;
+            border-radius: 22px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            padding: 28px;
+        }
+
+        .vehicle-img-box {
+            border-radius: 22px;
+            border: 1px solid rgba(0,0,0,0.08);
+            padding: 20px;
+            background: #fbfbfb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 220px;
+        }
+
+        .vehicle-img {
+            max-height: 180px;
+            width: 100%;
+            object-fit: contain;
+        }
+
+        .section-title {
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .soft-divider {
+            border-top: 1px solid rgba(0,0,0,0.12);
+            margin: 18px 0;
+        }
+
+        .pill-btn {
+            border-radius: 999px;
+            padding: 10px 26px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<nav class="navbar bg-white px-4 shadow-sm">
+    <div class="d-flex align-items-center gap-2">
+        <img src="/img/logo.png" alt="Logo" height="40">
+        <strong>NOTHINGAN PRI S.A.</strong>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a class="btn btn-dark">Inici sessió</a>
+        <a class="btn btn-outline-dark">Registrar-se</a>
+    </div>
+</nav>
+
+<!-- TITOL -->
+<div class="container py-4">
+    <h1 class="text-center page-title mb-4">INFORMACIÓ DEL VEHICLE</h1>
+
+    <div class="row g-4 align-items-stretch">
+
+        <!-- ESQUERRA: vehicle -->
+        <div class="col-lg-6">
+            <div class="panel h-100">
+                <div class="vehicle-img-box mb-3">
+                    <img class="vehicle-img"
+                         th:src="@{/vehicles/{matricula}/foto(matricula=${vehicle.matricula})}"
+                         alt="Vehicle">
+                </div>
+
+                <div class="text-center">
+                    <div class="fw-bold fs-5" th:text="${vehicle.tipus}">Model</div>
+
+                    <div class="mt-2">
+                        <div><span class="fw-semibold">Matrícula:</span> <span th:text="${vehicle.matricula}">XXXX</span></div>
+                        <div><span class="fw-semibold">Color:</span> <span th:text="${vehicle.color}">-</span></div>
+                        <div><span class="fw-semibold">Potència:</span> <span th:text="${vehicle.potencia}">0</span> cv</div>
+                        <div><span class="fw-semibold">Preu/dies:</span> <span th:text="${vehicle.preuDia}">0</span> €</div>
+                    </div>
+                </div>
+
+                <div class="soft-divider"></div>
+
+                <div class="d-flex justify-content-center gap-2">
+                    <a th:href="@{/vehicles}" class="btn btn-outline-secondary pill-btn">Tornar</a>
+
+                    <!-- Editar lo haces más adelante -->
+                    <button type="button" class="btn btn-outline-primary pill-btn" disabled>Editar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- DRETA: resum + accions -->
+        <div class="col-lg-6">
+            <div class="panel h-100">
+                <div class="section-title">Resum del vehicle</div>
+
+                <div class="px-2">
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-semibold">Km límit</span>
+                        <span th:text="${vehicle.kmLimit}">0</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-semibold">Mín. dies lloguer</span>
+                        <span th:text="${vehicle.minDiesLloguer}">0</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-semibold">Màx. dies lloguer</span>
+                        <span th:text="${vehicle.maxDiesLloguer}">0</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-semibold">Fiança</span>
+                        <span><span th:text="${vehicle.fiansaStandard}">0</span> €</span>
+                    </div>
+                </div>
+
+                <div class="soft-divider"></div>
+
+                <div class="section-title">Accions</div>
+
+                <!-- ELIMINAR con confirmación -->
+                <form th:action="@{/vehicles/{matricula}/eliminar(matricula=${vehicle.matricula})}"
+                      method="post"
+                      onsubmit="return confirm('Segur que vols eliminar aquest vehicle?');"
+                      class="d-flex justify-content-center">
+                    <button type="submit" class="btn btn-danger pill-btn">Eliminar</button>
+                </form>
+
+                <div class="text-center text-muted mt-3" style="font-size: 0.9rem;">
+                    Aquesta acció eliminarà el vehicle i les seves fotos associades.
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,11 +1,14 @@
 package copernic.cat.gestiovehicles.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,49 +19,63 @@ public class Vehicle {
     @Id
     @Column(length = 10, nullable = false)
     @Size(max = 10)
-    @NotBlank
+    @NotBlank(message = "La matrícula és obligatòria")
     private String matricula;
 
+    @Size(max = 50, message = "Màxim 50 caràcters")
+    @NotBlank(message = "El tipus/model és obligatori")
     private String tipus;
 
-    @Min(value = 0, message = "La potència no pot ser negativa")
+    @NotNull(message = "La potència és obligatòria")
+    @Min(value = 1, message = "La potència ha de ser com a mínim 1")
     @Max(value = 2000, message = "La potència és massa alta")
-    private int potencia;
+    private Integer potencia;
 
+    @Size(max = 30, message = "Màxim 30 caràcters")
+    @NotBlank(message = "El color és obligatori")
     private String color;
 
-    @PositiveOrZero(message = "El preu per hora no pot ser negatiu")
-    @Max(value = 1000, message = "El preu per hora és massa alt")
-    private double preuHora;
+    @NotNull(message = "El preu per dia és obligatori")
+    @PositiveOrZero(message = "El preu per dia no pot ser negatiu")
+    @Digits(integer = 4, fraction = 2, message = "Format invàlid (ex: 20 o 20.50)")
+    private BigDecimal preuDia;
 
+    @NotNull(message = "El límit de km és obligatori")
     @PositiveOrZero(message = "El límit de km no pot ser negatiu")
-    @Max(value = 1000000, message = "El límit de km és massa alt")
-    private int kmLimit;
+    @Max(value = 10000, message = "El límit de km és massa alt")
+    private Integer kmLimit;
 
+    @NotNull(message = "El mínim de dies és obligatori")
     @Min(value = 1, message = "El mínim de dies ha de ser com a mínim 1")
     @Max(value = 365, message = "Massa dies mínims")
-    private int minDiesLloguer;
+    private Integer minDiesLloguer;
 
+    @NotNull(message = "El màxim de dies és obligatori")
     @Min(value = 1, message = "El màxim de dies ha de ser com a mínim 1")
     @Max(value = 365, message = "Massa dies màxims")
-    private int maxDiesLloguer;
+    private Integer maxDiesLloguer;
 
+    @NotNull(message = "La fiança és obligatòria")
     @PositiveOrZero(message = "La fiança no pot ser negativa")
-    @Max(value = 10000, message = "La fiança és massa alta")
-    private double fiansaStandard;
+    @Digits(integer = 5, fraction = 2, message = "Format invàlid (ex: 200 o 200.50)")
+    private BigDecimal fiansaStandard;
 
-    // Documentos simples (si quieres seguir usando rutas)
     @ElementCollection
-    @CollectionTable(name = "vehicle_documents", joinColumns = @JoinColumn(name = "vehicle_matricula"))
+    @CollectionTable(
+            name = "vehicle_documents",
+            joinColumns = @JoinColumn(name = "vehicle_matricula")
+    )
     @Column(name = "document_path")
     private List<String> documents = new ArrayList<>();
 
     @Column(columnDefinition = "TEXT")
     private String comentariPrivat;
 
-    // Relación con Reserva
     @OneToMany(mappedBy = "vehicle", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Reserva> reserves = new ArrayList<>();
+
+    @OneToMany(mappedBy = "vehicle", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<VehicleFoto> fotos = new ArrayList<>();
 
     public Vehicle() {
     }
@@ -68,10 +85,8 @@ public class Vehicle {
         return matricula;
     }
 
-    public void setMatricula(String matricula) {        
-        if (matricula != null) {
-            this.matricula = matricula.toUpperCase();
-        }
+    public void setMatricula(String matricula) {
+        this.matricula = matricula;
     }
 
     public String getTipus() {
@@ -82,11 +97,11 @@ public class Vehicle {
         this.tipus = tipus;
     }
 
-    public int getPotencia() {
+    public Integer getPotencia() {
         return potencia;
     }
 
-    public void setPotencia(int potencia) {
+    public void setPotencia(Integer potencia) {
         this.potencia = potencia;
     }
 
@@ -98,45 +113,49 @@ public class Vehicle {
         this.color = color;
     }
 
-    public double getPreuHora() {
-        return preuHora;
+    public BigDecimal getPreuDia() {
+        return preuDia;
     }
 
-    public void setPreuHora(double preuHora) {
-        this.preuHora = preuHora;
+    public void setPreuDia(BigDecimal preuDia) {
+        this.preuDia = preuDia;
     }
 
-    public int getKmLimit() {
+    
+
+    public Integer getKmLimit() {
         return kmLimit;
     }
 
-    public void setKmLimit(int kmLimit) {
+    public void setKmLimit(Integer kmLimit) {
         this.kmLimit = kmLimit;
     }
 
-    public int getMinDiesLloguer() {
+    public Integer getMinDiesLloguer() {
         return minDiesLloguer;
     }
 
-    public void setMinDiesLloguer(int minDiesLloguer) {
+    public void setMinDiesLloguer(Integer minDiesLloguer) {
         this.minDiesLloguer = minDiesLloguer;
     }
 
-    public int getMaxDiesLloguer() {
+    public Integer getMaxDiesLloguer() {
         return maxDiesLloguer;
     }
 
-    public void setMaxDiesLloguer(int maxDiesLloguer) {
+    public void setMaxDiesLloguer(Integer maxDiesLloguer) {
         this.maxDiesLloguer = maxDiesLloguer;
     }
 
-    public double getFiansaStandard() {
+    public BigDecimal getFiansaStandard() {
         return fiansaStandard;
     }
 
-    public void setFiansaStandard(double fiansaStandard) {
+    public void setFiansaStandard(BigDecimal fiansaStandard) {
         this.fiansaStandard = fiansaStandard;
     }
+
+    
 
     public List<String> getDocuments() {
         return documents;
@@ -161,4 +180,13 @@ public class Vehicle {
     public void setReserves(List<Reserva> reserves) {
         this.reserves = reserves;
     }
+
+    public List<VehicleFoto> getFotos() {
+        return fotos;
+    }
+
+    public void setFotos(List<VehicleFoto> fotos) {
+        this.fotos = fotos;
+    }
+
 }
