@@ -11,6 +11,7 @@ import copernic.cat.gestiovehicles.repository.VehicleRepository;
 import copernic.cat.gestiovehicles.service.VehicleService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -49,6 +50,8 @@ public class VehicleController {
         if (result.hasErrors()) {
             return "vehicle-form";
         }
+        //Forçar les majuscules a la matricula
+        vehicle.setMatricula(vehicle.getMatricula().toUpperCase());
 
         if (vehicleRepository.existsById(vehicle.getMatricula())) {
             model.addAttribute("errorMatricula", "La matrícula ja està registrada");
@@ -82,6 +85,17 @@ public class VehicleController {
     public String llistarVehicles(Model model) {
         model.addAttribute("vehicles", vehicleRepository.findAll());
         return "vehicle-list";
+    }
+
+    @GetMapping("/{matricula}/foto")
+    @ResponseBody
+    public ResponseEntity<byte[]> mostrarFoto(@PathVariable String matricula) {
+        return vehicleFotoRepository
+                .findFirstByVehicle_Matricula(matricula)
+                .map(foto -> ResponseEntity.ok()
+                .header("Content-Type", foto.getContentType())
+                .body(foto.getImageData()))
+                .orElse(ResponseEntity.notFound().build());
     }
 
 }

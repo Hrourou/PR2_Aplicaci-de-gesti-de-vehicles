@@ -13,13 +13,13 @@ import java.util.List;
 @Table(name = "vehicles")
 public class Vehicle {
 
-     @Id
+    @Id
     @Column(length = 10, nullable = false)
     @Size(max = 10)
     @NotBlank
     private String matricula;
 
-    private String tipus;   
+    private String tipus;
 
     @Min(value = 0, message = "La potència no pot ser negativa")
     @Max(value = 2000, message = "La potència és massa alta")
@@ -45,7 +45,7 @@ public class Vehicle {
 
     @PositiveOrZero(message = "La fiança no pot ser negativa")
     @Max(value = 10000, message = "La fiança és massa alta")
-    private double fiansaStandard;    
+    private double fiansaStandard;
 
     // Documentos simples (si quieres seguir usando rutas)
     @ElementCollection
@@ -68,8 +68,10 @@ public class Vehicle {
         return matricula;
     }
 
-    public void setMatricula(String matricula) {
-        this.matricula = matricula;
+    public void setMatricula(String matricula) {        
+        if (matricula != null) {
+            this.matricula = matricula.toUpperCase();
+        }
     }
 
     public String getTipus() {
@@ -79,6 +81,7 @@ public class Vehicle {
     public void setTipus(String tipus) {
         this.tipus = tipus;
     }
+
     public int getPotencia() {
         return potencia;
     }

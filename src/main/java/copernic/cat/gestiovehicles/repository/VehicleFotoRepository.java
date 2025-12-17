@@ -14,6 +14,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 
 public interface VehicleFotoRepository extends JpaRepository<VehicleFoto, Long> {
-    Optional<VehicleFoto> findByVehicleMatricula(String matricula);
+    Optional<VehicleFoto> findFirstByVehicle_Matricula(String matricula);
 }
 

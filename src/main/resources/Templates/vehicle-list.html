@@ -1,61 +1,86 @@
-
-<!--
-Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
-Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
--->
+<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Llistat de Vehicles</title>
+    <head>
+        <meta charset="UTF-8">
+        <title>Llistat de Vehicles</title>
 
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-</head>
-<body class="bg-light">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+              rel="stylesheet">
+    </head>
 
-<div class="container mt-5">
+    <body class="bg-light">
 
-    <!-- Capçalera -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Llistat de Vehicles</h2>
-        <a th:href="@{/vehicles/nou}" class="btn btn-primary">
-            Nou vehicle
-        </a>
-    </div>
+        <!-- HEADER -->
+        <nav class="navbar navbar-light bg-white px-4 shadow-sm">
+            <div class="d-flex align-items-center">
+                <img src="/img/logo.png" alt="Logo" height="40" class="me-2">
+                <strong>NOTHINGAN PRI S.A.</strong>
+            </div>
 
-    <!-- Taula -->
-    <div class="card shadow">
-        <table class="table table-striped mb-0">
-            <thead class="table-dark">
-                <tr>
-                    <th>Matrícula</th>
-                    <th>Tipus</th>
-                    <th>Color</th>
-                    <th>Potència</th>
-                    <th>Preu / hora (€)</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="v : ${vehicles}">
-                    <td th:text="${v.matricula}"></td>
-                    <td th:text="${v.tipus}"></td>
-                    <td th:text="${v.color}"></td>
-                    <td th:text="${v.potencia}"></td>
-                    <td th:text="${v.preuHora}"></td>
-                </tr>
+            <div>
+                <a class="btn btn-dark me-2">Inici sessió</a>
+                <a class="btn btn-outline-dark">Registrar-se</a>
+            </div>
+        </nav>
 
-                <!-- Quan no hi ha vehicles -->
-                <tr th:if="${#lists.isEmpty(vehicles)}">
-                    <td colspan="5" class="text-center text-muted">
-                        No hi ha vehicles registrats
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+        <!-- FILTRES -->
+        <div class="container mt-4">
+            <div class="bg-secondary bg-opacity-25 p-3 rounded d-flex gap-2 justify-content-center">
 
-</div>
+                <input type="text" class="form-control w-25" placeholder="Filtrar per nom vehicle">
+                <input type="number" class="form-control w-25" placeholder="Filtrar per preu">
+                <input type="date" class="form-control w-25">
 
-</body>
+                <select class="form-select w-25">
+                    <option selected>Filtrar per localització</option>
+                    <option>Barcelona</option>
+                    <option>Girona</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- BOTÓ NOU VEHICLE -->
+        <div class="container mt-4 d-flex justify-content-end">
+            <a th:href="@{/vehicles/nou}" class="btn btn-primary">
+                Nou vehicle
+            </a>
+        </div>
+
+        <!-- GRID DE VEHICLES -->
+        <div class="container mt-4">
+            <div class="row g-4">
+
+                <div class="col-md-4"
+                     th:each="vehicle : ${vehicles}">
+
+                    <div class="card shadow-sm h-100">
+
+                        <!-- IMATGE -->
+                        <img th:src="@{/vehicles/{matricula}/foto(matricula=${vehicle.matricula})}"
+                             class="card-img-top"
+                             style="height: 200px; object-fit: cover;"
+                             alt="Vehicle">
+
+                        <div class="card-body text-center">
+                            <h5 th:text="${vehicle.tipus}">Model</h5>
+
+                            <p class="fw-bold">
+                                Preu: <span th:text="${vehicle.preuHora}">0</span> €
+                            </p>
+
+                            <p class="text-muted">
+                                Matrícula: <span th:text="${vehicle.matricula}"></span>
+                            </p>
+
+                            <a class="btn btn-outline-primary btn-sm">
+                                Informació vehicle
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </body>
 </html>
-
