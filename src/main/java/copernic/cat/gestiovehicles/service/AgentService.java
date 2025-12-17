@@ -32,6 +32,10 @@ public class AgentService {
     public void eliminar(Long id) {
     agentRepository.deleteById(id);
 }
+    public Agent trobarPerId(Long id) {
+    return agentRepository.findById(id).orElse(null);
+}
+
 
 
     public List<Agent> llistar() {

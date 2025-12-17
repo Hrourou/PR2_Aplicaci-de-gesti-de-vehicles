@@ -61,4 +61,17 @@ public class AgentController {
         //  Redirigir a una página que creare luego
         return "redirect:/agents/llista";
     }
+        @GetMapping("/consultar/{id}")
+    public String consultarAgent(@PathVariable Long id, Model model) {
+
+        Agent agent = agentService.trobarPerId(id);
+
+        if (agent == null) {
+            return "redirect:/agents/llista";
+        }
+
+        model.addAttribute("agent", agent);
+        return "agent/consultar";
+    }
+
 }

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Consultar Agent</title>
+    <link rel="stylesheet" th:href="@{/css/consultarAgente.css}">
+</head>
+<body>
+
+<h2>Consultar agent</h2>
+
+<div class="form-container">
+
+    <p><strong>Nom:</strong> <span th:text="${agent.nom}"></span></p>
+    <p><strong>Email:</strong> <span th:text="${agent.email}"></span></p>
+    <p><strong>Oficina:</strong> <span th:text="${agent.oficina}"></span></p>
+    <p><strong>Rol:</strong> <span th:text="${agent.rol}"></span></p>
+
+    <a th:href="@{/agents/llista}">
+        <button>Tornar</button>
+    </a>
+
+</div>
+
+</body>
+</html>

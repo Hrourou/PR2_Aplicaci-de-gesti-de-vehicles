@@ -1,3 +1,4 @@
+/* llistaagente.css - Estilo para la lista de agentes */
 
 body {
     font-family: Arial, sans-serif;
@@ -8,7 +9,7 @@ body {
 }
 
 .container {
-    max-width: 1000px;
+    max-width: 1100px;
     margin: 0 auto;
     padding: 30px 20px;
 }
@@ -44,7 +45,7 @@ thead th {
 
 thead th:last-child {
     text-align: center;
-    width: 120px;
+    width: 200px; /* Más ancho para dos botones */
 }
 
 tbody tr {
@@ -73,11 +74,16 @@ th, td {
     border: none;
 }
 
-/* Botón Eliminar - BONITO */
+/* Contenedor de acciones */
+td.acciones {
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* Botones */
+.btn-consultar,
 .btn-eliminar {
     display: inline-block;
-    background-color: #dc3545;
-    color: white;
     padding: 8px 16px;
     border-radius: 4px;
     text-decoration: none;
@@ -88,6 +94,25 @@ th, td {
     transition: all 0.3s ease;
     text-align: center;
     min-width: 80px;
+    margin: 2px;
+}
+
+/* Botón Consultar - AZUL */
+.btn-consultar {
+    background-color: #007bff;
+    color: white;
+}
+
+.btn-consultar:hover {
+    background-color: #0069d9;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 123, 255, 0.2);
+}
+
+/* Botón Eliminar - ROJO */
+.btn-eliminar {
+    background-color: #dc3545;
+    color: white;
 }
 
 .btn-eliminar:hover {
@@ -96,14 +121,13 @@ th, td {
     box-shadow: 0 4px 8px rgba(220, 53, 69, 0.2);
 }
 
+/* Efecto activo para ambos botones */
+.btn-consultar:active,
 .btn-eliminar:active {
     transform: translateY(0);
 }
 
-td:last-child {
-    text-align: center;
-}
-
+/* Responsive */
 @media (max-width: 768px) {
     .container {
         padding: 15px;
@@ -120,9 +144,35 @@ td:last-child {
         font-size: 14px;
     }
     
+    thead th:last-child {
+        width: 180px;
+    }
+    
+    .btn-consultar,
     .btn-eliminar {
-        padding: 6px 12px;
-        font-size: 13px;
+        padding: 6px 10px;
+        font-size: 12px;
         min-width: 70px;
+        margin: 2px 1px;
+        display: inline-block;
+    }
+    
+    td.acciones {
+        white-space: nowrap;
+    }
+}
+
+/* Estilos específicos para pantallas muy pequeñas */
+@media (max-width: 480px) {
+    .btn-consultar,
+    .btn-eliminar {
+        padding: 5px 8px;
+        font-size: 11px;
+        min-width: 65px;
+        margin: 1px;
+    }
+    
+    thead th:last-child {
+        width: 160px;
     }
 }
