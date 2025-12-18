@@ -15,39 +15,44 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
-        http
-                // De momento desactivamos CSRF para facilitar el login
-                .csrf(csrf -> csrf.disable())
-                // Rutas públicas
-                .authorizeHttpRequests(auth -> auth
-                .requestMatchers(
-                        "/vehicles/login",
-                        "/css/**",
-                        "/js/**"
-                ).permitAll()
-                .anyRequest().authenticated()
-                )
-                // Login con formulario propio
-                .formLogin(form -> form
-                .loginPage("/vehicles/login")
-                .loginProcessingUrl("/vehicles/login")
-                .usernameParameter("email")
-                .passwordParameter("password")
-                .passwordParameter("password")
-                .defaultSuccessUrl("/vehicles/nou", true)
-                .failureUrl("/vehicles/login?error=true")
-                .permitAll()
-                )
-                // Logout
-                .logout(logout -> logout
-                .logoutUrl("/vehicles/logout")
-                .logoutSuccessUrl("/vehicles/login")
-                );
+    http
+        .csrf(csrf -> csrf.disable())
 
-        return http.build();
-    }
+        .authorizeHttpRequests(auth -> auth
+            // RUTAS PÚBLICAS
+            .requestMatchers(
+                "/",
+                "/vehicles",
+                "/vehicles/**",
+                "/vehicles/login",
+                "/css/**",
+                "/js/**",
+                "/img/**"
+            ).permitAll()
+
+            // TODO LO DEMÁS
+            .anyRequest().authenticated()
+        )
+
+        .formLogin(form -> form
+            .loginPage("/vehicles/login")
+            .loginProcessingUrl("/vehicles/login")
+            .usernameParameter("email")
+            .passwordParameter("password")
+            .defaultSuccessUrl("/vehicles", true)
+            .failureUrl("/vehicles/login?error=true")
+            .permitAll()
+        )
+
+        .logout(logout -> logout
+            .logoutUrl("/vehicles/logout")
+            .logoutSuccessUrl("/vehicles")
+        );
+
+    return http.build();
+}
 
     @Bean
     public PasswordEncoder passwordEncoder() {

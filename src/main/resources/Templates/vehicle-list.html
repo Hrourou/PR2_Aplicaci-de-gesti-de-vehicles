@@ -18,7 +18,9 @@
             </div>
 
             <div>
-                <a class="btn btn-dark me-2">Inici sessió</a>
+                <a th:href="@{/vehicles/login}" class="btn btn-dark me-2">
+                    Iniciar sesión
+                </a>
                 <a class="btn btn-outline-dark">Registrar-se</a>
             </div>
         </nav>
@@ -65,14 +67,15 @@
                             <h5 th:text="${vehicle.tipus}">Model</h5>
 
                             <p class="fw-bold">
-                                Preu: <span th:text="${vehicle.preuHora}">0</span> €
+                                Preu/Dia: <span th:text="${vehicle.preuDia}">0</span> €
                             </p>
 
                             <p class="text-muted">
                                 Matrícula: <span th:text="${vehicle.matricula}"></span>
                             </p>
 
-                            <a class="btn btn-outline-primary btn-sm">
+                            <a class="btn btn-outline-primary btn-sm"
+                               th:href="@{/vehicles/{matricula}(matricula=${vehicle.matricula})}">
                                 Informació vehicle
                             </a>
                         </div>

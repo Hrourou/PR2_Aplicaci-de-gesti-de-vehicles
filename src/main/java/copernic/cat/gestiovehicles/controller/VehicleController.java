@@ -34,10 +34,15 @@ public class VehicleController {
         this.service = service;
     }
 
+    @GetMapping("/")
+    public String home() {
+        return "redirect:/vehicles";
+    }
+
     @GetMapping("/nou")
     public String mostrarFormulari(Model model) {
         model.addAttribute("vehicle", new Vehicle());
-        return "vehicle-form"; // thymeleaf template
+        return "vehicle-form";
     }
 
     @PostMapping("/guardar")
@@ -96,6 +101,23 @@ public class VehicleController {
                 .header("Content-Type", foto.getContentType())
                 .body(foto.getImageData()))
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/{matricula}")
+    public String veureDetall(@PathVariable String matricula, Model model) {
+        Vehicle vehicle = vehicleRepository.findById(matricula.toUpperCase())
+                .orElseThrow(() -> new IllegalArgumentException("Vehicle no trobat"));
+        model.addAttribute("vehicle", vehicle);
+        return "vehicle-detail";
+    }
+
+    @PostMapping("/{matricula}/eliminar")
+    public String eliminarVehicle(@PathVariable String matricula) {
+
+        vehicleRepository.deleteById(matricula.toUpperCase());
+
+        // Volver al listado principal
+        return "redirect:/vehicles";
     }
 
 }
