@@ -116,7 +116,7 @@ public class VehicleController {
 
         vehicleRepository.deleteById(matricula.toUpperCase());
 
-        // 🔁 Volver al listado principal
+        // Volver al listado principal
         return "redirect:/vehicles";
     }
 
