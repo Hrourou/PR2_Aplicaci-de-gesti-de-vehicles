@@ -25,6 +25,18 @@ public class Reserva {
     @JoinColumn(name = "client_id")
     private Client client;
 
+    // Añadir para ajustar el estado de reserva
+    
+    // Guardamos el estado de la reserva (activa o cancelada)
+    // EnumType.STRING guarda el texto ("ACTIVA" o "CANCELADA") en la BD
+    @Enumerated(EnumType.STRING)
+
+    // Y que el estado no sea null
+    // Porque todas las reservas deben tener un estado
+    @Column(nullable = false)
+    private EstatReserva estat;
+    
+    
     // Constructors
     public Reserva() {}
 
@@ -75,5 +87,23 @@ public class Reserva {
 
     public void setClient(Client client) {
         this.client = client;
+    }  
+    
+    // GET I SET
+    public EstatReserva getEstat() {
+        return estat;
+    }
+
+    
+    public void setEstat(EstatReserva estat) {
+        this.estat = estat;
+    }
+
+
+    // Enum para controlar si la reserva está activa o cancelada
+    
+    public enum EstatReserva {
+        ACTIVA,
+        CANCELADA
     }
 }
