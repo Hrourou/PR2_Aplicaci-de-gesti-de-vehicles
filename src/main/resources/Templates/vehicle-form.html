@@ -26,16 +26,19 @@
 
         <div class="container mt-5">
             <h2 class="mb-4">Registrar Vehicle</h2>
+            <h2 th:text="${mode == 'edit'} ? 'Editar vehicle' : 'Nou vehicle'"></h2>
             <div th:if="${errorMatricula}" class="alert alert-danger">
                 <p th:text="${errorMatricula}"></p>
             </div>
 
             <!-- FORMULARIO ÚNICO CORRECTO -->
-            <form th:action="@{/vehicles/guardar}" 
-                  th:object="${vehicle}" 
+            <form th:object="${vehicle}"
                   method="post"
                   enctype="multipart/form-data"
-                  class="card p-4 shadow">
+                  class="card p-4 shadow"
+                  th:action="${mode == 'edit'}
+                  ? @{/vehicles/{matricula}/editar(matricula=${vehicle.matricula})}
+                  : @{/vehicles/nou}">
 
                 <!-- DATOS DEL VEHÍCULO -->
                 <h4 class="mb-3">Dades del Vehícle</h4>
@@ -48,7 +51,8 @@
                                class="form-control" 
                                th:field="*{matricula}" 
                                maxlength="10"
-                               pattern="[0-9]{4}[A-Za-z]{3}" 
+                               pattern="[0-9]{4}[A-Za-z]{3}"
+                               th:readonly="${mode == 'edit'}"
                                required>
                     </div>
 
@@ -98,14 +102,13 @@
 
                     <div class="col-md-4">
                         <label>Preu per dia (€)</label>
-                        <input type="text"
+                        <input type="number"
                                class="form-control"
                                th:field="*{preuDia}"
-                               maxlength="4"
-                               pattern="[0-9]{1,4}"
-                               inputmode="numeric"
-                               placeholder="Ex: 20 o 20.50"
-                               oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                               step="0.01"
+                               min="0"
+                               placeholder="Ex: 20.50"
+                               required>
                         <div class="text-danger"
                              th:if="${#fields.hasErrors('preuDia')}"
                              th:errors="*{preuDia}">
@@ -114,14 +117,13 @@
 
                     <div class="col-md-4">
                         <label>Fiança (€)</label>
-                        <input type="text"
+                        <input type="number"
                                class="form-control"
                                th:field="*{fiansaStandard}"
-                               maxlength="4"
-                               pattern="[0-9]{1,4}"
-                               inputmode="numeric"
-                               placeholder="Ex: 200 o 200.50"
-                               oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                               step="0.01"
+                               min="0"
+                               placeholder="Ex: 200.00"
+                               required>
                         <div class="text-danger"
                              th:if="${#fields.hasErrors('fiansaStandard')}"
                              th:errors="*{fiansaStandard}">
@@ -186,11 +188,15 @@
                 <!-- INPUT DE IMAGEN -->
                 <div class="mb-3">
                     <label>Imatge del vehicle</label>
+                    <div class="mb-3" th:if="${mode == 'edit'}">
+                    </div>
                     <input type="file" name="imageFile" accept="image/*" class="form-control">
                 </div>
 
                 <!-- BOTONES -->
-                <button type="submit" class="btn btn-primary mt-3">Guardar Vehícle</button>
+                <button type="submit" class="btn btn-success mt-3"
+                        th:text="${mode == 'edit'} ? 'Guardar canvis' : 'Crear vehicle'">
+                </button>
                 <a th:href="@{/vehicles}" class="btn btn-secondary mt-3">Cancelar</a>
 
             </form>
