@@ -5,6 +5,7 @@
 package copernic.cat.gestiovehicles.service;
 import copernic.cat.gestiovehicles.model.Reserva;
 import copernic.cat.gestiovehicles.repository.ReservaRepository;
+import java.util.List;
 import org.springframework.stereotype.Service;
 /**
  *
@@ -23,5 +24,19 @@ public class ReservaService {
     public Reserva guardar(Reserva reserva) {
         reserva.setEstat(Reserva.EstatReserva.ACTIVA);
         return reservaRepository.save(reserva);
+    }
+
+    //  Listar solo reservas activas
+    public List<Reserva> llistarActives() {
+        return reservaRepository.findByEstat(Reserva.EstatReserva.ACTIVA);
+    }
+
+    //  Anular reserva (se cambia el estado)
+    public void anular(Long id) {
+        Reserva reserva = reservaRepository.findById(id).orElse(null);
+        if (reserva != null) {
+            reserva.setEstat(Reserva.EstatReserva.CANCELADA);
+            reservaRepository.save(reserva);
+        }
     }
 }

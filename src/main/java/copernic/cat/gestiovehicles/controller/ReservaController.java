@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.*;
  *
  * @author HAMZA
  */
+@Controller
+@RequestMapping("/reserves")
 public class ReservaController {
 
     private final ReservaService reservaService;
