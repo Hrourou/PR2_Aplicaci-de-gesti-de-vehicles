@@ -179,6 +179,23 @@
                         </div>
                     </div>
                 </div>
+                <div class="col-md-4">
+                    <label>Localització</label>
+                    <select class="form-select" name="localitzacioId" required>
+                        <option value="" disabled selected>-- Selecciona localització --</option>
+                        <option th:each="loc : ${localitzacions}"
+                                th:value="${loc.id}"
+                                th:text="${loc.nom + ' (' + loc.codiPostal + ')'}">
+                        </option>
+                    </select>
+                    </select>
+                    <div class="text-danger" th:if="${errorLocalitzacio}" th:text="${errorLocalitzacio}"></div>
+                    <div class="text-danger"
+                         th:if="${#fields.hasErrors('localitzacio')}"
+                         th:errors="*{localitzacio}">
+                    </div>
+
+                </div>
 
                 <div class="mb-3">
                     <label>Comentari privat (només agents/admin)</label>

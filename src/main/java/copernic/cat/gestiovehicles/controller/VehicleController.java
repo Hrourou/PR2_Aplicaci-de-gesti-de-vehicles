@@ -1,16 +1,11 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package copernic.cat.gestiovehicles.controller;
 
 import copernic.cat.gestiovehicles.model.Vehicle;
 import copernic.cat.gestiovehicles.model.VehicleFoto;
+import copernic.cat.gestiovehicles.repository.LocalitzacioRepository;
 import copernic.cat.gestiovehicles.repository.VehicleFotoRepository;
 import copernic.cat.gestiovehicles.repository.VehicleRepository;
-import copernic.cat.gestiovehicles.service.VehicleService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -22,11 +17,19 @@ import org.springframework.web.multipart.MultipartFile;
 @RequestMapping("/vehicles")
 public class VehicleController {
 
-    @Autowired
-    private VehicleFotoRepository vehicleFotoRepository;
+    private final VehicleFotoRepository vehicleFotoRepository;
+    private final VehicleRepository vehicleRepository;
+    private final LocalitzacioRepository localitzacioRepository;
 
-    @Autowired
-    private VehicleRepository vehicleRepository;
+    public VehicleController(
+            VehicleFotoRepository vehicleFotoRepository,
+            VehicleRepository vehicleRepository,
+            LocalitzacioRepository localitzacioRepository
+    ) {
+        this.vehicleFotoRepository = vehicleFotoRepository;
+        this.vehicleRepository = vehicleRepository;
+        this.localitzacioRepository = localitzacioRepository;
+    }
 
     // LISTA
     @GetMapping
@@ -40,6 +43,7 @@ public class VehicleController {
     public String mostrarFormulariNou(Model model) {
         model.addAttribute("vehicle", new Vehicle());
         model.addAttribute("mode", "create");
+        model.addAttribute("localitzacions", localitzacioRepository.findAll());
         return "vehicle-form";
     }
 
@@ -48,21 +52,23 @@ public class VehicleController {
     public String crearVehicle(
             @Valid @ModelAttribute("vehicle") Vehicle vehicle,
             BindingResult result,
+            @RequestParam("localitzacioId") Long localitzacioId, // ⬅ AQUÍ
             @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
             Model model
     ) {
         if (result.hasErrors()) {
             model.addAttribute("mode", "create");
+            model.addAttribute("localitzacions", localitzacioRepository.findAll());
             return "vehicle-form";
         }
 
         vehicle.setMatricula(vehicle.getMatricula().toUpperCase());
 
-        if (vehicleRepository.existsById(vehicle.getMatricula())) {
-            model.addAttribute("mode", "create");
-            model.addAttribute("errorMatricula", "La matrícula ja està registrada");
-            return "vehicle-form";
-        }
+        // ASIGNAR LOCALITZACIÓ
+        vehicle.setLocalitzacio(
+                localitzacioRepository.findById(localitzacioId)
+                        .orElseThrow(() -> new IllegalArgumentException("Localització no trobada"))
+        );
 
         vehicleRepository.save(vehicle);
 
@@ -111,20 +117,23 @@ public class VehicleController {
 
         model.addAttribute("vehicle", vehicle);
         model.addAttribute("mode", "edit");
+        model.addAttribute("localitzacions", localitzacioRepository.findAll());
         return "vehicle-form";
     }
 
-    // GUARDAR EDICIÓN (manteniendo foto si no subes nueva)
+    // GUARDAR EDICIÓN
     @PostMapping("/{matricula}/editar")
     public String guardarEdicio(
             @PathVariable String matricula,
             @Valid @ModelAttribute("vehicle") Vehicle formVehicle,
             BindingResult result,
+            @RequestParam("localitzacioId") Long localitzacioId, // ⬅ AQUÍ
             @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
             Model model
     ) {
         if (result.hasErrors()) {
             model.addAttribute("mode", "edit");
+            model.addAttribute("localitzacions", localitzacioRepository.findAll());
             return "vehicle-form";
         }
 
@@ -140,6 +149,14 @@ public class VehicleController {
         vehicle.setMinDiesLloguer(formVehicle.getMinDiesLloguer());
         vehicle.setMaxDiesLloguer(formVehicle.getMaxDiesLloguer());
         vehicle.setComentariPrivat(formVehicle.getComentariPrivat());
+
+        // ACTUALIZAR LOCALITZACIÓ
+    vehicle.setLocalitzacio(
+        localitzacioRepository.findById(localitzacioId)
+            .orElseThrow(() -> new IllegalArgumentException("Localització no trobada"))
+    );
+
+    vehicleRepository.save(vehicle);
 
         vehicleRepository.save(vehicle);
 

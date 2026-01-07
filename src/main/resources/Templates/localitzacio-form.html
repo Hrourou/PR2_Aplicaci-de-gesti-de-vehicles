@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <title>Nova localització</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    </head>
+
+    <body class="bg-light">
+        <div class="container mt-5">
+            <h2 class="mb-4">Crear Localització</h2>
+
+            <form th:action="@{/localitzacions/guardar}"
+                  th:object="${localitzacio}"
+                  method="post"
+                  class="card p-4 shadow">
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Codi postal</label>
+                        <input type="text"
+                               class="form-control"
+                               th:field="*{codiPostal}"
+                               maxlength="5"
+                               pattern="[0-9]{5}"
+                               inputmode="numeric"
+                               placeholder="Ex: 08001"
+                               oninput="this.value=this.value.replace(/[^0-9]/g,'')"
+                               required>
+                        <div class="text-danger"
+                             th:if="${#fields.hasErrors('codiPostal')}"
+                             th:errors="*{codiPostal}"></div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <label class="form-label">Nom</label>
+                        <input type="text" class="form-control" th:field="*{nom}" required>
+                        <div class="text-danger" th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Adreça</label>
+                    <input type="text" class="form-control" th:field="*{adreca}" required>
+                    <div class="text-danger" th:if="${#fields.hasErrors('adreca')}" th:errors="*{adreca}"></div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Ciutat</label>
+                        <input type="text" class="form-control" th:field="*{ciutat}" required>
+                        <div class="text-danger" th:if="${#fields.hasErrors('ciutat')}" th:errors="*{ciutat}"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Capacitat vehicles</label>
+                        <input type="number" class="form-control" th:field="*{capacitatVehicles}" min="0" required>
+                        <div class="text-danger" th:if="${#fields.hasErrors('capacitatVehicles')}" th:errors="*{capacitatVehicles}"></div>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Telèfon contacte (opcional)</label>
+                        <input type="text"
+                               class="form-control"
+                               th:field="*{telefonContacte}"
+                               maxlength="9"
+                               pattern="^$|[0-9]{9}"
+                               inputmode="numeric"
+                               placeholder="Ex: 612345678"
+                               oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                        <div class="text-danger"
+                             th:if="${#fields.hasErrors('telefonContacte')}"
+                             th:errors="*{telefonContacte}"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Email contacte (opcional)</label>
+                        <input type="email"
+                               class="form-control"
+                               th:field="*{emailContacte}"
+                               placeholder="Ex: contacte@empresa.cat">
+                        <div class="text-danger"
+                             th:if="${#fields.hasErrors('emailContacte')}"
+                             th:errors="*{emailContacte}"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Observacions (opcional)</label>
+                    <textarea class="form-control" th:field="*{observacions}" rows="3"></textarea>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                    <a th:href="@{/vehicles}" class="btn btn-secondary">Cancelar</a>
+                </div>
+
+            </form>
+        </div>
+    </body>
+</html>
