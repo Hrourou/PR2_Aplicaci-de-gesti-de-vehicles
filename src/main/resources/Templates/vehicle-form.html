@@ -181,6 +181,7 @@
                 </div>
                 <div class="col-md-4">
                     <label>Localització</label>
+
                     <select class="form-select" name="localitzacioId" required>
                         <option value="" disabled
                                 th:selected="${selectedLocalitzacioId == null}">
@@ -193,13 +194,15 @@
                                 th:text="${loc.nom + ' (' + loc.codiPostal + ')'}">
                         </option>
                     </select>
-                    </select>
-                    <div class="text-danger" th:if="${errorLocalitzacio}" th:text="${errorLocalitzacio}"></div>
+
+                    <!-- error de capacidad -->
+                    <div th:if="${errorLocalitzacio}" class="alert alert-danger mt-2" th:text="${errorLocalitzacio}"></div>
+
+                    <!-- error de validación localitzacio (NotNull / etc) -->
                     <div class="text-danger"
                          th:if="${#fields.hasErrors('localitzacio')}"
                          th:errors="*{localitzacio}">
                     </div>
-
                 </div>
 
                 <div class="mb-3">
