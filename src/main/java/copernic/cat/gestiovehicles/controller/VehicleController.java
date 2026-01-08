@@ -28,56 +28,52 @@ public class VehicleController {
     @Autowired
     private VehicleRepository vehicleRepository;
 
-    private final VehicleService service;
-
-    public VehicleController(VehicleService service) {
-        this.service = service;
+    // LISTA
+    @GetMapping
+    public String llistarVehicles(Model model) {
+        model.addAttribute("vehicles", vehicleRepository.findAll());
+        return "vehicle-list";
     }
 
-    @GetMapping("/")
-    public String home() {
-        return "redirect:/vehicles";
-    }
-
+    // FORM NUEVO
     @GetMapping("/nou")
-    public String mostrarFormulari(Model model) {
+    public String mostrarFormulariNou(Model model) {
         model.addAttribute("vehicle", new Vehicle());
+        model.addAttribute("mode", "create");
         return "vehicle-form";
     }
 
-    @PostMapping("/guardar")
-    public String guardarVehicle(
+    // CREAR
+    @PostMapping("/nou")
+    public String crearVehicle(
             @Valid @ModelAttribute("vehicle") Vehicle vehicle,
             BindingResult result,
-            @RequestParam("imageFile") MultipartFile imageFile,
-            Model model) {
-
+            @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
+            Model model
+    ) {
         if (result.hasErrors()) {
+            model.addAttribute("mode", "create");
             return "vehicle-form";
         }
-        //Forçar les majuscules a la matricula
+
         vehicle.setMatricula(vehicle.getMatricula().toUpperCase());
 
         if (vehicleRepository.existsById(vehicle.getMatricula())) {
+            model.addAttribute("mode", "create");
             model.addAttribute("errorMatricula", "La matrícula ja està registrada");
             return "vehicle-form";
         }
 
         vehicleRepository.save(vehicle);
 
-        if (!imageFile.isEmpty()) {
+        // Guardar foto si viene
+        if (imageFile != null && !imageFile.isEmpty()) {
             try {
                 VehicleFoto foto = new VehicleFoto();
-
-                // Relación con el vehículo
                 foto.setVehicle(vehicle);
-
-                // Datos de la imagen
                 foto.setContentType(imageFile.getContentType());
                 foto.setImageData(imageFile.getBytes());
-
                 vehicleFotoRepository.save(foto);
-
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -86,23 +82,7 @@ public class VehicleController {
         return "redirect:/vehicles";
     }
 
-    @GetMapping
-    public String llistarVehicles(Model model) {
-        model.addAttribute("vehicles", vehicleRepository.findAll());
-        return "vehicle-list";
-    }
-
-    @GetMapping("/{matricula}/foto")
-    @ResponseBody
-    public ResponseEntity<byte[]> mostrarFoto(@PathVariable String matricula) {
-        return vehicleFotoRepository
-                .findFirstByVehicle_Matricula(matricula)
-                .map(foto -> ResponseEntity.ok()
-                .header("Content-Type", foto.getContentType())
-                .body(foto.getImageData()))
-                .orElse(ResponseEntity.notFound().build());
-    }
-
+    // DETALLE
     @GetMapping("/{matricula}")
     public String veureDetall(@PathVariable String matricula, Model model) {
         Vehicle vehicle = vehicleRepository.findById(matricula.toUpperCase())
@@ -111,13 +91,81 @@ public class VehicleController {
         return "vehicle-detail";
     }
 
-    @PostMapping("/{matricula}/eliminar")
-    public String eliminarVehicle(@PathVariable String matricula) {
-
-        vehicleRepository.deleteById(matricula.toUpperCase());
-
-        // Volver al listado principal
-        return "redirect:/vehicles";
+    // FOTO
+    @GetMapping("/{matricula}/foto")
+    @ResponseBody
+    public ResponseEntity<byte[]> mostrarFoto(@PathVariable String matricula) {
+        return vehicleFotoRepository
+                .findFirstByVehicle_Matricula(matricula.toUpperCase())
+                .map(foto -> ResponseEntity.ok()
+                .header("Content-Type", foto.getContentType())
+                .body(foto.getImageData()))
+                .orElse(ResponseEntity.notFound().build());
     }
 
+    // FORM EDITAR
+    @GetMapping("/{matricula}/editar")
+    public String editarVehicle(@PathVariable String matricula, Model model) {
+        Vehicle vehicle = vehicleRepository.findById(matricula.toUpperCase())
+                .orElseThrow(() -> new IllegalArgumentException("Vehicle no trobat"));
+
+        model.addAttribute("vehicle", vehicle);
+        model.addAttribute("mode", "edit");
+        return "vehicle-form";
+    }
+
+    // GUARDAR EDICIÓN (manteniendo foto si no subes nueva)
+    @PostMapping("/{matricula}/editar")
+    public String guardarEdicio(
+            @PathVariable String matricula,
+            @Valid @ModelAttribute("vehicle") Vehicle formVehicle,
+            BindingResult result,
+            @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
+            Model model
+    ) {
+        if (result.hasErrors()) {
+            model.addAttribute("mode", "edit");
+            return "vehicle-form";
+        }
+
+        Vehicle vehicle = vehicleRepository.findById(matricula.toUpperCase())
+                .orElseThrow(() -> new IllegalArgumentException("Vehicle no trobat"));
+
+        vehicle.setTipus(formVehicle.getTipus());
+        vehicle.setColor(formVehicle.getColor());
+        vehicle.setPotencia(formVehicle.getPotencia());
+        vehicle.setPreuDia(formVehicle.getPreuDia());
+        vehicle.setFiansaStandard(formVehicle.getFiansaStandard());
+        vehicle.setKmLimit(formVehicle.getKmLimit());
+        vehicle.setMinDiesLloguer(formVehicle.getMinDiesLloguer());
+        vehicle.setMaxDiesLloguer(formVehicle.getMaxDiesLloguer());
+        vehicle.setComentariPrivat(formVehicle.getComentariPrivat());
+
+        vehicleRepository.save(vehicle);
+
+        // Solo si sube imagen nueva
+        if (imageFile != null && !imageFile.isEmpty()) {
+            try {
+                vehicleFotoRepository.findFirstByVehicle_Matricula(matricula.toUpperCase())
+                        .ifPresent(vehicleFotoRepository::delete);
+
+                VehicleFoto foto = new VehicleFoto();
+                foto.setVehicle(vehicle);
+                foto.setContentType(imageFile.getContentType());
+                foto.setImageData(imageFile.getBytes());
+                vehicleFotoRepository.save(foto);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+
+        return "redirect:/vehicles/" + matricula.toUpperCase();
+    }
+
+    // ELIMINAR
+    @PostMapping("/{matricula}/eliminar")
+    public String eliminarVehicle(@PathVariable String matricula) {
+        vehicleRepository.deleteById(matricula.toUpperCase());
+        return "redirect:/vehicles";
+    }
 }
