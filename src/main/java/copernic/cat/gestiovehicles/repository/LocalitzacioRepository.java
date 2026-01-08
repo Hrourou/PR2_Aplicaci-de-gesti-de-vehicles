@@ -12,4 +12,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 
 public interface LocalitzacioRepository extends JpaRepository<Localitzacio, Long> {
+    
 }

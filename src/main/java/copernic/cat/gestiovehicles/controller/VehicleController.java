@@ -1,5 +1,6 @@
 package copernic.cat.gestiovehicles.controller;
 
+import copernic.cat.gestiovehicles.model.Localitzacio;
 import copernic.cat.gestiovehicles.model.Vehicle;
 import copernic.cat.gestiovehicles.model.VehicleFoto;
 import copernic.cat.gestiovehicles.repository.LocalitzacioRepository;
@@ -52,38 +53,50 @@ public class VehicleController {
     public String crearVehicle(
             @Valid @ModelAttribute("vehicle") Vehicle vehicle,
             BindingResult result,
-            @RequestParam("localitzacioId") Long localitzacioId, // ⬅ AQUÍ
+            @RequestParam(value = "localitzacioId", required = false) Long localitzacioId,
             @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
             Model model
     ) {
+        // 1) Validar selección de localització
         if (localitzacioId == null) {
             result.rejectValue("localitzacio", "NotNull", "La localització és obligatòria");
-        } else {
-            vehicle.setLocalitzacio(
-                    localitzacioRepository.findById(localitzacioId)
-                            .orElse(null)
-            );
-            if (vehicle.getLocalitzacio() == null) {
-                result.rejectValue("localitzacio", "NotFound", "La localització seleccionada no existeix");
-            }
         }
+
         if (result.hasErrors()) {
             model.addAttribute("mode", "create");
             model.addAttribute("localitzacions", localitzacioRepository.findAll());
             return "vehicle-form";
         }
 
+        // 2) Normalizar matrícula
         vehicle.setMatricula(vehicle.getMatricula().toUpperCase());
 
-        // ASIGNAR LOCALITZACIÓ
-        vehicle.setLocalitzacio(
-                localitzacioRepository.findById(localitzacioId)
-                        .orElseThrow(() -> new IllegalArgumentException("Localització no trobada"))
-        );
+        if (vehicleRepository.existsById(vehicle.getMatricula())) {
+            model.addAttribute("mode", "create");
+            model.addAttribute("localitzacions", localitzacioRepository.findAll());
+            model.addAttribute("errorMatricula", "La matrícula ja està registrada");
+            return "vehicle-form";
+        }
 
+        // 3) Cargar localització (ya sabemos que no es null)
+        Localitzacio loc = localitzacioRepository.findById(localitzacioId)
+                .orElseThrow(() -> new IllegalArgumentException("Localització no trobada"));
+
+        // 4) Validar capacidad
+        long ocupats = vehicleRepository.countByLocalitzacio_Id(localitzacioId);
+        if (ocupats >= loc.getCapacitatVehicles()) {
+            model.addAttribute("mode", "create");
+            model.addAttribute("localitzacions", localitzacioRepository.findAll());
+            model.addAttribute("errorLocalitzacio",
+                    "Aquesta localització ja està plena (" + ocupats + "/" + loc.getCapacitatVehicles() + ")");
+            return "vehicle-form";
+        }
+
+        // 5) Asignar localització y guardar
+        vehicle.setLocalitzacio(loc);
         vehicleRepository.save(vehicle);
 
-        // Guardar foto si viene
+        // 6) Foto opcional
         if (imageFile != null && !imageFile.isEmpty()) {
             try {
                 VehicleFoto foto = new VehicleFoto();
@@ -142,22 +155,21 @@ public class VehicleController {
             @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
             Model model
     ) {
-        // validar localitzacioId (porque @Valid aún no la puede poner)
+        // 1) Validar selección localització
         if (localitzacioId == null) {
             result.rejectValue("localitzacio", "NotNull", "La localització és obligatòria");
         }
 
         if (result.hasErrors()) {
             model.addAttribute("mode", "edit");
-            model.addAttribute("localitzacions", localitzacioRepository.findAll());
-            model.addAttribute("selectedLocalitzacioId", localitzacioId); // para mantener selección
+            model.addAttribute("localitzacions", localitzacioRepository.findAll());            
             return "vehicle-form";
         }
 
         Vehicle vehicle = vehicleRepository.findById(matricula.toUpperCase())
                 .orElseThrow(() -> new IllegalArgumentException("Vehicle no trobat"));
 
-        // Copiar campos editables
+        // 2) Copiar campos editables
         vehicle.setTipus(formVehicle.getTipus());
         vehicle.setColor(formVehicle.getColor());
         vehicle.setPotencia(formVehicle.getPotencia());
@@ -168,15 +180,29 @@ public class VehicleController {
         vehicle.setMaxDiesLloguer(formVehicle.getMaxDiesLloguer());
         vehicle.setComentariPrivat(formVehicle.getComentariPrivat());
 
-        // asignar localització
-        vehicle.setLocalitzacio(
-                localitzacioRepository.findById(localitzacioId)
-                        .orElseThrow(() -> new IllegalArgumentException("Localització no trobada"))
-        );
+        // 3) Cambia localització? (protegido por si era null)
+        Long currentLocId = (vehicle.getLocalitzacio() != null) ? vehicle.getLocalitzacio().getId() : null;
+        boolean cambia = (currentLocId == null) || !currentLocId.equals(localitzacioId);
 
-        vehicleRepository.save(vehicle); // SOLO una vez
+        if (cambia) {
+            Localitzacio nova = localitzacioRepository.findById(localitzacioId)
+                    .orElseThrow(() -> new IllegalArgumentException("Localització no trobada"));
 
-        // Solo si sube imagen nueva
+            long ocupats = vehicleRepository.countByLocalitzacio_Id(localitzacioId);
+            if (ocupats >= nova.getCapacitatVehicles()) {
+                model.addAttribute("mode", "edit");
+                model.addAttribute("localitzacions", localitzacioRepository.findAll());
+                model.addAttribute("errorLocalitzacio",
+                        "Aquesta localització ja està plena (" + ocupats + "/" + nova.getCapacitatVehicles() + ")");
+                return "vehicle-form";
+            }
+
+            vehicle.setLocalitzacio(nova);
+        }
+
+        vehicleRepository.save(vehicle);
+
+        // 4) Foto opcional: solo si suben nueva
         if (imageFile != null && !imageFile.isEmpty()) {
             try {
                 vehicleFotoRepository.findFirstByVehicle_Matricula(matricula.toUpperCase())
