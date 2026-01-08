@@ -48,6 +48,48 @@ public class LocalitzacioController {
         repo.save(localitzacio);
         return "redirect:/localitzacions";
     }
+
+    // FORM EDITAR
+    @GetMapping("/{id}/editar")
+    public String formEditar(@PathVariable Long id, Model model) {
+        Localitzacio loc = repo.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Localització no trobada"));
+
+        model.addAttribute("localitzacio", loc);
+        model.addAttribute("mode", "edit");
+        return "localitzacio-form";
+    }
+
+    // GUARDAR EDICIÓN
+    @PostMapping("/{id}/editar")
+    public String guardarEdicio(
+            @PathVariable Long id,
+            @Valid @ModelAttribute("localitzacio") Localitzacio formLoc,
+            BindingResult result,
+            Model model
+    ) {
+        if (result.hasErrors()) {
+            model.addAttribute("mode", "edit");
+            return "localitzacio-form";
+        }
+
+        Localitzacio loc = repo.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Localització no trobada"));
+
+        // copiar campos editables
+        loc.setCodiPostal(formLoc.getCodiPostal());
+        loc.setNom(formLoc.getNom());
+        loc.setAdreca(formLoc.getAdreca());
+        loc.setCiutat(formLoc.getCiutat());
+        loc.setTelefonContacte(formLoc.getTelefonContacte());
+        loc.setEmailContacte(formLoc.getEmailContacte());
+        loc.setCapacitatVehicles(formLoc.getCapacitatVehicles());
+        loc.setObservacions(formLoc.getObservacions());
+
+        repo.save(loc);
+
+        return "redirect:/localitzacions";
+    }
     // ELIMINAR
 
     @PostMapping("/{id}/eliminar")
@@ -59,7 +101,7 @@ public class LocalitzacioController {
             model.addAttribute("localitzacions", repo.findAll());
             model.addAttribute("errorDelete",
                     "No es pot eliminar: hi ha " + vehiclesAssignats + " vehicle(s) assignat(s). "
-                            + "Has de moure/eliminar els vehicles abans");
+                    + "Has de moure/eliminar els vehicles abans");
             return "localitzacio-list";
         }
 
