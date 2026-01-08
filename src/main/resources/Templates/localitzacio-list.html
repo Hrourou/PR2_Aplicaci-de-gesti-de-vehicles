@@ -28,20 +28,50 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                 <div class="col-md-6" th:each="loc : ${localitzacions}">
                     <div class="card shadow-sm p-3">
 
-                        <!-- Botón eliminar arriba -->
-                        <div class="d-flex justify-content-end mb-2">
-                            <form th:action="@{/localitzacions/{id}/eliminar(id=${loc.id})}" method="post"
-                                  onsubmit="return confirm('Segur que vols eliminar aquesta localització?');">
-                                <button class="btn btn-danger btn-sm">Eliminar</button>
-                            </form>
-                        </div>
+                        <!-- Botones de eliminar y modificar -->
+                        <div class="card mb-3">
+                            <div class="card-body">
 
-                        <div class="fw-bold fs-5" th:text="${loc.nom}">Nom</div>
-                        <div><b>Codi postal:</b> <span th:text="${loc.codiPostal}"></span></div>
-                        <div><b>Adreça:</b> <span th:text="${loc.adreca}"></span></div>
-                        <div><b>Ciutat:</b> <span th:text="${loc.ciutat}"></span></div>
-                        <div><b>Capacitat:</b> <span th:text="${loc.capacitatVehicles}"></span></div>
-                        <div class="text-muted" th:if="${loc.observacions != null}" th:text="${loc.observacions}"></div>
+                                <div class="row align-items-center">
+
+                                    <!-- TEXTO -->
+                                    <div class="col">
+                                        <h5 class="mb-1" th:text="${loc.nom}">Nom localització</h5>
+                                        <div class="text-muted">
+                                            <span th:text="${loc.adreca}">Adreça</span>,
+                                            <span th:text="${loc.ciutat}">Ciutat</span>
+                                            (<span th:text="${loc.codiPostal}">00000</span>)
+                                        </div>
+                                        <div class="small">
+                                            Capacitat:
+                                            <strong th:text="${loc.capacitatVehicles}">0</strong>
+                                        </div>
+                                    </div>
+
+                                    <!-- BOTONES -->
+                                    <div class="col-auto">
+                                        <div class="d-flex flex-column gap-2">
+
+                                            <a th:href="@{/localitzacions/{id}/editar(id=${loc.id})}"
+                                               class="btn btn-primary btn-sm">
+                                                Modificar
+                                            </a>
+
+                                            <form th:action="@{/localitzacions/{id}/eliminar(id=${loc.id})}"
+                                                  method="post"
+                                                  onsubmit="return confirm('Segur que vols eliminar aquesta localització?');">
+                                                <button class="btn btn-danger btn-sm">
+                                                    Eliminar
+                                                </button>
+                                            </form>
+
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </div>
 
                     </div>
                 </div>
