@@ -37,7 +37,8 @@ public class Vehicle {
 
     @NotNull(message = "El preu per dia és obligatori")
     @PositiveOrZero(message = "El preu per dia no pot ser negatiu")
-    @Digits(integer = 4, fraction = 2, message = "Format invàlid (ex: 20 o 20.50)")
+    @Digits(integer = 4, fraction = 2, message = "Format incorrecte (ex: 20.50)")
+    @Column(name = "preu_dia", precision = 6, scale = 2, nullable = false)
     private BigDecimal preuDia;
 
     @NotNull(message = "El límit de km és obligatori")
@@ -57,8 +58,13 @@ public class Vehicle {
 
     @NotNull(message = "La fiança és obligatòria")
     @PositiveOrZero(message = "La fiança no pot ser negativa")
-    @Digits(integer = 5, fraction = 2, message = "Format invàlid (ex: 200 o 200.50)")
+    @Digits(integer = 5, fraction = 2, message = "Format incorrecte (ex: 200.00)")
+    @Column(name = "fiansa_standard", precision = 7, scale = 2, nullable = false)
     private BigDecimal fiansaStandard;
+
+    @ManyToOne
+    @JoinColumn(name = "localitzacio_id", nullable = false)    
+    private Localitzacio localitzacio;
 
     @ElementCollection
     @CollectionTable(
@@ -121,8 +127,6 @@ public class Vehicle {
         this.preuDia = preuDia;
     }
 
-    
-
     public Integer getKmLimit() {
         return kmLimit;
     }
@@ -155,8 +159,6 @@ public class Vehicle {
         this.fiansaStandard = fiansaStandard;
     }
 
-    
-
     public List<String> getDocuments() {
         return documents;
     }
@@ -187,6 +189,14 @@ public class Vehicle {
 
     public void setFotos(List<VehicleFoto> fotos) {
         this.fotos = fotos;
+    }
+
+    public Localitzacio getLocalitzacio() {
+        return localitzacio;
+    }
+
+    public void setLocalitzacio(Localitzacio localitzacio) {
+        this.localitzacio = localitzacio;
     }
 
 }
