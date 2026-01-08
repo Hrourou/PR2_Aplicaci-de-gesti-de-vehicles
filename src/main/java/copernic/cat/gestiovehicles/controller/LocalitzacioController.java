@@ -109,20 +109,5 @@ public class LocalitzacioController {
         return "redirect:/localitzacions";
     }
 
-    // ELIMINAR
-    @PostMapping("/{id}/eliminar")
-    public String eliminar(@PathVariable Long id, Model model) {
-
-        long vehiclesAssignats = vehicleRepository.countByLocalitzacio_Id(id);
-
-        if (vehiclesAssignats > 0) {
-            model.addAttribute("localitzacions", repo.findAll());
-            model.addAttribute("errorDelete",
-                    "No es pot eliminar: hi ha " + vehiclesAssignats + " vehicle(s) assignat(s).");
-            return "localitzacio-list";
-        }
-
-        repo.deleteById(id);
-        return "redirect:/localitzacions";
-    }
+    
 }
