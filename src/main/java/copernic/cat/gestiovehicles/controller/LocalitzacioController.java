@@ -2,6 +2,7 @@ package copernic.cat.gestiovehicles.controller;
 
 import copernic.cat.gestiovehicles.model.Localitzacio;
 import copernic.cat.gestiovehicles.repository.LocalitzacioRepository;
+import copernic.cat.gestiovehicles.repository.VehicleRepository;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,9 +14,11 @@ import org.springframework.web.bind.annotation.*;
 public class LocalitzacioController {
 
     private final LocalitzacioRepository repo;
+    private final VehicleRepository vehicleRepository;
 
-    public LocalitzacioController(LocalitzacioRepository repo) {
+    public LocalitzacioController(LocalitzacioRepository repo, VehicleRepository vehicleRepository) {
         this.repo = repo;
+        this.vehicleRepository = vehicleRepository;
     }
 
     // FORM NUEVA LOCALITZACIÓ
@@ -52,5 +55,22 @@ public class LocalitzacioController {
 
         // Vuelves a la lista de vehicles como querías
         return "redirect:/vehicles";
+    }
+
+    // ELIMINAR
+    @PostMapping("/{id}/eliminar")
+    public String eliminar(@PathVariable Long id, Model model) {
+
+        long vehiclesAssignats = vehicleRepository.countByLocalitzacio_Id(id);
+
+        if (vehiclesAssignats > 0) {
+            model.addAttribute("localitzacions", repo.findAll());
+            model.addAttribute("errorDelete",
+                    "No es pot eliminar: hi ha " + vehiclesAssignats + " vehicle(s) assignat(s).");
+            return "localitzacio-list";
+        }
+
+        repo.deleteById(id);
+        return "redirect:/localitzacions";
     }
 }
