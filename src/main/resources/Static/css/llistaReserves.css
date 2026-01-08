@@ -2,19 +2,16 @@
 
 body {
     font-family: Arial, sans-serif;
-    margin: 20px;
+    margin: 0;
+    padding: 0;
     background-color: #f5f5f5;
     color: #333;
-    padding: 0;
 }
 
 .container {
-    max-width: 1200px;
+    max-width: 1300px;
     margin: 0 auto;
-    padding: 20px;
-    background-color: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    padding: 30px 20px;
 }
 
 h2 {
@@ -25,14 +22,48 @@ h2 {
     border-bottom: 2px solid #007bff;
 }
 
-/*  estilos de Bootstrap */
+/* Contenedor para el botón de ver canceladas */
+.boton-canceladas-container {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+/* button para ver reservas canceladas */
+.btn-ver-canceladas {
+    display: inline-block;
+    background-color: #ffc107;
+    color: #212529;
+    padding: 10px 20px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 16px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.btn-ver-canceladas:hover {
+    background-color: #e0a800;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(255, 193, 7, 0.2);
+    color: #212529;
+    text-decoration: none;
+}
+
+.btn-ver-canceladas:active {
+    transform: translateY(0);
+}
+
 .table {
     width: 100%;
     border-collapse: collapse;
     background-color: white;
     border-radius: 8px;
     overflow: hidden;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
     margin-bottom: 20px;
 }
 
@@ -42,11 +73,16 @@ h2 {
 }
 
 .table th {
-    padding: 16px !important;
+    padding: 16px 20px !important;
     text-align: left;
     font-weight: bold;
     font-size: 16px;
     border: none !important;
+}
+
+.table th:last-child {
+    text-align: center;
+    width: 180px;
 }
 
 .table tbody tr {
@@ -59,7 +95,7 @@ h2 {
 }
 
 .table td {
-    padding: 14px 16px !important;
+    padding: 14px 20px !important;
     color: #555;
     vertical-align: middle;
     border: none !important;
@@ -77,10 +113,9 @@ h2 {
     border: 1px solid #dee2e6 !important;
 }
 
-/* Botones personalizados */
-.btn-danger {
+.btn-anular {
+    display: inline-block;
     background-color: #dc3545 !important;
-    border-color: #dc3545 !important;
     color: white !important;
     padding: 8px 16px !important;
     border-radius: 4px !important;
@@ -91,20 +126,18 @@ h2 {
     border: none !important;
 }
 
-.btn-danger:hover {
+.btn-anular:hover {
     background-color: #c82333 !important;
-    border-color: #bd2130 !important;
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(220, 53, 69, 0.2);
 }
 
-.btn-danger:active {
+.btn-anular:active {
     transform: translateY(0);
 }
 
-.btn-secondary {
+.btn-tornar {
     background-color: #6c757d !important;
-    border-color: #6c757d !important;
     color: white !important;
     padding: 10px 20px !important;
     border-radius: 4px !important;
@@ -117,27 +150,20 @@ h2 {
     margin-top: 10px;
 }
 
-.btn-secondary:hover {
+.btn-tornar:hover {
     background-color: #5a6268 !important;
-    border-color: #545b62 !important;
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(108, 117, 125, 0.2);
 }
 
-.btn-secondary:active {
+.btn-tornar:active {
     transform: translateY(0);
 }
 
-.btn-sm {
-    padding: 6px 12px !important;
-    font-size: 12px !important;
-}
-
-/* Alinear botones */
 td:last-child {
     text-align: center;
 }
-/* Responsive */
+
 @media (max-width: 768px) {
     body {
         margin: 10px;
@@ -159,12 +185,17 @@ td:last-child {
         font-size: 14px;
     }
     
-    .btn-danger {
+    .btn-anular {
         padding: 6px 12px !important;
         font-size: 12px !important;
     }
     
-    .btn-secondary {
+    .btn-ver-canceladas {
+        padding: 8px 16px;
+        font-size: 14px;
+    }
+    
+    .btn-tornar {
         padding: 8px 16px !important;
         font-size: 14px !important;
     }
@@ -177,5 +208,12 @@ td:last-child {
     
     .container {
         padding: 10px;
+    }
+    
+    .btn-ver-canceladas {
+        padding: 8px 12px;
+        font-size: 14px;
+        display: block;
+        margin: 0 auto 15px;
     }
 }

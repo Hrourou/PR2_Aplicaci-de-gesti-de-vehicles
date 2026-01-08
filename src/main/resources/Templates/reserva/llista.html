@@ -10,6 +10,13 @@
 
 <h2>Llista de Reserves Actives</h2>
 
+<!-- Botón para ver canceladas -->
+<div class="boton-canceladas-container">
+    <a th:href="@{/reserves/cancelades}" class="btn-ver-canceladas">
+        Veure reserves cancellades
+    </a>
+</div>
+
 <table class="table table-bordered table-striped">
     <thead>
         <tr>
@@ -28,16 +35,16 @@
             <td th:text="${reserva.preuFinal}"></td>
             <td>
                 <a th:href="@{/reserves/anular/{id}(id=${reserva.id})}"
-                   class="btn btn-danger btn-sm"
-                   onclick="return confirm('Vols anul·lar aquesta reserva?')">
-                    Anul·lar
+                   class="btn-anular"
+                   onclick="return confirm('Vols anular aquesta reserva?')">
+                    Anular
                 </a>
             </td>
         </tr>
     </tbody>
 </table>
 
-<a href="/" class="btn btn-secondary">Tornar</a>
+<a th:href="@{/reserves/alta}" class="btn-tornar">Tornar</a>
 
 </body>
 </html>

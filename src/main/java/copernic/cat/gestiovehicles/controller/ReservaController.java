@@ -50,4 +50,18 @@ public class ReservaController {
         reservaService.anular(id);
         return "redirect:/reserves/llista";
     }
+    // Listar reservas canceladas
+@GetMapping("/cancelades")
+public String llistarCancelades(Model model) {
+    model.addAttribute("reserves", reservaService.llistarCancelades());
+    return "reserva/cancelades";
+}
+
+// Reactivar reserva
+@GetMapping("/reactivar/{id}")
+public String reactivar(@PathVariable Long id) {
+    reservaService.reactivar(id);
+    return "redirect:/reserves/cancelades";
+}
+
 }

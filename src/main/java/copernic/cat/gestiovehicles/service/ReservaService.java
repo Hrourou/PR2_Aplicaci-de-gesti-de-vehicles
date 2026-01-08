@@ -39,4 +39,18 @@ public class ReservaService {
             reservaRepository.save(reserva);
         }
     }
+    // Listar reservas canceladas
+public List<Reserva> llistarCancelades() {
+    return reservaRepository.findByEstat(Reserva.EstatReserva.CANCELADA);
+}
+
+// Reactivar reserva
+public void reactivar(Long id) {
+    Reserva reserva = reservaRepository.findById(id).orElse(null);
+    if (reserva != null) {
+        reserva.setEstat(Reserva.EstatReserva.ACTIVA);
+        reservaRepository.save(reserva);
+    }
+}
+
 }
