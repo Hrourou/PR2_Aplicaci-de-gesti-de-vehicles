@@ -98,6 +98,7 @@
                                 <div><span class="fw-semibold">Color:</span> <span th:text="${vehicle.color}">-</span></div>
                                 <div><span class="fw-semibold">Potència:</span> <span th:text="${vehicle.potencia}">0</span> cv</div>
                                 <div><span class="fw-semibold">Preu/dies:</span> <span th:text="${vehicle.preuDia}">0</span> €</div>
+                                <div><span class="fw-semibold">Localització:</span> <span th:text="${vehicle.localitzacio != null ? vehicle.localitzacio.nom : 'Sense localització'}"></span></div>
                             </div>
                         </div>
 
@@ -136,7 +137,7 @@
                             <div class="d-flex justify-content-between">
                                 <span class="fw-semibold">Fiança</span>
                                 <span><span th:text="${vehicle.fiansaStandard}">0</span> €</span>
-                            </div>
+                            </div>                            
                         </div>
 
                         <div class="soft-divider"></div>
