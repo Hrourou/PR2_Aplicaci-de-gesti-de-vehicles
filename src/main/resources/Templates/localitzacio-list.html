@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <title>Llista localitzacions</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    </head>
+    <body class="bg-light">
+
+        <div class="container mt-4">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0">Localitzacions</h2>
+
+                <div class="d-flex gap-2">
+                    <a th:href="@{/localitzacions/nova}" class="btn btn-primary">+ Nova localització</a>
+                    <a th:href="@{/vehicles}" class="btn btn-secondary">Tornar</a>
+                </div>
+            </div>
+
+            <div th:if="${errorDelete}" class="alert alert-danger" th:text="${errorDelete}"></div>
+
+            <div class="row g-3">
+                <div class="col-md-6" th:each="loc : ${localitzacions}">
+                    <div class="card shadow-sm p-3">
+
+                        <!-- Botón eliminar arriba -->
+                        <div class="d-flex justify-content-end mb-2">
+                            <form th:action="@{/localitzacions/{id}/eliminar(id=${loc.id})}" method="post"
+                                  onsubmit="return confirm('Segur que vols eliminar aquesta localització?');">
+                                <button class="btn btn-danger btn-sm">Eliminar</button>
+                            </form>
+                        </div>
+
+                        <div class="fw-bold fs-5" th:text="${loc.nom}">Nom</div>
+                        <div><b>Codi postal:</b> <span th:text="${loc.codiPostal}"></span></div>
+                        <div><b>Adreça:</b> <span th:text="${loc.adreca}"></span></div>
+                        <div><b>Ciutat:</b> <span th:text="${loc.ciutat}"></span></div>
+                        <div><b>Capacitat:</b> <span th:text="${loc.capacitatVehicles}"></span></div>
+                        <div class="text-muted" th:if="${loc.observacions != null}" th:text="${loc.observacions}"></div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </body>
+</html>
