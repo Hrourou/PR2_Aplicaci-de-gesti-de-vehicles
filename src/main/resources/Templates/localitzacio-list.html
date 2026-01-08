@@ -56,6 +56,10 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                                                class="btn btn-primary btn-sm">
                                                 Modificar
                                             </a>
+                                            <a th:href="@{/localitzacions/{id}(id=${loc.id})}"
+                                               class="btn btn-success btn-sm">
+                                                Detalls
+                                            </a>
 
                                             <form th:action="@{/localitzacions/{id}/eliminar(id=${loc.id})}"
                                                   method="post"

@@ -90,6 +90,15 @@ public class LocalitzacioController {
 
         return "redirect:/localitzacions";
     }
+
+    @GetMapping("/{id}")
+    public String veureDetall(@PathVariable Long id, Model model) {
+        Localitzacio loc = repo.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Localització no trobada"));
+
+        model.addAttribute("localitzacio", loc);
+        return "localitzacio-detail";
+    }
     // ELIMINAR
 
     @PostMapping("/{id}/eliminar")
