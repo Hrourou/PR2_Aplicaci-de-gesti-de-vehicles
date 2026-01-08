@@ -62,6 +62,10 @@ public class Vehicle {
     @Column(name = "fiansa_standard", precision = 7, scale = 2, nullable = false)
     private BigDecimal fiansaStandard;
 
+    @ManyToOne
+    @JoinColumn(name = "localitzacio_id", nullable = false)    
+    private Localitzacio localitzacio;
+
     @ElementCollection
     @CollectionTable(
             name = "vehicle_documents",
@@ -185,6 +189,14 @@ public class Vehicle {
 
     public void setFotos(List<VehicleFoto> fotos) {
         this.fotos = fotos;
+    }
+
+    public Localitzacio getLocalitzacio() {
+        return localitzacio;
+    }
+
+    public void setLocalitzacio(Localitzacio localitzacio) {
+        this.localitzacio = localitzacio;
     }
 
 }
