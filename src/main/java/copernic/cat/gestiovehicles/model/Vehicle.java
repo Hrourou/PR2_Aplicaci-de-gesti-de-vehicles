@@ -63,8 +63,7 @@ public class Vehicle {
     private BigDecimal fiansaStandard;
 
     @ManyToOne
-    @JoinColumn(name = "localitzacio_id", nullable = false)
-    @NotNull(message = "La localització és obligatòria")
+    @JoinColumn(name = "localitzacio_id", nullable = false)    
     private Localitzacio localitzacio;
 
     @ElementCollection

@@ -54,7 +54,16 @@
 
                     <div class="col-md-6">
                         <label class="form-label">Capacitat vehicles</label>
-                        <input type="number" class="form-control" th:field="*{capacitatVehicles}" min="0" required>
+                        <input type="number"
+                               class="form-control"
+                               th:field="*{capacitatVehicles}"
+                               min="0"
+                               max="9999"
+                               maxlength="4"
+                               inputmode="numeric"
+                               placeholder="Ex: 25"
+                               oninput="this.value = this.value.replace(/[^0-9]/g,'').slice(0,4)"
+                               required>
                         <div class="text-danger" th:if="${#fields.hasErrors('capacitatVehicles')}" th:errors="*{capacitatVehicles}"></div>
                     </div>
                 </div>

@@ -56,6 +56,17 @@ public class VehicleController {
             @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
             Model model
     ) {
+        if (localitzacioId == null) {
+            result.rejectValue("localitzacio", "NotNull", "La localització és obligatòria");
+        } else {
+            vehicle.setLocalitzacio(
+                    localitzacioRepository.findById(localitzacioId)
+                            .orElse(null)
+            );
+            if (vehicle.getLocalitzacio() == null) {
+                result.rejectValue("localitzacio", "NotFound", "La localització seleccionada no existeix");
+            }
+        }
         if (result.hasErrors()) {
             model.addAttribute("mode", "create");
             model.addAttribute("localitzacions", localitzacioRepository.findAll());
@@ -127,19 +138,26 @@ public class VehicleController {
             @PathVariable String matricula,
             @Valid @ModelAttribute("vehicle") Vehicle formVehicle,
             BindingResult result,
-            @RequestParam("localitzacioId") Long localitzacioId, // ⬅ AQUÍ
+            @RequestParam(value = "localitzacioId", required = false) Long localitzacioId,
             @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
             Model model
     ) {
+        // validar localitzacioId (porque @Valid aún no la puede poner)
+        if (localitzacioId == null) {
+            result.rejectValue("localitzacio", "NotNull", "La localització és obligatòria");
+        }
+
         if (result.hasErrors()) {
             model.addAttribute("mode", "edit");
             model.addAttribute("localitzacions", localitzacioRepository.findAll());
+            model.addAttribute("selectedLocalitzacioId", localitzacioId); // para mantener selección
             return "vehicle-form";
         }
 
         Vehicle vehicle = vehicleRepository.findById(matricula.toUpperCase())
                 .orElseThrow(() -> new IllegalArgumentException("Vehicle no trobat"));
 
+        // Copiar campos editables
         vehicle.setTipus(formVehicle.getTipus());
         vehicle.setColor(formVehicle.getColor());
         vehicle.setPotencia(formVehicle.getPotencia());
@@ -150,15 +168,13 @@ public class VehicleController {
         vehicle.setMaxDiesLloguer(formVehicle.getMaxDiesLloguer());
         vehicle.setComentariPrivat(formVehicle.getComentariPrivat());
 
-        // ACTUALIZAR LOCALITZACIÓ
-    vehicle.setLocalitzacio(
-        localitzacioRepository.findById(localitzacioId)
-            .orElseThrow(() -> new IllegalArgumentException("Localització no trobada"))
-    );
+        // asignar localització
+        vehicle.setLocalitzacio(
+                localitzacioRepository.findById(localitzacioId)
+                        .orElseThrow(() -> new IllegalArgumentException("Localització no trobada"))
+        );
 
-    vehicleRepository.save(vehicle);
-
-        vehicleRepository.save(vehicle);
+        vehicleRepository.save(vehicle); // SOLO una vez
 
         // Solo si sube imagen nueva
         if (imageFile != null && !imageFile.isEmpty()) {

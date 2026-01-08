@@ -44,9 +44,8 @@ public class Localitzacio {
     @Column(length = 120)
     private String emailContacte;
 
-    @NotNull(message = "La capacitat de vehicles és obligatòria")
-    @Min(value = 0, message = "La capacitat no pot ser negativa")
-    @Column(nullable = false)
+    @Min(value = 1, message = "La capacitat no pot ser negativa")
+    @Max(value = 9999, message = "La capacitat màxima és 9999")
     private Integer capacitatVehicles;
 
     @Column(columnDefinition = "TEXT")
