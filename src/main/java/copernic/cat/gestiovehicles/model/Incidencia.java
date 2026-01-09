@@ -1,12 +1,10 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
 package copernic.cat.gestiovehicles.model;
 
 import jakarta.persistence.*;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import org.springframework.format.annotation.DateTimeFormat;
 
 @Entity
 @Table(name = "incidencies")
@@ -14,36 +12,79 @@ public class Incidencia {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long idIncidencia;
+    private Long id;
 
+    // <-- Atención: el join usa vehicle_matricula (tu Vehicle tiene PK String matricula)
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "vehicle_matricula", referencedColumnName = "matricula")
+    private Vehicle vehicle;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "agent_id")
+    private Agent agent;
+
+    @Column(nullable = false, length = 2000)
     private String descripcio;
 
-    private LocalDate data;
-
-    private Float cost;
-
     @Enumerated(EnumType.STRING)
-    private EstatIncidencia estat;
+    @Column(nullable = false)
+    private EstatIncidencia estat = EstatIncidencia.OBERTA;
 
-    private String documentsAdjunts;
+    @Column(name = "cost_eur")
+    private Double cost;
 
-    public Incidencia() {}
+    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
+    private LocalDateTime dataInici;
 
-    public Incidencia(String descripcio, LocalDate data, Float cost,
-                      EstatIncidencia estat, String documentsAdjunts) {
-        this.descripcio = descripcio;
-        this.data = data;
-        this.cost = cost;
-        this.estat = estat;
-        this.documentsAdjunts = documentsAdjunts;
+    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
+    private LocalDateTime dataFi;
+
+    @Column(name = "document_link", length = 1000)
+    private String documentLink;
+
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+
+    @OneToMany(mappedBy = "incidencia", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<VehicleFoto> fotos = new ArrayList<>();
+
+    public Incidencia() {
     }
 
-    public Long getIdIncidencia() {
-        return idIncidencia;
+    @PrePersist
+    public void prePersist() {
+        createdAt = LocalDateTime.now();
+        updatedAt = createdAt;
     }
 
-    public void setIdIncidencia(Long idIncidencia) {
-        this.idIncidencia = idIncidencia;
+    @PreUpdate
+    public void preUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+
+    // getters / setters (incluye getVehicle().getMatricula() en controller/servicio)
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Vehicle getVehicle() {
+        return vehicle;
+    }
+
+    public void setVehicle(Vehicle vehicle) {
+        this.vehicle = vehicle;
+    }
+
+    public Agent getAgent() {
+        return agent;
+    }
+
+    public void setAgent(Agent agent) {
+        this.agent = agent;
     }
 
     public String getDescripcio() {
@@ -54,22 +95,6 @@ public class Incidencia {
         this.descripcio = descripcio;
     }
 
-    public LocalDate getData() {
-        return data;
-    }
-
-    public void setData(LocalDate data) {
-        this.data = data;
-    }
-
-    public Float getCost() {
-        return cost;
-    }
-
-    public void setCost(Float cost) {
-        this.cost = cost;
-    }
-
     public EstatIncidencia getEstat() {
         return estat;
     }
@@ -78,23 +103,61 @@ public class Incidencia {
         this.estat = estat;
     }
 
-    public String getDocumentsAdjunts() {
-        return documentsAdjunts;
+    public Double getCost() {
+        return cost;
     }
 
-    public void setDocumentsAdjunts(String documentsAdjunts) {
-        this.documentsAdjunts = documentsAdjunts;
+    public void setCost(Double cost) {
+        this.cost = cost;
     }
 
-    @Override
-    public String toString() {
-        return "Incidencia{" +
-                "idIncidencia=" + idIncidencia +
-                ", descripcio='" + descripcio + '\'' +
-                ", data=" + data +
-                ", cost=" + cost +
-                ", estat=" + estat +
-                ", documentsAdjunts='" + documentsAdjunts + '\'' +
-                '}';
+    public LocalDateTime getDataInici() {
+        return dataInici;
+    }
+
+    public void setDataInici(LocalDateTime dataInici) {
+        this.dataInici = dataInici;
+    }
+
+    public LocalDateTime getDataFi() {
+        return dataFi;
+    }
+
+    public void setDataFi(LocalDateTime dataFi) {
+        this.dataFi = dataFi;
+    }
+
+    public String getDocumentLink() {
+        return documentLink;
+    }
+
+    public void setDocumentLink(String documentLink) {
+        this.documentLink = documentLink;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public List<VehicleFoto> getFotos() {
+        return fotos;
+    }
+
+    public void setFotos(List<VehicleFoto> fotos) {
+        this.fotos = fotos;
+    }
+
+    public void addFoto(VehicleFoto foto) {
+        fotos.add(foto);
+        foto.setIncidencia(this);
+    }
+
+    public void removeFoto(VehicleFoto foto) {
+        fotos.remove(foto);
+        foto.setIncidencia(null);
     }
 }

@@ -1,0 +1,154 @@
+package copernic.cat.gestiovehicles.service;
+
+/**
+ *
+ * @author bharr
+ */
+import copernic.cat.gestiovehicles.model.Incidencia;
+import copernic.cat.gestiovehicles.model.EstatIncidencia;
+import copernic.cat.gestiovehicles.model.Vehicle;
+import copernic.cat.gestiovehicles.model.VehicleFoto;
+import copernic.cat.gestiovehicles.repository.IncidenciaRepository;
+import copernic.cat.gestiovehicles.repository.VehicleFotoRepository;
+import copernic.cat.gestiovehicles.repository.VehicleRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Implementació del servei d'incidències.
+ * Assumim que Vehicle té el camp boolean 'disponible' i que VehicleFoto guarda les dades en bytes.
+ */
+@Service
+public class IncidenciaServiceImpl implements IncidenciaService {
+    
+    private static final Logger log =
+        LoggerFactory.getLogger(IncidenciaServiceImpl.class);
+
+
+    private final IncidenciaRepository incidenciaRepository;
+    private final VehicleRepository vehicleRepository;
+    private final VehicleFotoRepository vehicleFotoRepository;
+
+    public IncidenciaServiceImpl(IncidenciaRepository incidenciaRepository,
+                                 VehicleRepository vehicleRepository,
+                                 VehicleFotoRepository vehicleFotoRepository) {
+        this.incidenciaRepository = incidenciaRepository;
+        this.vehicleRepository = vehicleRepository;
+        this.vehicleFotoRepository = vehicleFotoRepository;
+    }
+
+    /**
+     * Obre una nova incidència per a un vehicle i desa opcionalment les fotos/fitxers a la BD (VehicleFoto.imageData).
+     *
+     * @param incidencia objecte Incidencia amb vehicle.matricula i descripcio mínimament poblats
+     * @param files      fitxers pujats (pueden ser fotos o PDFs). Pot ser null o buit.
+     * @return Incidencia ja guardada amb les fotos associades
+     * @throws Exception si el vehicle no existeix o ja té una incidència oberta o hi ha error llegint fitxers
+     */
+    @Override
+    @Transactional
+    public Incidencia abrirIncidencia(Incidencia incidencia, List<MultipartFile> files) throws Exception {
+        if (incidencia == null) {
+            throw new IllegalArgumentException("Incidència no pot ser null.");
+        }
+          // ✅ Y AQUÍ YA PUEDES USARLO
+        log.debug("➡️ abrirIncidencia()");
+
+        log.debug("Incidencia recibida: {}", incidencia);
+
+        if (incidencia.getVehicle() == null || incidencia.getVehicle().getMatricula() == null || incidencia.getVehicle().getMatricula().isBlank()) {
+           log.error("❌ Vehicle NULL");
+            throw new IllegalArgumentException("Cal indicar la matrícula del vehicle.");
+        }
+
+
+        String matricula = incidencia.getVehicle().getMatricula();
+        Optional<Vehicle> optVehicle = vehicleRepository.findById(matricula);
+        if (optVehicle.isEmpty()) {
+            throw new IllegalArgumentException("Vehicle no trobat amb matrícula: " + matricula);
+        }
+        Vehicle vehicle = optVehicle.get();
+
+        // No obrir una nova incidència si ja hi ha una oberta (segons l'enunciat)
+        List<Incidencia> ultimes = incidenciaRepository.findByVehicleOrderByCreatedAtDesc(vehicle);
+        if (!ultimes.isEmpty() && ultimes.get(0).getEstat() == EstatIncidencia.OBERTA) {
+             log.error("❌ Ja existeix incidència oberta");
+            throw new IllegalStateException("Aquest vehicle ja té una incidència oberta.");
+        }
+
+        // Omplir dates/estat mínims i vincular vehicle
+        if (incidencia.getDataInici() == null) {
+            incidencia.setDataInici(LocalDateTime.now());
+        }
+        incidencia.setEstat(EstatIncidencia.OBERTA);
+        incidencia.setVehicle(vehicle);
+
+        // Guardem la incidència abans d'afegir fotos (necessitem l'ID per la relació)
+        Incidencia guardada = incidenciaRepository.save(incidencia);
+        
+        log.debug("✅ Incidència guardada amb ID {}", incidencia.getId());
+
+        // Marcar vehicle com a no disponible i guardar
+        vehicle.setDisponible(false);
+        vehicleRepository.save(vehicle);
+
+        // Processar i guardar fitxers a la BD com a VehicleFoto (LONGBLOB)
+        if (files != null && !files.isEmpty()) {
+            for (MultipartFile f : files) {
+                if (f == null || f.isEmpty()) continue;
+                VehicleFoto foto = new VehicleFoto();
+                try {
+                    foto.setImageData(f.getBytes());          // byte[] al LONGBLOB
+                } catch (IOException e) {
+                    throw new IOException("Error llegint fitxer: " + f.getOriginalFilename(), e);
+                }
+                foto.setContentType(f.getContentType());
+                foto.setVehicle(vehicle);
+                foto.setIncidencia(guardada);
+                vehicleFotoRepository.save(foto);
+
+                // Actualitzem la llista de fotos en l'entitat Incidencia
+                guardada.addFoto(foto);
+            }
+        }
+
+        // Retornem la incidència amb fotos persistides
+        return incidenciaRepository.save(guardada);
+    }
+
+    /**
+     * Tanca una incidència: marca-la com TANCADA, posa dataFi i torna a posar el vehicle disponible.
+     *
+     * @param incidenciaId id de la incidència a tancar
+     * @return Incidencia actualitzada i guardada
+     */
+    @Override
+    @Transactional
+    public Incidencia tancarIncidencia(Long incidenciaId) {
+        Incidencia inc = incidenciaRepository.findById(incidenciaId)
+                .orElseThrow(() -> new IllegalArgumentException("Incidència no trobada amb id: " + incidenciaId));
+
+        inc.setEstat(EstatIncidencia.TANCADA);
+        inc.setDataFi(LocalDateTime.now());
+
+        Vehicle vehicle = inc.getVehicle();
+        if (vehicle != null) {
+            vehicle.setDisponible(true);
+            vehicleRepository.save(vehicle);
+        }
+
+        return incidenciaRepository.save(inc);
+    }
+}
+
+
+

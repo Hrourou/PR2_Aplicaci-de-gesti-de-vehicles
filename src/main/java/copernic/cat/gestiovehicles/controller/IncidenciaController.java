@@ -1,0 +1,130 @@
+package copernic.cat.gestiovehicles.controller;
+
+/**
+ *
+ * @author bharr
+ */
+import copernic.cat.gestiovehicles.model.*;
+import copernic.cat.gestiovehicles.repository.*;
+import copernic.cat.gestiovehicles.service.IncidenciaService;
+import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+
+import java.security.Principal;
+import java.util.List;
+import java.util.Optional;
+
+@Controller
+@RequestMapping("/incidencies")
+public class IncidenciaController {
+    
+    private static final Logger log =
+        LoggerFactory.getLogger(IncidenciaController.class);
+
+
+    private final IncidenciaService incidenciaService;
+    private final VehicleRepository vehicleRepository;
+    private final UsuariRepository usuariRepository;
+    private final IncidenciaRepository incidenciaRepository;
+
+    public IncidenciaController(IncidenciaService incidenciaService,
+            VehicleRepository vehicleRepository,
+            UsuariRepository usuariRepository,
+            IncidenciaRepository incidenciaRepository) {
+        this.incidenciaService = incidenciaService;
+        this.vehicleRepository = vehicleRepository;
+        this.usuariRepository = usuariRepository;
+        this.incidenciaRepository = incidenciaRepository;
+    }
+
+    @GetMapping("/crear")
+    public String mostrarFormCrear(@RequestParam(value = "vehicleMatricula", required = false) String vehicleMatricula, Model model) {
+        Incidencia incidencia = new Incidencia();
+        if (vehicleMatricula != null) {
+            vehicleRepository.findById(vehicleMatricula).ifPresent(incidencia::setVehicle);
+        }
+        model.addAttribute("incidencia", incidencia);
+        model.addAttribute("vehicles", vehicleRepository.findAll());
+        return "incidencia-form";
+    }
+
+   @PostMapping("/crear")
+public String crearIncidencia(
+        @ModelAttribute Incidencia incidencia,
+        BindingResult bindingResult,
+        @RequestParam(value = "files", required = false) List<MultipartFile> files,
+        Principal principal,
+        Model model) {
+
+    log.debug("➡️ POST /incidencies/crear");
+
+    log.debug("Incidencia rebuda: {}", incidencia);
+
+    if (bindingResult.hasErrors()) {
+        log.error("❌ Errors de binding: {}", bindingResult.getAllErrors());
+        model.addAttribute("vehicles", vehicleRepository.findAll());
+        return "incidencia-form";
+    }
+
+    log.debug("Usuari autenticat: {}", principal != null ? principal.getName() : "NULL");
+
+    if (principal == null) {
+        log.error("❌ Principal NULL");
+        model.addAttribute("vehicles", vehicleRepository.findAll());
+        return "incidencia-form";
+    }
+
+    Usuaris usuari = usuariRepository.findByEmail(principal.getName());
+    log.debug("Usuari trobat: {}", usuari);
+
+    if (!(usuari instanceof Agent)) {
+        log.error("❌ Usuari no és Agent: {}", usuari.getClass());
+        model.addAttribute("vehicles", vehicleRepository.findAll());
+        return "incidencia-form";
+    }
+
+    incidencia.setAgent((Agent) usuari);
+    log.debug("Agent assignat");
+
+    if (files != null) {
+        log.debug("Fitxers rebuts: {}", files.size());
+    } else {
+        log.debug("Cap fitxer rebut");
+    }
+
+    try {
+        log.debug("Cridant incidenciaService.abrirIncidencia()");
+        incidenciaService.abrirIncidencia(incidencia, files);
+        log.debug("✅ Incidència guardada correctament");
+    } catch (Exception e) {
+        log.error("🔥 ERROR guardant incidència", e);
+        model.addAttribute("vehicles", vehicleRepository.findAll());
+        return "incidencia-form";
+    }
+
+    return "redirect:/incidencies/list";
+}
+
+
+
+
+    @GetMapping("/list")
+    public String llistarIncidencies(Model model) {
+        List<Incidencia> llista = incidenciaRepository.findAll();
+        model.addAttribute("incidencies", llista);
+        return "incidencia-list";
+    }
+
+    @PostMapping("/tancar/{id}")
+    public String tancarIncidencia(@PathVariable Long id) {
+        incidenciaService.tancarIncidencia(id);
+        return "redirect:/incidencies/list";
+    }
+}
