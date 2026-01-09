@@ -35,18 +35,6 @@ public class DataInitializer {
                 usuariRepository.save(admin);
             }
 
-            // ===== AGENT =====
-            String agentEmail = "agent@test.com";
-            if (!usuariRepository.existsByEmail(agentEmail)) {
-
-                Agent agent = new Agent();
-                agent.setNom("Agent de prova");
-                agent.setEmail(agentEmail);
-                agent.setPassword(passwordEncoder.encode("1234"));
-                agent.setRol(Usuaris.Rol.AGENT);
-
-                usuariRepository.save(agent);
-            }
 
         };
     }

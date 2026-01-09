@@ -10,7 +10,11 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 public interface IncidenciaService {
+    
     Incidencia abrirIncidencia(Incidencia incidencia, List<MultipartFile> files) throws Exception;
     Incidencia tancarIncidencia(Long incidenciaId);
+
+
 }
+
 
