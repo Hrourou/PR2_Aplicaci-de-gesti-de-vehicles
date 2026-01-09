@@ -11,6 +11,7 @@ package copernic.cat.gestiovehicles.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "usuaris")
@@ -30,6 +31,7 @@ public class Usuaris {
     private String email;
 
     @NotBlank(message = "La contrasenya és obligatòria")
+    @Size(min = 6, message = "La contrasenya ha de tenir mínim 6 caràcters")
     private String password;
 
     @Enumerated(EnumType.STRING)
@@ -37,12 +39,13 @@ public class Usuaris {
     private Rol rol;
 
     // ===== Constructors =====
-    public Usuaris() {}
+    public Usuaris() {
+    }
 
     public Usuaris(String nom, String email, String password, Rol rol) {
         this.nom = nom;
         this.email = email;
-       	this.password = password;
+        this.password = password;
         this.rol = rol;
     }
 
