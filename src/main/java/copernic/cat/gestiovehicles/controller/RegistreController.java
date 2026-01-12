@@ -91,20 +91,22 @@ public class RegistreController {
             client.setRol(Rol.CLIENT);
 
             client.setTelefon(dto.getTelefon().trim());
-            client.setNumeroIdentificacio(dto.getNumeroIdentificacio().trim());
+            client.setNumeroIdentificacio(
+                    dto.getNumeroIdentificacio().trim().toUpperCase()
+            );
             client.setCaducitatDocument(dto.getCaducitatDocument());
             client.setTipusLlicencia(dto.getTipusLlicencia().trim());
             client.setCaducitatLlicencia(dto.getCaducitatLlicencia());
             client.setNumeroTargeta(dto.getNumeroTargeta().trim());
             client.setAdrecaDomicili(dto.getAdrecaDomicili().trim());
 
-            // ✅ Guardar IDs Mongo tal cual (String)
+            // Guardar IDs Mongo tal cual (String)
             client.setDniImageId(dniId);
             client.setLlicenciaImageId(licId);
 
             clientRepository.save(client);
 
-            return "redirect:/login?registered";
+            return "redirect:/vehicles";
 
         } catch (Exception e) {
             e.printStackTrace();

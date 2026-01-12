@@ -28,15 +28,31 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                 <label>Email</label>
                 <input type="email" class="form-control" th:field="*{email}" required>
 
+
                 <label>Password</label>
                 <input type="password" class="form-control" th:field="*{password}" required>
+                <div class="text-danger"
+                     th:if="${#fields.hasErrors('password')}"
+                     th:errors="*{password}"></div>
 
                 <label>Telèfon</label>
                 <input class="form-control" th:field="*{telefon}" maxlength="9" pattern="[0-9]{9}"
                        oninput="this.value=this.value.replace(/[^0-9]/g,'')" required>
+                <div class="text-danger"
+                     th:if="${#fields.hasErrors('telefon')}"
+                     th:errors="*{telefon}"></div>
 
                 <label>Número identificació</label>
-                <input class="form-control" th:field="*{numeroIdentificacio}" required>
+                <input class="form-control"
+                       th:field="*{numeroIdentificacio}"
+                       maxlength="9"
+                       pattern="[0-9]{8}[A-Za-z]"
+                       placeholder="12345678Z"
+                       oninput="this.value = this.value.toUpperCase().replace(/[^0-9A-Z]/g,'')"
+                       required>
+                <div class="text-danger"
+                     th:if="${#fields.hasErrors('numeroIdentificacio')}"
+                     th:errors="*{numeroIdentificacio}"></div>
 
                 <label>Caducitat document</label>
                 <input type="date" class="form-control" th:field="*{caducitatDocument}" required>
@@ -61,6 +77,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                 <input class="form-control" th:field="*{adrecaDomicili}" required>
 
                 <button class="btn btn-primary mt-3" type="submit">Registrar</button>
+                <a th:href="@{/vehicles}" class="btn btn-secondary">Cancel·lar</a>
             </form>
         </div>
 

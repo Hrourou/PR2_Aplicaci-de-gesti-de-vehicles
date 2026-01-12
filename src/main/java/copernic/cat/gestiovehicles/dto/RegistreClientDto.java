@@ -16,7 +16,7 @@ import java.time.LocalDate;
  * @author orjon
  */
 public class RegistreClientDto {
-    
+
     @NotBlank(message = "El nom complet és obligatori")
     private String nom;
 
@@ -25,7 +25,7 @@ public class RegistreClientDto {
     private String email;
 
     @NotBlank(message = "La contrasenya és obligatòria")
-    @Size(min = 6, message = "Mínim 6 caràcters")
+    @Size(min = 8, message = "La contrasenya ha de tenir mínim 8 caràcters")
     private String password;
 
     @NotBlank(message = "El telèfon és obligatori")
@@ -33,6 +33,10 @@ public class RegistreClientDto {
     private String telefon;
 
     @NotBlank(message = "El número d'identificació és obligatori")
+    @Pattern(
+            regexp = "^[0-9]{8}[A-Za-z]$",
+            message = "El DNI ha de tenir 8 números i una lletra (ex: 12345678Z)"
+    )
     private String numeroIdentificacio;
 
     @NotNull(message = "La caducitat del document és obligatòria")
@@ -130,6 +134,5 @@ public class RegistreClientDto {
     public void setAdrecaDomicili(String adrecaDomicili) {
         this.adrecaDomicili = adrecaDomicili;
     }
-    
-    
+
 }

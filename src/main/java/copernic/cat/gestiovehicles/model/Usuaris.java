@@ -11,6 +11,7 @@ package copernic.cat.gestiovehicles.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 @Entity
@@ -27,6 +28,7 @@ public class Usuaris {
 
     @Email(message = "El correu no és vàlid")
     @NotBlank(message = "El correu és obligatori")
+    @Pattern(regexp = "^$|^.+@.+\\..+$", message = "Format d'email no vàlid")
     @Column(unique = true, nullable = false)
     private String email;
 

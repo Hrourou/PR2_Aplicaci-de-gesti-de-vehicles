@@ -22,7 +22,11 @@ public class Client extends Usuaris {
 
     @NotBlank(message = "El número d'identificació és obligatori")
     @Size(max = 20, message = "Màxim 20 caràcters")
-    @Column(nullable = false)
+    @Pattern(
+            regexp = "^[0-9]{8}[A-Za-z]$",
+            message = "El DNI ha de tenir 8 números i una lletra (ex: 12345678Z)"
+    )
+    @Column(nullable = false, length=9)
     private String numeroIdentificacio;
 
     @NotNull(message = "La data de caducitat del document és obligatòria")
@@ -45,7 +49,6 @@ public class Client extends Usuaris {
     @Size(max = 150, message = "Màxim 150 caràcters")
     @Column(nullable = false)
     private String adrecaDomicili;
-    
 
     @OneToMany(mappedBy = "client", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Reserva> reserves = new ArrayList<>();
@@ -112,8 +115,8 @@ public class Client extends Usuaris {
 
     public void setAdrecaDomicili(String adrecaDomicili) {
         this.adrecaDomicili = adrecaDomicili;
-    } 
-    
+    }
+
     public List<Reserva> getReserves() {
         return reserves;
     }
@@ -137,6 +140,5 @@ public class Client extends Usuaris {
     public void setLlicenciaImageId(String llicenciaImageId) {
         this.llicenciaImageId = llicenciaImageId;
     }
-    
 
 }
