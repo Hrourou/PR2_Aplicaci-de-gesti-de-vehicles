@@ -142,6 +142,8 @@ public class VehicleController {
         model.addAttribute("vehicle", vehicle);
         model.addAttribute("mode", "edit");
         model.addAttribute("localitzacions", localitzacioRepository.findAll());
+        model.addAttribute("selectedLocalitzacioId",
+            vehicle.getLocalitzacio() != null ? vehicle.getLocalitzacio().getId() : null);
         return "vehicle-form";
     }
 
