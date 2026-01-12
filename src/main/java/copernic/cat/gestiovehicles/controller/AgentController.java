@@ -58,7 +58,6 @@ public class AgentController {
         //  Guardar en BD
         agentService.guardar(agent);
 
-        //  Redirigir a una página que creare luego
         return "redirect:/agents/llista";
     }
         @GetMapping("/consultar/{id}")
