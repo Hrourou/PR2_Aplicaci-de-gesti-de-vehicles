@@ -1,0 +1,28 @@
+<form th:action="@{/agents/actualitzar}" th:object="${agent}" method="post">
+
+    <!-- ID  -->
+    <input type="hidden" th:field="*{id}" />
+
+    <!-- PASSWORD -->
+    <input type="hidden" th:field="*{password}" />
+
+    <!-- ROL oculto -->
+    <input type="hidden" th:field="*{rol}" />
+
+    <label>Nom</label>
+    <input type="text" th:field="*{nom}" />
+
+    <label>Cognom</label>
+    <input type="text" th:field="*{cognom}" />
+
+    <label>Adreça</label>
+    <input type="text" th:field="*{adreca}" />
+
+    <label>Email</label>
+    <input type="email" th:field="*{email}" />
+
+    <label>Oficina</label>
+    <input type="text" th:field="*{oficina}" />
+
+    <button type="submit">Guardar canvis</button>
+</form>

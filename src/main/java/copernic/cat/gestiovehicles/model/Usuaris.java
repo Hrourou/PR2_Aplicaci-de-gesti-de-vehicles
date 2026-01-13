@@ -35,7 +35,11 @@ public class Usuaris {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Rol rol;
-
+    
+   
+    public void setId(Long id) {
+        this.id = id;
+    }
     // ===== Constructors =====
     public Usuaris() {}
 
