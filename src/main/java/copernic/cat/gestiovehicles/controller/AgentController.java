@@ -52,8 +52,8 @@ public class AgentController {
         model.addAttribute("agent", agent);
         return "agent/modificar";
 }
-@PostMapping("/actualitzar")
-public String actualitzar(@ModelAttribute Agent agentForm) {
+    @PostMapping("/actualitzar")
+    public String actualitzar(@ModelAttribute Agent agentForm) {
 
     // Cargar el agente de la BD
     Agent agentBD = agentService.buscarPerId(agentForm.getId());

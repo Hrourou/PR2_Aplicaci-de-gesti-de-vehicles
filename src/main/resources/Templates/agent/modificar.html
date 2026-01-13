@@ -1,28 +1,58 @@
-<form th:action="@{/agents/actualitzar}" th:object="${agent}" method="post">
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Modificar Agent</title>
+    <link rel="stylesheet" th:href="@{/css/modificarAgente.css}">
+</head>
+<body>
 
-    <!-- ID  -->
-    <input type="hidden" th:field="*{id}" />
+<div class="form-container">
+    <h2>Modificar Agent</h2>
+    
+    <div class="info-message">
+        <strong>Nota:</strong> Els camps de contrasenya i rol es mantenen sense canvis.
+    </div>
 
-    <!-- PASSWORD -->
-    <input type="hidden" th:field="*{password}" />
+    <form th:action="@{/agents/actualitzar}" th:object="${agent}" method="post">
+        <!-- Campos ocultos -->
+        <input type="hidden" th:field="*{id}" />
+        <input type="hidden" th:field="*{password}" />
+        <input type="hidden" th:field="*{rol}" />
 
-    <!-- ROL oculto -->
-    <input type="hidden" th:field="*{rol}" />
+        <div class="form-group">
+            <label>Nom:</label>
+            <input type="text" th:field="*{nom}" required
+                   pattern="[A-Za-zÀ-ÿ\s]+"
+                   title="Només lletres i espais permesos">
+        </div>
 
-    <label>Nom</label>
-    <input type="text" th:field="*{nom}" />
+        <div class="form-group">
+            <label>Cognom:</label>
+            <input type="text" th:field="*{cognom}" required
+                   pattern="[A-Za-zÀ-ÿ\s]+"
+                   title="Només lletres i espais permesos">
+        </div>
 
-    <label>Cognom</label>
-    <input type="text" th:field="*{cognom}" />
+        <div class="form-group">
+            <label>Adreça:</label>
+            <input type="text" th:field="*{adreca}" required>
+        </div>
 
-    <label>Adreça</label>
-    <input type="text" th:field="*{adreca}" />
+        <div class="form-group">
+            <label>Email:</label>
+            <input type="email" th:field="*{email}" required>
+        </div>
 
-    <label>Email</label>
-    <input type="email" th:field="*{email}" />
+        <div class="form-group">
+            <label>Oficina:</label>
+            <input type="text" th:field="*{oficina}" required>
+        </div>
 
-    <label>Oficina</label>
-    <input type="text" th:field="*{oficina}" />
+        <button type="submit" class="btn-guardar">Guardar canvis</button>
+        <a th:href="@{/agents/llista}" class="btn-cancelar">Cancel·lar</a>
+    </form>
+</div>
 
-    <button type="submit">Guardar canvis</button>
-</form>
+</body>
+</html>

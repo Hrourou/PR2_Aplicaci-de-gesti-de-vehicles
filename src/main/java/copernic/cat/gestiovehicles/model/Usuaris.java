@@ -37,9 +37,7 @@ public class Usuaris {
     private Rol rol;
     
    
-    public void setId(Long id) {
-        this.id = id;
-    }
+   
     // ===== Constructors =====
     public Usuaris() {}
 
@@ -69,6 +67,9 @@ public class Usuaris {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getPassword() {
