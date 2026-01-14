@@ -35,7 +35,9 @@ public class Usuaris {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Rol rol;
-
+    
+   
+   
     // ===== Constructors =====
     public Usuaris() {}
 
@@ -65,6 +67,9 @@ public class Usuaris {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getPassword() {

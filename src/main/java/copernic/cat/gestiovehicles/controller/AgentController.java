@@ -46,6 +46,31 @@ public class AgentController {
         agentService.eliminar(id);
         return "redirect:/agents/llista";
     }
+    @GetMapping("/modificar/{id}")
+    public String formulariModificar(@PathVariable Long id, Model model) {
+        Agent agent = agentService.buscarPerId(id);
+        model.addAttribute("agent", agent);
+        return "agent/modificar";
+}
+    @PostMapping("/actualitzar")
+    public String actualitzar(@ModelAttribute Agent agentForm) {
+
+    // Cargar el agente de la BD
+    Agent agentBD = agentService.buscarPerId(agentForm.getId());
+
+
+    agentBD.setNom(agentForm.getNom());
+    agentBD.setCognom(agentForm.getCognom());
+    agentBD.setAdreca(agentForm.getAdreca());
+    agentBD.setEmail(agentForm.getEmail());
+    agentBD.setOficina(agentForm.getOficina());
+
+    // Guardar el existente (UPDATE)
+    agentService.guardar(agentBD);
+
+    return "redirect:/agents/llista";
+}
+
 
 
 
