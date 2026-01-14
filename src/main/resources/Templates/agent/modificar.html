@@ -15,7 +15,7 @@
     </div>
 
     <form th:action="@{/agents/actualitzar}" th:object="${agent}" method="post">
-        <!-- Campos ocultos -->
+        <!-- Camps ocultos -->
         <input type="hidden" th:field="*{id}" />
         <input type="hidden" th:field="*{password}" />
         <input type="hidden" th:field="*{rol}" />
@@ -45,8 +45,17 @@
         </div>
 
         <div class="form-group">
-            <label>Oficina:</label>
-            <input type="text" th:field="*{oficina}" required>
+            <label>Localització:</label>
+            <select class="form-select" name="localitzacioId" required>
+                <option value="" disabled>
+                    -- Selecciona localització --
+                </option>
+                <option th:each="loc : ${localitzacions}"
+                        th:value="${loc.id}"
+                        th:selected="${selectedLocalitzacioId == loc.id}"
+                        th:text="${loc.nom + ' (' + loc.codiPostal + ')'}">
+                </option>
+            </select>
         </div>
 
         <button type="submit" class="btn-guardar">Guardar canvis</button>

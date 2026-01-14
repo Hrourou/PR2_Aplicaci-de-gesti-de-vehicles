@@ -1,4 +1,4 @@
-/* modificarAgente.css  */
+/* modificarAgente.css */
 
 body {
     font-family: Arial, sans-serif;
@@ -19,7 +19,7 @@ h2 {
     color: #333;
     margin-bottom: 30px;
     padding-bottom: 10px;
-    border-bottom: 2px solid #ffc107; 
+    border-bottom: 2px solid #ffc107;
 }
 
 form {
@@ -54,9 +54,50 @@ input[type="hidden"] {
     transition: all 0.3s ease;
 }
 
-input:not([type="hidden"]):focus {
+select.form-select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+    font-size: 15px;
+    background-color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px 12px;
+    padding-right: 40px;
+    margin-bottom: 20px; 
+}
+
+select.form-select:focus {
     outline: none;
     border-color: #ffc107; 
+    box-shadow: 0 0 0 2px rgba(255, 193, 7, 0.2);
+}
+
+/* Estilo para las opciones del select */
+select.form-select option {
+    padding: 10px;
+    font-size: 14px;
+}
+
+select.form-select option:disabled {
+    color: #999;
+    font-style: italic;
+}
+
+select.form-select option:not(:disabled):hover {
+    background-color: #fff8e1; 
+}
+
+input:not([type="hidden"]):focus,
+select.form-select:focus {
+    outline: none;
+    border-color: #ffc107;
     box-shadow: 0 0 0 2px rgba(255, 193, 7, 0.2);
 }
 
@@ -72,7 +113,7 @@ input[type="hidden"] {
     border: none;
     border-radius: 4px;
     cursor: pointer;
-    margin-top: 20px;
+    margin-top: 10px;
     font-size: 16px;
     font-weight: bold;
     transition: all 0.3s ease;
@@ -118,6 +159,7 @@ input[type="hidden"] {
     transform: translateY(0);
 }
 
+/* Mensaje informativo */
 .info-message {
     background-color: #fff3cd;
     border: 1px solid #ffeaa7;
@@ -128,7 +170,19 @@ input[type="hidden"] {
     font-size: 14px;
 }
 
-/* Responsive */
+label[for="localitzacioId"] {
+    display: block;
+    margin-top: 20px;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #333;
+    font-size: 15px;
+}
+
+select.form-select option[value=""][disabled] {
+    display: none;
+}
+
 @media (max-width: 768px) {
     .form-container {
         max-width: 90%;
@@ -150,9 +204,15 @@ input[type="hidden"] {
     
     input[type="text"],
     input[type="email"],
-    input[type="password"] {
+    input[type="password"],
+    select.form-select {
         padding: 10px;
         font-size: 14px;
+    }
+    
+    select.form-select {
+        background-position: right 10px center;
+        padding-right: 35px;
     }
     
     .btn-guardar,
@@ -184,9 +244,17 @@ input[type="hidden"] {
         font-size: 14px;
     }
     
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    select.form-select {
+        padding: 10px;
+        font-size: 14px;
+    }
+    
     .btn-guardar,
     .btn-cancelar {
-        padding: 10px 20px;
+        padding: 12px 15px;
         font-size: 15px;
     }
 }
