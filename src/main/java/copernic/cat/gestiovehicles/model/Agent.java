@@ -8,7 +8,11 @@ public class Agent extends Usuaris {
 
     private String cognom;
     private String adreca;
-    private String oficina;
+
+    // Relació amb localització (un agent treballa en una localització)
+    @ManyToOne
+    @JoinColumn(name = "localitzacio_id", nullable = false)
+    private Localitzacio localitzacio;
 
     public Agent() {}
 
@@ -28,11 +32,11 @@ public class Agent extends Usuaris {
         this.adreca = adreca;
     }
 
-    public String getOficina() {
-        return oficina;
+    public Localitzacio getLocalitzacio() {
+        return localitzacio;
     }
 
-    public void setOficina(String oficina) {
-        this.oficina = oficina;
+    public void setLocalitzacio(Localitzacio localitzacio) {
+        this.localitzacio = localitzacio;
     }
 }

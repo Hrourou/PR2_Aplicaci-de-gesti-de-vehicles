@@ -20,7 +20,7 @@
                     <th>ID</th>
                     <th>Nom</th>
                     <th>Email</th>
-                    <th>Oficina</th>
+                    <th>Localitzacio</th>
                     <th>Accions</th>
                 </tr>
             </thead>
@@ -29,7 +29,7 @@
                     <td th:text="${agent.id}"></td>
                     <td th:text="${agent.nom}"></td>
                     <td th:text="${agent.email}"></td>
-                    <td th:text="${agent.oficina}"></td>
+                    <td th:text="${agent.localitzacio.nom}"></td>
                     <td class="acciones">
                         <a th:href="@{/agents/modificar/{id}(id=${agent.id})}"
                            class="btn-modificar">
