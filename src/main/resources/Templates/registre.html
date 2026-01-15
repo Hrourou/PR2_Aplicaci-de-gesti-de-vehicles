@@ -12,11 +12,11 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
     <body class="bg-light">
 
         <div class="container mt-5" style="max-width: 600px;">
-            <h2 class="mb-4">Registrar-se (Client)</h2>
+            <h2 class="mb-4" th:text="${adminCreate} ? 'Nou client (Admin)' : 'Registrar-se (Client)'"></h2>
 
             <div th:if="${errorRegistre}" class="alert alert-danger" th:text="${errorRegistre}"></div>
 
-            <form th:action="@{/registre}"
+            <form th:action="${adminCreate} ? @{/admin/clients/nou} : @{/registre}"
                   th:object="${registre}"
                   method="post"
                   enctype="multipart/form-data"

@@ -69,4 +69,10 @@ public class AdminValidacioController {
 
         return "admin-usuari-detall";
     }
+
+    @GetMapping("/usuaris")
+    public String llistarUsuaris(Model model) {
+        model.addAttribute("usuaris", usuariRepository.findByRolAndEnabledTrue(Usuaris.Rol.CLIENT));
+        return "admin-usuaris-llista";
+    }
 }
