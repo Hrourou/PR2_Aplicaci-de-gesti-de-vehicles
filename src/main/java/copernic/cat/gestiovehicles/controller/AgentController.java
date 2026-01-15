@@ -84,19 +84,20 @@ public class AgentController {
      */
     @GetMapping("/modificar/{id}")
     public String formulariModificar(@PathVariable Long id, Model model) {
-
-        Agent agent = agentService.buscarPerId(id);
-        model.addAttribute("agent", agent);
-
-        // Passem localitzacions per al select
-        model.addAttribute("localitzacions", localitzacioRepository.findAll());
-
-        // Per deixar seleccionada la localització actual
+    Agent agent = agentService.buscarPerId(id);
+    model.addAttribute("agent", agent);
+    model.addAttribute("localitzacions", localitzacioRepository.findAll());
+    
+    
+    if (agent.getLocalitzacio() != null) {
         model.addAttribute("selectedLocalitzacioId",
-                agent.getLocalitzacio().getCodiPostal());
-
-        return "agent/modificar";
+                agent.getLocalitzacio().getCodiPostal()); 
+    } else {
+        model.addAttribute("selectedLocalitzacioId", "");
     }
+    
+    return "agent/modificar";
+}
 
     @PostMapping("/actualitzar")
     public String actualitzar(
