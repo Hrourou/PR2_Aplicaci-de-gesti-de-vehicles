@@ -14,6 +14,24 @@
             </a>
         </div>
 
+        <!-- Formulario de búsqueda por DNI -->
+        <div class="search-section">
+            <form th:action="@{/agents/llista/cercar}" method="get" class="search-form">
+                <input type="text"
+                       name="dni"
+                       placeholder="Introdueix DNI"
+                       required
+                       pattern="[0-9]{8}[A-Za-z]"
+                       title="Format DNI: 12345678A">
+                <button type="submit" class="btn-search">Cercar per DNI</button>
+            </form>
+        </div>
+
+        <!-- Mensaje de error -->
+        <div th:if="${error}" class="error-message">
+            <p th:text="${error}"></p>
+        </div>
+
         <table>
             <thead>
                 <tr>

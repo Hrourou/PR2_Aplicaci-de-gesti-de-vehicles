@@ -258,3 +258,17 @@ select.form-select option[value=""][disabled] {
         font-size: 15px;
     }
 }
+.help-text {
+    display: block;
+    margin-top: 5px;
+    font-size: 12px;
+    color: #6c757d;
+}
+
+input:invalid {
+    border-color: #dc3545;
+}
+
+input:valid {
+    border-color: #28a745;
+}
