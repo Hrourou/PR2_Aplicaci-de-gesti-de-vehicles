@@ -15,26 +15,25 @@ import org.springframework.web.bind.annotation.*;
 public class AgentController {
 
     private final AgentService agentService;
-    private final LocalitzacioRepository localitzacioRepo;
+    private final LocalitzacioRepository localitzacioRepository;
 
     // Constructor amb injecció de dependències
     public AgentController(AgentService agentService,
-                           LocalitzacioRepository localitzacioRepo) {
+            LocalitzacioRepository localitzacioRepository) {
         this.agentService = agentService;
-        this.localitzacioRepo = localitzacioRepo;
+        this.localitzacioRepository = localitzacioRepository;
     }
 
     /* 
        ALTA AGENT
-        */
-
+     */
     @GetMapping("/alta")
     public String formulariAlta(Model model) {
 
         model.addAttribute("agent", new Agent());
 
         // totes les localitzacions per al select
-        model.addAttribute("localitzacions", localitzacioRepo.findAll());
+        model.addAttribute("localitzacions", localitzacioRepository.findAll());
 
         return "agent/alta";
     }
@@ -42,13 +41,13 @@ public class AgentController {
     @PostMapping("/guardar")
     public String guardar(
             @ModelAttribute Agent agent,
-            @RequestParam Long localitzacioId
+            @RequestParam String localitzacioCodiPostal
     ) {
         // Assignar rol AGENT
         agent.setRol(Usuaris.Rol.AGENT);
 
         // Buscar la localitzacio seleccionada
-        Localitzacio loc = localitzacioRepo.findById(localitzacioId)
+        Localitzacio loc = localitzacioRepository.findById(localitzacioCodiPostal)
                 .orElseThrow(() -> new IllegalArgumentException("Localització no trobada"));
 
         // Assignar localització a l'agent
@@ -62,8 +61,7 @@ public class AgentController {
 
     /* 
        LLISTAR AGENTS
-        */
-
+     */
     @GetMapping("/llista")
     public String llistarAgents(Model model) {
 
@@ -73,8 +71,7 @@ public class AgentController {
 
     /* 
        ELIMINAR AGENT
-        */
-
+     */
     @GetMapping("/eliminar/{id}")
     public String eliminarAgent(@PathVariable Long id) {
 
@@ -84,8 +81,7 @@ public class AgentController {
 
     /* 
        MODIFICAR AGENT
-        */
-
+     */
     @GetMapping("/modificar/{id}")
     public String formulariModificar(@PathVariable Long id, Model model) {
 
@@ -93,11 +89,11 @@ public class AgentController {
         model.addAttribute("agent", agent);
 
         // Passem localitzacions per al select
-        model.addAttribute("localitzacions", localitzacioRepo.findAll());
+        model.addAttribute("localitzacions", localitzacioRepository.findAll());
 
         // Per deixar seleccionada la localització actual
         model.addAttribute("selectedLocalitzacioId",
-                agent.getLocalitzacio().getId());
+                agent.getLocalitzacio().getCodiPostal());
 
         return "agent/modificar";
     }
@@ -105,7 +101,7 @@ public class AgentController {
     @PostMapping("/actualitzar")
     public String actualitzar(
             @ModelAttribute Agent agentForm,
-            @RequestParam Long localitzacioId
+            @RequestParam String localitzacioCodiPostal
     ) {
         // Carregar agent existent de la BD
         Agent agentBD = agentService.buscarPerId(agentForm.getId());
@@ -116,9 +112,9 @@ public class AgentController {
         agentBD.setAdreca(agentForm.getAdreca());
         agentBD.setDni(agentForm.getDni());
         agentBD.setEmail(agentForm.getEmail());
-        
+
         // Actualitzar localitzacio
-        Localitzacio loc = localitzacioRepo.findById(localitzacioId)
+        Localitzacio loc = localitzacioRepository.findById(localitzacioCodiPostal)
                 .orElseThrow(() -> new IllegalArgumentException("Localització no trobada"));
 
         agentBD.setLocalitzacio(loc);
@@ -131,8 +127,7 @@ public class AgentController {
 
     /* 
      CONSULTAR AGENT
-        */
-
+     */
     @GetMapping("/consultar/{id}")
     public String consultarAgent(@PathVariable Long id, Model model) {
 
@@ -145,9 +140,10 @@ public class AgentController {
         model.addAttribute("agent", agent);
         return "agent/consultar";
     }
+
     /* 
      CERCAR AGENT PER DNI
-        */
+     */
     @GetMapping("/llista/cercar")
     public String cercarPerDni(
             @RequestParam String dni,
@@ -165,5 +161,4 @@ public class AgentController {
         return "agent/llista";
     }
 
-
-    }
+}

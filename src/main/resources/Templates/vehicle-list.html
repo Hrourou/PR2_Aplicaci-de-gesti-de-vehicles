@@ -39,10 +39,18 @@
                        placeholder="Filtrar per nom vehicle">
             </div>
 
+<<<<<<< HEAD
+            <div>
+                <a th:href="@{/vehicles/login}" class="btn btn-dark me-2">
+                    Iniciar sesión
+                </a>
+                <a th:href="@{/registre}" class="btn btn-outline-dark">Registrar-se</a>
+=======
             <div class="col-md-3">
                 <input type="number"
                        class="form-control"
                        placeholder="Preu màxim (€)">
+>>>>>>> origin/develop
             </div>
 
             <div class="col-md-3">
@@ -58,8 +66,20 @@
                 </select>
             </div>
         </div>
+<<<<<<< HEAD
+        <div class="container mt-4 d-flex justify-content-end gap-2">
+            <a th:href="@{/admin/validacions/pendents}" class="btn btn-warning">
+                Usuaris
+            </a>
+
+
+            <a th:href="@{/localitzacions}" class="btn btn-outline-primary">
+                Llista localitzacions
+            </a>
+=======
     </div>
 </div>
+>>>>>>> origin/develop
 
 <!-- BOTONES SUPERIORES -->
 <div class="container mt-4 d-flex justify-content-end gap-2">
@@ -83,6 +103,19 @@
         <div class="col-md-4"
              th:each="vehicle : ${vehicles}">
 
+<<<<<<< HEAD
+                        <!-- IMATGE -->
+                        <img th:src="${vehicle.documents != null and !vehicle.documents.isEmpty()}
+                             ? ${vehicle.documents[0]}
+                             : @{/vehicles/{matricula}/foto(matricula=${vehicle.matricula})}"
+                             class="card-img-top"
+                             style="height: 200px; object-fit: cover;"
+                             alt="Vehicle">
+
+
+                        <div class="card-body text-center">
+                            <h5 th:text="${vehicle.tipus}">Model</h5>
+=======
             <div class="card shadow-sm h-100">
 
                 <!-- IMATGE -->
@@ -90,6 +123,7 @@
                      class="card-img-top"
                      style="height: 200px; object-fit: cover;"
                      alt="Vehicle">
+>>>>>>> origin/develop
 
                 <div class="card-body text-center">
                     <h5 class="card-title"

@@ -181,17 +181,12 @@
                 </div>
                 <div class="col-md-4">
                     <label>Localització</label>
-
-                    <select class="form-select" name="localitzacioId" required>
-                        <option value="" disabled
-                                th:selected="${selectedLocalitzacioId == null}">
-                            -- Selecciona localització --
-                        </option>
-
+                    <select class="form-select" name="localitzacioCodiPostal" required>
+                        <option value="">-- Selecciona localització --</option>
                         <option th:each="loc : ${localitzacions}"
-                                th:value="${loc.id}"
-                                th:selected="${selectedLocalitzacioId != null and selectedLocalitzacioId == loc.id}"
-                                th:text="${loc.nom + ' (' + loc.codiPostal + ')'}">
+                                th:value="${loc.codiPostal}"
+                                th:text="${loc.codiPostal + ' - ' + loc.nom}"
+                                th:selected="${vehicle.localitzacio != null and loc.codiPostal == vehicle.localitzacio.codiPostal}">
                         </option>
                     </select>
 

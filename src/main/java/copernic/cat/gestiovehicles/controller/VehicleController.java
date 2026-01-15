@@ -53,12 +53,11 @@ public class VehicleController {
     public String crearVehicle(
             @Valid @ModelAttribute("vehicle") Vehicle vehicle,
             BindingResult result,
-            @RequestParam(value = "localitzacioId", required = false) Long localitzacioId,
+            @RequestParam(value = "localitzacioCodiPostal", required = false) String localitzacioCodiPostal,
             @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
             Model model
     ) {
-        // 1) Validar selección de localització
-        if (localitzacioId == null) {
+        if (localitzacioCodiPostal == null || localitzacioCodiPostal.isBlank()) {
             result.rejectValue("localitzacio", "NotNull", "La localització és obligatòria");
         }
 
@@ -68,7 +67,6 @@ public class VehicleController {
             return "vehicle-form";
         }
 
-        // 2) Normalizar matrícula
         vehicle.setMatricula(vehicle.getMatricula().toUpperCase());
 
         if (vehicleRepository.existsById(vehicle.getMatricula())) {
@@ -78,12 +76,10 @@ public class VehicleController {
             return "vehicle-form";
         }
 
-        // 3) Cargar localització (ya sabemos que no es null)
-        Localitzacio loc = localitzacioRepository.findById(localitzacioId)
+        Localitzacio loc = localitzacioRepository.findById(localitzacioCodiPostal)
                 .orElseThrow(() -> new IllegalArgumentException("Localització no trobada"));
 
-        // 4) Validar capacidad
-        long ocupats = vehicleRepository.countByLocalitzacio_Id(localitzacioId);
+        long ocupats = vehicleRepository.countByLocalitzacio_CodiPostal(localitzacioCodiPostal);
         if (ocupats >= loc.getCapacitatVehicles()) {
             model.addAttribute("mode", "create");
             model.addAttribute("localitzacions", localitzacioRepository.findAll());
@@ -92,11 +88,9 @@ public class VehicleController {
             return "vehicle-form";
         }
 
-        // 5) Asignar localització y guardar
         vehicle.setLocalitzacio(loc);
         vehicleRepository.save(vehicle);
 
-        // 6) Foto opcional
         if (imageFile != null && !imageFile.isEmpty()) {
             try {
                 VehicleFoto foto = new VehicleFoto();
@@ -153,25 +147,23 @@ public class VehicleController {
             @PathVariable String matricula,
             @Valid @ModelAttribute("vehicle") Vehicle formVehicle,
             BindingResult result,
-            @RequestParam(value = "localitzacioId", required = false) Long localitzacioId,
+            @RequestParam(value = "localitzacioCodiPostal", required = false) String localitzacioCodiPostal,
             @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
             Model model
     ) {
-        // 1) Validar selección localització
-        if (localitzacioId == null) {
+        if (localitzacioCodiPostal == null || localitzacioCodiPostal.isBlank()) {
             result.rejectValue("localitzacio", "NotNull", "La localització és obligatòria");
         }
 
         if (result.hasErrors()) {
             model.addAttribute("mode", "edit");
-            model.addAttribute("localitzacions", localitzacioRepository.findAll());            
+            model.addAttribute("localitzacions", localitzacioRepository.findAll());
             return "vehicle-form";
         }
 
         Vehicle vehicle = vehicleRepository.findById(matricula.toUpperCase())
                 .orElseThrow(() -> new IllegalArgumentException("Vehicle no trobat"));
 
-        // 2) Copiar campos editables
         vehicle.setTipus(formVehicle.getTipus());
         vehicle.setColor(formVehicle.getColor());
         vehicle.setPotencia(formVehicle.getPotencia());
@@ -182,15 +174,17 @@ public class VehicleController {
         vehicle.setMaxDiesLloguer(formVehicle.getMaxDiesLloguer());
         vehicle.setComentariPrivat(formVehicle.getComentariPrivat());
 
-        // 3) Cambia localització? (protegido por si era null)
-        Long currentLocId = (vehicle.getLocalitzacio() != null) ? vehicle.getLocalitzacio().getId() : null;
-        boolean cambia = (currentLocId == null) || !currentLocId.equals(localitzacioId);
+        String currentCodiPostal = (vehicle.getLocalitzacio() != null)
+                ? vehicle.getLocalitzacio().getCodiPostal()
+                : null;
+
+        boolean cambia = (currentCodiPostal == null) || !currentCodiPostal.equals(localitzacioCodiPostal);
 
         if (cambia) {
-            Localitzacio nova = localitzacioRepository.findById(localitzacioId)
+            Localitzacio nova = localitzacioRepository.findById(localitzacioCodiPostal)
                     .orElseThrow(() -> new IllegalArgumentException("Localització no trobada"));
 
-            long ocupats = vehicleRepository.countByLocalitzacio_Id(localitzacioId);
+            long ocupats = vehicleRepository.countByLocalitzacio_CodiPostal(localitzacioCodiPostal);
             if (ocupats >= nova.getCapacitatVehicles()) {
                 model.addAttribute("mode", "edit");
                 model.addAttribute("localitzacions", localitzacioRepository.findAll());
@@ -204,7 +198,6 @@ public class VehicleController {
 
         vehicleRepository.save(vehicle);
 
-        // 4) Foto opcional: solo si suben nueva
         if (imageFile != null && !imageFile.isEmpty()) {
             try {
                 vehicleFotoRepository.findFirstByVehicle_Matricula(matricula.toUpperCase())
