@@ -14,7 +14,7 @@
                   method="post"
                   class="card p-4 shadow"
                   th:action="${mode == 'edit'}
-                  ? @{/localitzacions/{id}/editar(id=${localitzacio.id})}
+                  ? @{/localitzacions/{codiPostal}/editar(codiPostal=${localitzacio.codiPostal})}
                   : @{/localitzacions/guardar}">
 
                 <div class="row mb-3">
@@ -28,10 +28,9 @@
                                inputmode="numeric"
                                placeholder="Ex: 08001"
                                oninput="this.value=this.value.replace(/[^0-9]/g,'')"
+                               th:readonly="${mode == 'edit'}"
                                required>
-                        <div class="text-danger"
-                             th:if="${#fields.hasErrors('codiPostal')}"
-                             th:errors="*{codiPostal}"></div>
+                        <div class="text-danger" th:if="${errorCodiPostal}" th:text="${errorCodiPostal}"></div>
                     </div>
 
                     <div class="col-md-8">

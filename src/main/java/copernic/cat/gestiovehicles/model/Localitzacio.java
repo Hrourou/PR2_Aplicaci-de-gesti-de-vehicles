@@ -10,12 +10,9 @@ import java.util.List;
 public class Localitzacio {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
     @NotBlank(message = "El codi postal és obligatori")
     @Pattern(regexp = "^[0-9]{5}$", message = "El codi postal ha de tenir exactament 5 dígits")
-    @Column(nullable = false, length = 5)
+    @Column(name = "codi_postal",nullable = false, length = 5)
     private String codiPostal;
 
     @NotBlank(message = "El nom és obligatori")
@@ -55,14 +52,6 @@ public class Localitzacio {
     private List<Vehicle> vehicles = new ArrayList<>();
 
     public Localitzacio() {
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     public String getCodiPostal() {
@@ -136,4 +125,7 @@ public class Localitzacio {
     public void setVehicles(List<Vehicle> vehicles) {
         this.vehicles = vehicles;
     }
+    
+
+   
 }

@@ -52,16 +52,16 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                                     <div class="col-auto">
                                         <div class="d-flex flex-column gap-2">
 
-                                            <a th:href="@{/localitzacions/{id}/editar(id=${loc.id})}"
+                                            <a th:href="@{/localitzacions/{codiPostal}/editar(codiPostal=${loc.codiPostal})}"
                                                class="btn btn-primary btn-sm">
                                                 Modificar
                                             </a>
-                                            <a th:href="@{/localitzacions/{id}(id=${loc.id})}"
+                                            <a th:href="@{/localitzacions/{codiPostal}(codiPostal=${loc.codiPostal})}"
                                                class="btn btn-success btn-sm">
                                                 Detalls
                                             </a>
 
-                                            <form th:action="@{/localitzacions/{id}/eliminar(id=${loc.id})}"
+                                            <form th:action="@{/localitzacions/{codiPostal}/eliminar(codiPostal=${loc.codiPostal})}"
                                                   method="post"
                                                   onsubmit="return confirm('Segur que vols eliminar aquesta localització?');">
                                                 <button class="btn btn-danger btn-sm">

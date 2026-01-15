@@ -33,8 +33,8 @@ public class SecurityConfig {
                         "/img/**"
                 ).permitAll()
                 .anyRequest().authenticated()
-                )
-                .formLogin(form -> form
+            )
+            .formLogin(form -> form
                 .loginPage("/vehicles/login")
                 .loginProcessingUrl("/vehicles/login")
                 .usernameParameter("email")
@@ -52,7 +52,7 @@ public class SecurityConfig {
                                     response.sendRedirect("/agent");
                                     break;
                                 case "ROLE_CLIENT":
-                                    response.sendRedirect("/client");
+                                    response.sendRedirect("/vehicles");
                                     break;
                                 default:
                                     response.sendRedirect("/vehicles");
@@ -63,11 +63,12 @@ public class SecurityConfig {
                     });
                 })
                 .permitAll()
-                )
-                .logout(logout -> logout
+            )
+            .logout(logout -> logout
                 .logoutUrl("/vehicles/logout")
                 .logoutSuccessUrl("/vehicles")
-                );
+                .permitAll()
+            );
 
         return http.build();
     }

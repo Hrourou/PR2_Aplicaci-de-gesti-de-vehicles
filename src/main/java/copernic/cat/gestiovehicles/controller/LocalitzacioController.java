@@ -32,16 +32,26 @@ public class LocalitzacioController {
     @GetMapping("/nova")
     public String formNova(Model model) {
         model.addAttribute("localitzacio", new Localitzacio());
+        model.addAttribute("mode", "create");
         return "localitzacio-form";
     }
 
-    // GUARDAR
+    // GUARDAR (crear)
     @PostMapping("/guardar")
     public String guardar(
             @Valid @ModelAttribute("localitzacio") Localitzacio localitzacio,
-            BindingResult result
+            BindingResult result,
+            Model model
     ) {
         if (result.hasErrors()) {
+            model.addAttribute("mode", "create");
+            return "localitzacio-form";
+        }
+
+        
+        if (repo.existsById(localitzacio.getCodiPostal())) {
+            model.addAttribute("mode", "create");
+            model.addAttribute("errorCodiPostal", "Aquest codi postal ja existeix");
             return "localitzacio-form";
         }
 
@@ -50,9 +60,9 @@ public class LocalitzacioController {
     }
 
     // FORM EDITAR
-    @GetMapping("/{id}/editar")
-    public String formEditar(@PathVariable Long id, Model model) {
-        Localitzacio loc = repo.findById(id)
+    @GetMapping("/{codiPostal}/editar")
+    public String formEditar(@PathVariable String codiPostal, Model model) {
+        Localitzacio loc = repo.findById(codiPostal)
                 .orElseThrow(() -> new IllegalArgumentException("Localització no trobada"));
 
         model.addAttribute("localitzacio", loc);
@@ -61,9 +71,9 @@ public class LocalitzacioController {
     }
 
     // GUARDAR EDICIÓN
-    @PostMapping("/{id}/editar")
+    @PostMapping("/{codiPostal}/editar")
     public String guardarEdicio(
-            @PathVariable Long id,
+            @PathVariable String codiPostal,
             @Valid @ModelAttribute("localitzacio") Localitzacio formLoc,
             BindingResult result,
             Model model
@@ -73,11 +83,10 @@ public class LocalitzacioController {
             return "localitzacio-form";
         }
 
-        Localitzacio loc = repo.findById(id)
+        Localitzacio loc = repo.findById(codiPostal)
                 .orElseThrow(() -> new IllegalArgumentException("Localització no trobada"));
 
-        // copiar campos editables
-        loc.setCodiPostal(formLoc.getCodiPostal());
+        // NO cambiar PK (codiPostal) en edición
         loc.setNom(formLoc.getNom());
         loc.setAdreca(formLoc.getAdreca());
         loc.setCiutat(formLoc.getCiutat());
@@ -87,24 +96,27 @@ public class LocalitzacioController {
         loc.setObservacions(formLoc.getObservacions());
 
         repo.save(loc);
-
         return "redirect:/localitzacions";
     }
 
-    @GetMapping("/{id}")
-    public String veureDetall(@PathVariable Long id, Model model) {
-        Localitzacio loc = repo.findById(id)
+    // DETALLE
+    @GetMapping("/{codiPostal}")
+    public String veureDetall(@PathVariable String codiPostal, Model model) {
+        Localitzacio loc = repo.findById(codiPostal)
                 .orElseThrow(() -> new IllegalArgumentException("Localització no trobada"));
 
+        long vehiclesAssignats = vehicleRepository.countByLocalitzacio_CodiPostal(codiPostal);
+
         model.addAttribute("localitzacio", loc);
+        model.addAttribute("vehiclesAssignats", vehiclesAssignats);
         return "localitzacio-detail";
     }
+
     // ELIMINAR
+    @PostMapping("/{codiPostal}/eliminar")
+    public String eliminar(@PathVariable String codiPostal, Model model) {
 
-    @PostMapping("/{id}/eliminar")
-    public String eliminar(@PathVariable Long id, Model model) {
-
-        long vehiclesAssignats = vehicleRepository.countByLocalitzacio_Id(id);
+        long vehiclesAssignats = vehicleRepository.countByLocalitzacio_CodiPostal(codiPostal);
 
         if (vehiclesAssignats > 0) {
             model.addAttribute("localitzacions", repo.findAll());
@@ -114,9 +126,7 @@ public class LocalitzacioController {
             return "localitzacio-list";
         }
 
-        repo.deleteById(id);
+        repo.deleteById(codiPostal);
         return "redirect:/localitzacions";
     }
-
-    
 }

@@ -5,46 +5,65 @@ package copernic.cat.gestiovehicles.config;
  * @author bharr
  */
 import copernic.cat.gestiovehicles.model.Admin;
-import copernic.cat.gestiovehicles.model.Agent;
-import copernic.cat.gestiovehicles.model.Client;
+
 import copernic.cat.gestiovehicles.model.Localitzacio;
 import copernic.cat.gestiovehicles.model.Usuaris;
+import copernic.cat.gestiovehicles.model.Agent;
+import copernic.cat.gestiovehicles.repository.AgentRepository;
+
+import copernic.cat.gestiovehicles.model.Client;
+import copernic.cat.gestiovehicles.model.Vehicle;
+import copernic.cat.gestiovehicles.model.VehicleFoto;
 import copernic.cat.gestiovehicles.repository.LocalitzacioRepository;
 import copernic.cat.gestiovehicles.repository.UsuariRepository;
+import copernic.cat.gestiovehicles.repository.VehicleFotoRepository;
+import copernic.cat.gestiovehicles.repository.VehicleRepository;
+import java.io.InputStream;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.ResourceLoader;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import copernic.cat.gestiovehicles.repository.AgentRepository;
-
 
 @Configuration
 public class DataInitializer {
 
     @Bean
-    CommandLineRunner initUsuaris(
+    CommandLineRunner initData(
             UsuariRepository usuariRepository,
             AgentRepository agentRepository,
             PasswordEncoder passwordEncoder,
-            LocalitzacioRepository localitzacioRepository
+            LocalitzacioRepository localitzacioRepository,
+            VehicleRepository vehicleRepository,
+            VehicleFotoRepository vehicleFotoRepository,
+            ResourceLoader resourceLoader
     ) {
         return args -> {
 
-            // ADMIN
-            if (usuariRepository.findByEmail("admin@test.com") == null) {
+            // 1) ADMIN
+            String adminEmail = "admin@test.com";
+            if (!usuariRepository.existsByEmail(adminEmail)) {
                 Admin admin = new Admin();
+                admin.setEnabled(true);
+                admin.setEstatValidacio(Usuaris.EstatValidacio.ACCEPTAT);
                 admin.setNom("Administrador");
-                admin.setEmail("admin@test.com");
-                admin.setPassword(passwordEncoder.encode("1234"));
+                admin.setEmail(adminEmail);
+                admin.setPassword(passwordEncoder.encode("123456")); // ajusta si pides 8
                 admin.setRol(Usuaris.Rol.ADMIN);
                 admin.setSuperAdmin(true);
                 usuariRepository.save(admin);
             }
-
             // AGENT
             if (usuariRepository.findByEmail("agent@test.com") == null) {
-                Localitzacio loc = localitzacioRepository.findById(2L)
-                        .orElseThrow(() -> new RuntimeException("Localització no trobada"));
+              Localitzacio loc = ensureLocalitzacio(
+        localitzacioRepository,
+        "08001", "Barcelona Centre", "Carrer Major 1", "Barcelona", 10
+);
+
                 Agent agent = new Agent();
                 agent.setNom("Agent Principal");
                 agent.setEmail("agent@test.com");
@@ -58,16 +77,170 @@ public class DataInitializer {
             }
 
             // CLIENT
-            if (usuariRepository.findByEmail("client@test.com") == null) {
-                Client client = new Client();
-                client.setNom("Client Prova");
-                client.setEmail("client@test.com");
-                client.setPassword(passwordEncoder.encode("1234"));
-                client.setRol(Usuaris.Rol.CLIENT);
-                client.setTelefon("600000002");
-                usuariRepository.save(client);
-            }
+// CLIENT
+if (usuariRepository.findByEmail("client@test.com") == null) {
+    Client client = new Client();
+    client.setNom("Client Prova");
+    client.setEmail("client@test.com");
+    client.setPassword(passwordEncoder.encode("1234"));
+    client.setRol(Usuaris.Rol.CLIENT);
+    client.setTelefon("600000002");
+
+    // CAMPOS OBLIGATORIOS
+    client.setNumeroIdentificacio("12345678Z");
+    client.setNumeroTargeta("4111111111111111");
+    client.setTipusLlicencia("B");
+    client.setCaducitatLlicencia(LocalDate.now().plusYears(5));
+    client.setCaducitatDocument(LocalDate.now().plusYears(10));
+    client.setAdrecaDomicili("Carrer de prova 123, Barcelona");
+
+    usuariRepository.save(client);
+}
+
+
+            // 2) LOCALITZACIONS
+            Localitzacio l1 = ensureLocalitzacio(localitzacioRepository,
+                    "08001", "Barcelona Centre", "Carrer Major 1", "Barcelona", 10);
+
+            Localitzacio l2 = ensureLocalitzacio(localitzacioRepository,
+                    "08901", "L'Hospitalet", "Av. del Metro 12", "L'Hospitalet de Llobregat", 8);
+
+            Localitzacio l3 = ensureLocalitzacio(localitzacioRepository,
+                    "08201", "Sabadell", "Plaça Nova 3", "Sabadell", 6);
+
+            // 3) VEHICLES + FOTO seed (desde resources/static/img)
+            ensureVehicle(vehicleRepository, "1111AAA", l1,
+                    "Audi A4", 90, "Negre",
+                    BigDecimal.valueOf(35.00), 300,
+                    1, 10,
+                    BigDecimal.valueOf(200.00),
+                    "/img/audia4.jpg" // <-- archivo dentro de src/main/resources/static/img/
+            );
+
+            ensureVehicle(vehicleRepository, "2222BBB", l2,
+                    "Volkswagen Golf", 110, "Negre",
+                    BigDecimal.valueOf(45.00), 350,
+                    1, 14,
+                    BigDecimal.valueOf(250.00),
+                    "/img/golf.jpg"
+            );
+
+            ensureVehicle(vehicleRepository, "3333CCC", l2,
+                    "Toyota Yaris", 80, "Vermell",
+                    BigDecimal.valueOf(30.00), 250,
+                    2, 12,
+                    BigDecimal.valueOf(180.00),
+                    "/img/yaris.jpg"
+            );
+
+            ensureVehicle(vehicleRepository, "4444DDD", l3,
+                    "Peugeot 3008", 130, "Gris",
+                    BigDecimal.valueOf(55.00), 400,
+                    1, 7,
+                    BigDecimal.valueOf(350.00),
+                    "/img/peugeot3008.jpg"
+            );
 
         };
+    }
+
+    private Localitzacio ensureLocalitzacio(
+            LocalitzacioRepository repo,
+            String codiPostal,
+            String nom,
+            String adreca,
+            String ciutat,
+            int capacitat
+    ) {
+        return repo.findById(codiPostal).orElseGet(() -> {
+            Localitzacio loc = new Localitzacio();
+            loc.setCodiPostal(codiPostal);
+            loc.setNom(nom);
+            loc.setAdreca(adreca);
+            loc.setCiutat(ciutat);
+            loc.setCapacitatVehicles(capacitat);
+            return repo.save(loc);
+        });
+    }
+
+    private Vehicle ensureVehicle(
+            VehicleRepository vehicleRepo,
+            String matricula,
+            Localitzacio loc,
+            String tipus,
+            int potencia,
+            String color,
+            BigDecimal preuDia,
+            int kmLimit,
+            int minDies,
+            int maxDies,
+            BigDecimal fiansa,
+            String staticImgPath // ejemplo: "/img/audia4.jpg"
+    ) {
+        String mat = matricula.toUpperCase();
+
+        return vehicleRepo.findById(mat).orElseGet(() -> {
+            Vehicle nv = new Vehicle();
+            nv.setMatricula(mat);
+            nv.setTipus(tipus);
+            nv.setPotencia(potencia);
+            nv.setColor(color);
+            nv.setPreuDia(preuDia);
+            nv.setKmLimit(kmLimit);
+            nv.setMinDiesLloguer(minDies);
+            nv.setMaxDiesLloguer(maxDies);
+            nv.setFiansaStandard(fiansa);
+            nv.setLocalitzacio(loc);
+            nv.setComentariPrivat("Vehicle demo inicial");
+
+            // ✅ AQUÍ se guarda el documento (ruta de imagen)
+            if (staticImgPath != null && !staticImgPath.isBlank()) {
+                nv.getDocuments().add(staticImgPath);
+            }
+
+            return vehicleRepo.save(nv);
+        });
+    }
+
+    private void seedFoto(
+            VehicleFotoRepository fotoRepo,
+            ResourceLoader resourceLoader,
+            Vehicle vehicle,
+            String classpathLocation
+    ) {
+        try {
+            Resource res = resourceLoader.getResource(classpathLocation);
+
+            System.out.println("Intento cargar: " + classpathLocation
+                    + " | exists=" + res.exists()
+                    + " | readable=" + res.isReadable());
+
+            if (!res.exists() || !res.isReadable()) {
+                System.err.println("No se puede leer: " + classpathLocation);
+                return;
+            }
+
+            try (InputStream is = res.getInputStream()) {
+                VehicleFoto foto = new VehicleFoto();
+                foto.setVehicle(vehicle);
+
+                // contentType por extensión (simple)
+                String lower = classpathLocation.toLowerCase();
+                if (lower.endsWith(".png")) {
+                    foto.setContentType("image/png");
+                } else if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) {
+                    foto.setContentType("image/jpeg");
+                } else {
+                    foto.setContentType("application/octet-stream");
+                }
+
+                foto.setImageData(is.readAllBytes());
+                fotoRepo.save(foto);
+            }
+
+        } catch (Exception e) {
+            System.err.println("No s'ha pogut carregar la foto seed (" + classpathLocation + ") per "
+                    + vehicle.getMatricula() + ": " + e.getMessage());
+        }
     }
 }

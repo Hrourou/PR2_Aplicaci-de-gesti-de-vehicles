@@ -13,7 +13,7 @@ public class Agent extends Usuaris {
 
     // Relació amb localització (un agent treballa en una localització)
     @ManyToOne
-    @JoinColumn(name = "localitzacio_id", nullable = false)
+    @JoinColumn(name = "localitzacio_codi_postal", nullable = false)
     private Localitzacio localitzacio;
 
 

@@ -34,7 +34,9 @@
         <div class="container login-container">
             <div class="card login-card p-4 shadow">
                 <h2 class="login-title text-center mb-4">Inici de Sessió</h2>
-
+                <div th:if="${param.pending}" class="alert alert-warning mt-3">
+                    El teu compte està pendent de validació per un administrador.
+                </div>
                 <form th:action="@{/vehicles/login}" method="post">
                     <div class="mb-4">
                         <label for="email" class="form-label">Email</label>

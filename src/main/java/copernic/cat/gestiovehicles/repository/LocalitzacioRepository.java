@@ -11,6 +11,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
  */
 
 
-public interface LocalitzacioRepository extends JpaRepository<Localitzacio, Long> {
-    
+public interface LocalitzacioRepository extends JpaRepository<Localitzacio, String> {
+    boolean existsByCodiPostal(String codiPostal);
 }

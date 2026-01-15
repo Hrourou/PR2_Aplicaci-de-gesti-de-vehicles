@@ -85,8 +85,10 @@
                 <div class="col-lg-6">
                     <div class="panel h-100">
                         <div class="vehicle-img-box mb-3">
-                            <img class="vehicle-img"
-                                 th:src="@{/vehicles/{matricula}/foto(matricula=${vehicle.matricula})}"
+                            <img th:src="${vehicle.documents != null and !vehicle.documents.isEmpty()}
+                                 ? ${vehicle.documents[0]}
+                                 : @{/vehicles/{matricula}/foto(matricula=${vehicle.matricula})}"
+                                 class="vehicle-img"
                                  alt="Vehicle">
                         </div>
 
