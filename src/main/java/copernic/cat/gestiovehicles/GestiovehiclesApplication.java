@@ -9,6 +9,8 @@ public class GestiovehiclesApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(GestiovehiclesApplication.class, args);
+                
+                
 	}
 
 }

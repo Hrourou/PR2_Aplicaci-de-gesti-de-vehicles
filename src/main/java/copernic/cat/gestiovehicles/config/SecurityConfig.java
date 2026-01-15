@@ -4,6 +4,7 @@ package copernic.cat.gestiovehicles.config;
  *
  * @author bharr
  */
+import java.io.IOException;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,18 +17,12 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    private final LoginSuccessHandler loginSuccessHandler;
-
-    public SecurityConfig(LoginSuccessHandler loginSuccessHandler) {
-        this.loginSuccessHandler = loginSuccessHandler;
-    }
-
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
         http
-            .csrf(csrf -> csrf.disable())
-            .authorizeHttpRequests(auth -> auth
+                .csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
                         "/",
                         "/vehicles",
@@ -38,28 +33,43 @@ public class SecurityConfig {
                         "/img/**"
                 ).permitAll()
                 .anyRequest().authenticated()
-            )
-            .formLogin(form -> form
+                )
+                .formLogin(form -> form
                 .loginPage("/vehicles/login")
                 .loginProcessingUrl("/vehicles/login")
                 .usernameParameter("email")
                 .passwordParameter("password")
-                .successHandler(loginSuccessHandler) 
                 .failureUrl("/vehicles/login?error=true")
+                .successHandler((request, response, authentication) -> {
+
+                    authentication.getAuthorities().forEach(authority -> {
+                        try {
+                            switch (authority.getAuthority()) {
+                                case "ROLE_ADMIN":
+                                    response.sendRedirect("/admin");
+                                    break;
+                                case "ROLE_AGENT":
+                                    response.sendRedirect("/agent");
+                                    break;
+                                case "ROLE_CLIENT":
+                                    response.sendRedirect("/client");
+                                    break;
+                                default:
+                                    response.sendRedirect("/vehicles");
+                            }
+                        } catch (IOException e) {
+                            throw new RuntimeException(e);
+                        }
+                    });
+                })
                 .permitAll()
-            )
-            .logout(logout -> logout
+                )
+                .logout(logout -> logout
                 .logoutUrl("/vehicles/logout")
                 .logoutSuccessUrl("/vehicles")
-            );
+                );
 
         return http.build();
     }
 
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
 }
-
-

@@ -24,51 +24,42 @@ public class DataInitializer {
     ) {
         return args -> {
 
-            // =====================
+
             // ADMIN
-            // =====================
             if (usuariRepository.findByEmail("admin@test.com") == null) {
                 Admin admin = new Admin();
                 admin.setNom("Administrador");
                 admin.setEmail("admin@test.com");
-                admin.setPassword(passwordEncoder.encode("admin123"));
-                admin.setRol(Usuaris.Rol.ADMIN);  // <<< IMPORTANTE
-                admin.setSuperAdmin(true);        // opcional
+                admin.setPassword(passwordEncoder.encode("1234"));
+                admin.setRol(Usuaris.Rol.ADMIN);  
+                admin.setSuperAdmin(true);      
                 usuariRepository.save(admin);
             }
 
-            // =====================
+
             // AGENT
-            // =====================
             if (usuariRepository.findByEmail("agent@test.com") == null) {
                 Agent agent = new Agent();
                 agent.setNom("Agent Principal");
                 agent.setEmail("agent@test.com");
                 agent.setPassword(passwordEncoder.encode("agent123"));
-                agent.setRol(Usuaris.Rol.AGENT);  // <<< IMPORTANTE
-
-                // Campos obligatorios según la estructura de BD que indicaste
+                agent.setRol(Usuaris.Rol.AGENT);  
                 agent.setOficina("Oficina Central");
                 agent.setActiu(true);
                 agent.setDni("12345678A");
                 agent.setTelefon("600000001");
-
                 usuariRepository.save(agent);
             }
+            
 
-            // =====================
             // CLIENT
-            // =====================
             if (usuariRepository.findByEmail("client@test.com") == null) {
                 Client client = new Client();
                 client.setNom("Client Prova");
                 client.setEmail("client@test.com");
-                client.setPassword(passwordEncoder.encode("client123"));
-                client.setRol(Usuaris.Rol.CLIENT); // <<< IMPORTANTE
-
-                // Client.telefon es NOT NULL en la entidad -> asignar
+                client.setPassword(passwordEncoder.encode("1234"));
+                client.setRol(Usuaris.Rol.CLIENT);
                 client.setTelefon("600000002");
-
                 usuariRepository.save(client);
             }
 
