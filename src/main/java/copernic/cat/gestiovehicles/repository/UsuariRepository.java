@@ -15,6 +15,7 @@ public interface UsuariRepository extends JpaRepository<Usuaris, Long> {
     boolean existsByEmail(String email);
     List<Usuaris> findByRolAndEstatValidacio(Usuaris.Rol rol, Usuaris.EstatValidacio estatValidacio); 
     List<Usuaris> findByEnabledFalse();
+    List<Usuaris> findByRolAndEnabledTrue(Usuaris.Rol rol);
 
 
 }
