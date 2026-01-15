@@ -6,36 +6,28 @@ import jakarta.persistence.*;
 @Table(name = "agents")
 public class Agent extends Usuaris {
 
-    @Column(nullable = false)
-    private String oficina;
-
-    @Column(nullable = false)
-    private boolean actiu = true;
-    
-    @Column(nullable = false)
+    private String cognom;
+    private String adreca;
+    @Column(nullable = false, unique = true, length = 9)
     private String dni;
 
-    @Column(nullable = false)
-    private String telefon;
+    // Relació amb localització (un agent treballa en una localització)
+    @ManyToOne
+    @JoinColumn(name = "localitzacio_id", nullable = false)
+    private Localitzacio localitzacio;
+
 
     public Agent() {
     }
 
-    public String getOficina() {
-        return oficina;
+    public String getCognom() {
+        return cognom;
     }
 
-    public void setOficina(String oficina) {
-        this.oficina = oficina;
+    public void setCognom(String cognom) {
+        this.cognom = cognom;
     }
 
-    public boolean isActiu() {
-        return actiu;
-    }
-
-    public void setActiu(boolean actiu) {
-        this.actiu = actiu;
-    }
 
     public String getDni() {
         return dni;
@@ -45,11 +37,21 @@ public class Agent extends Usuaris {
         this.dni = dni;
     }
 
-    public String getTelefon() {
-        return telefon;
+    public String getAdreca() {
+        return adreca;
     }
 
-    public void setTelefon(String telefon) {
-        this.telefon = telefon;
+    public void setAdreca(String adreca) {
+        this.adreca = adreca;
     }
+
+    public Localitzacio getLocalitzacio() {
+        return localitzacio;
+    }
+
+    public void setLocalitzacio(Localitzacio localitzacio) {
+        this.localitzacio = localitzacio;
+    }
+
+
 }

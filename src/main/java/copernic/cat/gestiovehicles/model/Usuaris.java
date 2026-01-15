@@ -38,7 +38,9 @@ public class Usuaris implements UserDetails {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Rol rol;
-
+    
+   
+   
     // ===== Constructors =====
     public Usuaris() {}
 
@@ -68,6 +70,9 @@ public class Usuaris implements UserDetails {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+    public void setId(Long id) {
+        this.id = id;
     }
 
     @Override

@@ -7,19 +7,40 @@
 </head>
 <body>
 
-<h2>Consultar agent</h2>
-
 <div class="form-container">
+    <h2>Consultar agent</h2>
 
-    <p><strong>Nom:</strong> <span th:text="${agent.nom}"></span></p>
-    <p><strong>Email:</strong> <span th:text="${agent.email}"></span></p>
-    <p><strong>Oficina:</strong> <span th:text="${agent.oficina}"></span></p>
-    <p><strong>Rol:</strong> <span th:text="${agent.rol}"></span></p>
+    <div class="info-section">
+        <div class="info-row">
+            <strong>Nom:</strong> <span th:text="${agent.nom}"></span>
+        </div>
+        
+        <div class="info-row">
+            <strong>Cognom:</strong> <span th:text="${agent.cognom}"></span>
+        </div>
+        
+        <div class="info-row">
+            <strong>Email:</strong> <span th:text="${agent.email}"></span>
+        </div>
+        
+        <div class="info-row">
+            <strong>Adreça:</strong> <span th:text="${agent.adreca}"></span>
+        </div>
+        <div class="info-row">
+            <strong>DNI:</strong> <span th:text="${agent.dni}"></span>
+        </div>
+        <div class="info-row">
+            <strong>Localitzacio</strong> <span th:text="${agent.localitzacio.nom}"></span>
+        </div>
+        
+        <div class="info-row">
+            <strong>Rol:</strong> <span th:text="${agent.rol}"></span>
+        </div>
+    </div>
 
-    <a th:href="@{/agents/llista}">
-        <button>Tornar</button>
+    <a th:href="@{/agents/llista}" class="btn-volver">
+        Tornar
     </a>
-
 </div>
 
 </body>

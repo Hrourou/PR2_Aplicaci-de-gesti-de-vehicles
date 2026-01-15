@@ -36,11 +36,19 @@ public class AgentService {
     return agentRepository.findById(id).orElse(null);
 }
 
+    public Agent buscarPerDni(String dni) {
+    return agentRepository.findByDni(dni);
+}
 
 
     public List<Agent> llistar() {
         return agentRepository.findAll();
     }
+    public Agent buscarPerId(Long id) {
+    return agentRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Agent no trobat"));
+}
+
 }
 
 
