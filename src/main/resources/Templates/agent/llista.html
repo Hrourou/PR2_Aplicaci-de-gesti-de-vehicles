@@ -7,7 +7,30 @@
 </head>
 <body>
     <div class="container">
-        <h2>Llista d'agents</h2>
+        <div class="header-section">
+            <h2>Llista d'agents</h2>
+            <a th:href="@{/agents/alta}" class="btn-alta">
+                Donar d'alta agent
+            </a>
+        </div>
+
+        <!-- Formulario de búsqueda por DNI -->
+        <div class="search-section">
+            <form th:action="@{/agents/llista/cercar}" method="get" class="search-form">
+                <input type="text"
+                       name="dni"
+                       placeholder="Introdueix DNI"
+                       required
+                       pattern="[0-9]{8}[A-Za-z]"
+                       title="Format DNI: 12345678A">
+                <button type="submit" class="btn-search">Cercar per DNI</button>
+            </form>
+        </div>
+
+        <!-- Mensaje de error -->
+        <div th:if="${error}" class="error-message">
+            <p th:text="${error}"></p>
+        </div>
 
         <table>
             <thead>
@@ -15,7 +38,7 @@
                     <th>ID</th>
                     <th>Nom</th>
                     <th>Email</th>
-                    <th>Oficina</th>
+                    <th>Localitzacio</th>
                     <th>Accions</th>
                 </tr>
             </thead>
@@ -24,8 +47,12 @@
                     <td th:text="${agent.id}"></td>
                     <td th:text="${agent.nom}"></td>
                     <td th:text="${agent.email}"></td>
-                    <td th:text="${agent.oficina}"></td>
+                    <td th:text="${agent.localitzacio.nom}"></td>
                     <td class="acciones">
+                        <a th:href="@{/agents/modificar/{id}(id=${agent.id})}"
+                           class="btn-modificar">
+                            Modificar
+                        </a>
                         <a th:href="@{/agents/consultar/{id}(id=${agent.id})}" 
                            class="btn-consultar">
                             Consultar

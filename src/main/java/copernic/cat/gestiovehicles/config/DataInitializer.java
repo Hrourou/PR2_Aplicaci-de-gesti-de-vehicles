@@ -5,6 +5,7 @@ package copernic.cat.gestiovehicles.config;
  * @author bharr
  */
 import copernic.cat.gestiovehicles.model.Admin;
+
 import copernic.cat.gestiovehicles.model.Localitzacio;
 import copernic.cat.gestiovehicles.model.Usuaris;
 import copernic.cat.gestiovehicles.model.Vehicle;
@@ -48,7 +49,7 @@ public class DataInitializer {
                 admin.setPassword(passwordEncoder.encode("123456")); // ajusta si pides 8
                 admin.setRol(Usuaris.Rol.ADMIN);
                 admin.setSuperAdmin(true);
-                usuariRepository.save(admin);                
+                usuariRepository.save(admin);
             }
 
             // 2) LOCALITZACIONS
@@ -169,7 +170,7 @@ public class DataInitializer {
                     + " | readable=" + res.isReadable());
 
             if (!res.exists() || !res.isReadable()) {
-                System.err.println("❌ No se puede leer: " + classpathLocation);
+                System.err.println("No se puede leer: " + classpathLocation);
                 return;
             }
 

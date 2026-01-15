@@ -63,6 +63,7 @@ public class Vehicle {
     private BigDecimal fiansaStandard;
 
     @ManyToOne
+
     @JoinColumn(name = "localitzacio_codi_postal", referencedColumnName = "codi_postal", nullable = false)
     private Localitzacio localitzacio;
 
@@ -82,6 +83,19 @@ public class Vehicle {
 
     @OneToMany(mappedBy = "vehicle", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<VehicleFoto> fotos = new ArrayList<>();
+
+    @Column(name = "disponible", nullable = false)
+    private boolean disponible = true;
+    
+    
+
+    public boolean isDisponible() {
+        return disponible;
+    }
+
+    public void setDisponible(boolean disponible) {
+        this.disponible = disponible;
+    }
 
     public Vehicle() {
     }

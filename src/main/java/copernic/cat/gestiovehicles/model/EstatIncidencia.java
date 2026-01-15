@@ -9,7 +9,7 @@ package copernic.cat.gestiovehicles.model;
  * @author orjon
  */
 public enum EstatIncidencia {
-    Oberta,
-    EnCurs,
-    Tancada
+    OBERTA,
+    TANCADA
 }
+

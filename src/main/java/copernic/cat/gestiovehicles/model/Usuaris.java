@@ -40,6 +40,7 @@ public class Usuaris {
     @Column(nullable = false)
     private Rol rol;
 
+
     public enum EstatValidacio {
         PENDENT,
         ACCEPTAT,
@@ -53,7 +54,7 @@ public class Usuaris {
 
     @Column(name = "enabled", nullable = false, columnDefinition = "TINYINT(1)DEFAULT 0")
     private boolean enabled = false;
-    // Por defecto true, y solo el registro de clientes lo pone a false
+    // Por defecto true, y solo el registro de clientes lo pone a false  
 
     // ===== Constructors =====
     public Usuaris() {
@@ -92,6 +93,9 @@ public class Usuaris {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getPassword() {
