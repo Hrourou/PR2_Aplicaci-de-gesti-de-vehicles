@@ -15,6 +15,8 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import copernic.cat.gestiovehicles.repository.AgentRepository;
+
 
 @Configuration
 public class DataInitializer {
@@ -22,6 +24,7 @@ public class DataInitializer {
     @Bean
     CommandLineRunner initUsuaris(
             UsuariRepository usuariRepository,
+            AgentRepository agentRepository,
             PasswordEncoder passwordEncoder,
             LocalitzacioRepository localitzacioRepository
     ) {
@@ -51,7 +54,7 @@ public class DataInitializer {
                 agent.setCognom("12345678A");
                 agent.setAdreca("Carrer xx de xx");
                 agent.setLocalitzacio(loc);
-                usuariRepository.save(agent);
+                agentRepository.save(agent);
             }
 
             // CLIENT
