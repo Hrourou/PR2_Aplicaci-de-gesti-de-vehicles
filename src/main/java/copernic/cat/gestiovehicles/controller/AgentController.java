@@ -5,6 +5,7 @@ import copernic.cat.gestiovehicles.model.Localitzacio;
 import copernic.cat.gestiovehicles.model.Usuaris;
 import copernic.cat.gestiovehicles.repository.LocalitzacioRepository;
 import copernic.cat.gestiovehicles.service.AgentService;
+import java.util.List;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -113,8 +114,9 @@ public class AgentController {
         agentBD.setNom(agentForm.getNom());
         agentBD.setCognom(agentForm.getCognom());
         agentBD.setAdreca(agentForm.getAdreca());
+        agentBD.setDni(agentForm.getDni());
         agentBD.setEmail(agentForm.getEmail());
-
+        
         // Actualitzar localitzacio
         Localitzacio loc = localitzacioRepo.findById(localitzacioId)
                 .orElseThrow(() -> new IllegalArgumentException("Localització no trobada"));
@@ -143,4 +145,25 @@ public class AgentController {
         model.addAttribute("agent", agent);
         return "agent/consultar";
     }
-}
+    /* 
+     CERCAR AGENT PER DNI
+        */
+    @GetMapping("/llista/cercar")
+    public String cercarPerDni(
+            @RequestParam String dni,
+            Model model
+    ) {
+        Agent agent = agentService.buscarPerDni(dni);
+
+        if (agent == null) {
+            model.addAttribute("agents", agentService.llistar());
+            model.addAttribute("error", "No s'ha trobat cap agent amb aquest DNI");
+            return "agent/llista";
+        }
+
+        model.addAttribute("agents", List.of(agent)); // solo 1 resultado
+        return "agent/llista";
+    }
+
+
+    }

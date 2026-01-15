@@ -8,6 +8,8 @@ public class Agent extends Usuaris {
 
     private String cognom;
     private String adreca;
+    @Column(nullable = false, unique = true, length = 9)
+    private String dni;
 
     // Relació amb localització (un agent treballa en una localització)
     @ManyToOne
@@ -39,4 +41,12 @@ public class Agent extends Usuaris {
     public void setLocalitzacio(Localitzacio localitzacio) {
         this.localitzacio = localitzacio;
     }
+    public String getDni() {
+    return dni;
+    }
+
+    public void setDni(String dni) {
+        this.dni = dni;
+    }
+
 }

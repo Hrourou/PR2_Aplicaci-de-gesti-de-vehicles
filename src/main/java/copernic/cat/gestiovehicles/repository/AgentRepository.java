@@ -12,6 +12,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
  * @author HAMZA
  */
 public interface AgentRepository extends JpaRepository<Agent, Long> {
-    
+    Agent findByDni(String dni);
 }
 

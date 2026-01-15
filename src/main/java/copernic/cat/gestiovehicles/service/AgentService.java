@@ -36,6 +36,9 @@ public class AgentService {
     return agentRepository.findById(id).orElse(null);
 }
 
+    public Agent buscarPerDni(String dni) {
+    return agentRepository.findByDni(dni);
+}
 
 
     public List<Agent> llistar() {
