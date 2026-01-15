@@ -120,5 +120,30 @@ public class AdminClientController {
             model.addAttribute("errorRegistre", "Error guardant el client");
             return "registre";
         }
+
+    }
+
+    @PostMapping("/{id}/eliminar")
+    public String eliminarClient(@PathVariable Long id) {
+
+        // 1) Buscar usuario
+        Usuaris u = usuariRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Usuari no trobat"));
+
+        // 2) Solo permitir borrar CLIENT (opcional pero recomendable)
+        if (u.getRol() != Usuaris.Rol.CLIENT) {
+            throw new IllegalArgumentException("Només es poden eliminar clients");
+        }
+
+        // 3) Si es Client, borrar imágenes Mongo
+        if (u instanceof Client client) {
+            clientImageService.deleteById(client.getDniImageId());
+            clientImageService.deleteById(client.getLlicenciaImageId());
+        }
+
+        // 4) Borrar de MySQL (JOINED: borra usuaris + clients)
+        usuariRepository.delete(u);
+
+        return "redirect:/admin/validacions/usuaris";
     }
 }
