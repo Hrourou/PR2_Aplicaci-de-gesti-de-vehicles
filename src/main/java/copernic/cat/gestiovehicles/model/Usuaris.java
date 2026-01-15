@@ -40,6 +40,21 @@ public class Usuaris {
     @Column(nullable = false)
     private Rol rol;
 
+    public enum EstatValidacio {
+        PENDENT,
+        ACCEPTAT,
+        REBUTJAT
+    }
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estat_validacio", nullable = false)
+    private EstatValidacio estatValidacio = EstatValidacio.ACCEPTAT;
+    // Por defecto ACCEPTAT para que Admin/Agent no se queden pendientes si los creas manualmente
+
+    @Column(name = "enabled", nullable = false, columnDefinition = "TINYINT(1)DEFAULT 0")
+    private boolean enabled = false;
+    // Por defecto true, y solo el registro de clientes lo pone a false
+
     // ===== Constructors =====
     public Usuaris() {
     }
@@ -52,6 +67,13 @@ public class Usuaris {
     }
 
     // ===== Getters i Setters =====
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+    }
     public Long getId() {
         return id;
     }
@@ -94,4 +116,15 @@ public class Usuaris {
         AGENT,
         CLIENT
     }
+
+    public EstatValidacio getEstatValidacio() {
+        return estatValidacio;
+    }
+
+    public void setEstatValidacio(EstatValidacio estatValidacio) {
+        this.estatValidacio = estatValidacio;
+    }
+
+    
+    
 }

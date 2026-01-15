@@ -32,11 +32,11 @@ public class CustomUserDetailsService implements UserDetailsService {
             throw new UsernameNotFoundException("Usuari no trobat");
         }
 
-        return new User(
-                usuari.getEmail(),
-                usuari.getPassword(), // RN52 después
-                List.of(new SimpleGrantedAuthority("ROLE_" + usuari.getRol().name()))
-        );
+        return User.withUsername(usuari.getEmail())
+                .password(usuari.getPassword())
+                .authorities(List.of(new SimpleGrantedAuthority("ROLE_" + usuari.getRol().name())))
+                .disabled(!usuari.isEnabled())
+                .build();
+
     }
 }
-

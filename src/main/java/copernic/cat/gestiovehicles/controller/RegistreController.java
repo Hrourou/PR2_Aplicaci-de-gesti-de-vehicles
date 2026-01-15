@@ -6,6 +6,7 @@ package copernic.cat.gestiovehicles.controller;
 
 import copernic.cat.gestiovehicles.dto.RegistreClientDto;
 import copernic.cat.gestiovehicles.model.Client;
+import copernic.cat.gestiovehicles.model.Usuaris;
 import copernic.cat.gestiovehicles.model.Usuaris.Rol;
 import copernic.cat.gestiovehicles.repository.ClientRepository;
 import copernic.cat.gestiovehicles.repository.UsuariRepository;
@@ -95,7 +96,7 @@ public class RegistreController {
                     dto.getNumeroIdentificacio().trim().toUpperCase()
             );
             client.setCaducitatDocument(dto.getCaducitatDocument());
-            client.setTipusLlicencia(dto.getTipusLlicencia().trim());
+            client.setTipusLlicencia(dto.getTipusLlicencia().trim().toUpperCase());
             client.setCaducitatLlicencia(dto.getCaducitatLlicencia());
             client.setNumeroTargeta(dto.getNumeroTargeta().trim());
             client.setAdrecaDomicili(dto.getAdrecaDomicili().trim());
@@ -103,10 +104,12 @@ public class RegistreController {
             // Guardar IDs Mongo tal cual (String)
             client.setDniImageId(dniId);
             client.setLlicenciaImageId(licId);
+            client.setEstatValidacio(Usuaris.EstatValidacio.PENDENT);
+            client.setEnabled(false);
 
             clientRepository.save(client);
 
-            return "redirect:/vehicles";
+            return "registre-pendent";
 
         } catch (Exception e) {
             e.printStackTrace();

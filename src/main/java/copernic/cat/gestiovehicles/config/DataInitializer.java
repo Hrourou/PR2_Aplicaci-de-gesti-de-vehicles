@@ -41,12 +41,14 @@ public class DataInitializer {
             String adminEmail = "admin@test.com";
             if (!usuariRepository.existsByEmail(adminEmail)) {
                 Admin admin = new Admin();
+                admin.setEnabled(true);
+                admin.setEstatValidacio(Usuaris.EstatValidacio.ACCEPTAT);
                 admin.setNom("Administrador");
                 admin.setEmail(adminEmail);
                 admin.setPassword(passwordEncoder.encode("123456")); // ajusta si pides 8
                 admin.setRol(Usuaris.Rol.ADMIN);
                 admin.setSuperAdmin(true);
-                usuariRepository.save(admin);
+                usuariRepository.save(admin);                
             }
 
             // 2) LOCALITZACIONS
@@ -61,7 +63,7 @@ public class DataInitializer {
 
             // 3) VEHICLES + FOTO seed (desde resources/static/img)
             ensureVehicle(vehicleRepository, "1111AAA", l1,
-                    "Seat Ibiza", 90, "Blanc",
+                    "Audi A4", 90, "Negre",
                     BigDecimal.valueOf(35.00), 300,
                     1, 10,
                     BigDecimal.valueOf(200.00),

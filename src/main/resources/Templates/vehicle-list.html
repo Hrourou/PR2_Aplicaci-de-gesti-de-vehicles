@@ -39,6 +39,10 @@
             </div>
         </div>
         <div class="container mt-4 d-flex justify-content-end gap-2">
+            <a th:href="@{/admin/validacions/pendents}" class="btn btn-warning">
+                Usuaris
+            </a>
+
 
             <a th:href="@{/localitzacions}" class="btn btn-outline-primary">
                 Llista localitzacions
@@ -68,7 +72,7 @@
                              class="card-img-top"
                              style="height: 200px; object-fit: cover;"
                              alt="Vehicle">
-                        
+
 
                         <div class="card-body text-center">
                             <h5 th:text="${vehicle.tipus}">Model</h5>

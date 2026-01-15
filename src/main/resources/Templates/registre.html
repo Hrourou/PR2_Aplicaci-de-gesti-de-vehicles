@@ -61,7 +61,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                 <input type="file" name="documentImage" class="form-control" accept="image/*" required>
 
                 <label>Tipus llicència</label>
-                <input class="form-control" th:field="*{tipusLlicencia}" placeholder="B" required>
+                <input class="form-control" oninput="this.value = this.value.toUpperCase()" th:field="*{tipusLlicencia}" placeholder="B" required>
 
                 <label>Caducitat llicència</label>
                 <input type="date" class="form-control" th:field="*{caducitatLlicencia}" required>
