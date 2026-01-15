@@ -36,7 +36,11 @@
 
                 <div class="form-group">
                     <label>Contrasenya:</label>
-                    <input type="password" th:field="*{password}" required>
+                    <input type="password" th:field="*{password}" 
+                           minlength="6"
+                           title="Mínim 6 caràcters"
+                           required>
+                    <small class="help-text">Mínim 6 caràcters</small>
                 </div>
 
                 <div class="form-group">
@@ -57,7 +61,7 @@
                     <label for="localitzacioCodiPostal">Localització:</label>
                     <select class="form-select"
                             id="localitzacioCodiPostal"
-                            th:field="*{localitzacio.codiPostal}"
+                            name="localitzacioCodiPostal"
                             required>
                         <option value="" disabled selected>-- Selecciona localització --</option>
                         <option th:each="loc : ${localitzacions}"

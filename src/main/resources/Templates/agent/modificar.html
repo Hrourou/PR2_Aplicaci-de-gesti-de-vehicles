@@ -60,13 +60,12 @@
                     <label for="localitzacioCodiPostal">Localització:</label>
                     <select class="form-select"
                             id="localitzacioCodiPostal"
-                            th:field="*{localitzacio.codiPostal}"
+                            name="localitzacioCodiPostal"
                             required>
-                        <option value="" disabled selected>
-                            -- Selecciona localització --
-                        </option>
+                        <option value="" disabled selected>-- Selecciona localització --</option>
                         <option th:each="loc : ${localitzacions}"
                                 th:value="${loc.codiPostal}"
+                                th:selected="${agent.localitzacio != null and agent.localitzacio.codiPostal == loc.codiPostal}"
                                 th:text="${loc.nom + ' (' + loc.codiPostal + ')'}">
                         </option>
                     </select>
