@@ -15,7 +15,6 @@ import org.springframework.web.multipart.MultipartFile;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-
 import java.security.Principal;
 import java.util.List;
 import java.util.Optional;
@@ -23,10 +22,9 @@ import java.util.Optional;
 @Controller
 @RequestMapping("/incidencies")
 public class IncidenciaController {
-    
-    private static final Logger log =
-        LoggerFactory.getLogger(IncidenciaController.class);
 
+    private static final Logger log
+            = LoggerFactory.getLogger(IncidenciaController.class);
 
     private final IncidenciaService incidenciaService;
     private final VehicleRepository vehicleRepository;
@@ -54,69 +52,70 @@ public class IncidenciaController {
         return "incidencia-form";
     }
 
-   @PostMapping("/crear")
-public String crearIncidencia(
-        @ModelAttribute Incidencia incidencia,
-        BindingResult bindingResult,
-        @RequestParam(value = "files", required = false) List<MultipartFile> files,
-        Principal principal,
-        Model model) {
+    @PostMapping("/crear")
+    public String crearIncidencia(
+            @ModelAttribute Incidencia incidencia,
+            BindingResult bindingResult,
+            @RequestParam(value = "files", required = false) List<MultipartFile> files,
+            Principal principal,
+            Model model) {
 
-    log.debug("➡️ POST /incidencies/crear");
+        log.debug("➡️ POST /incidencies/crear");
 
-    log.debug("Incidencia rebuda: {}", incidencia);
+        log.debug("Incidencia rebuda: {}", incidencia);
 
-    if (bindingResult.hasErrors()) {
-        log.error("❌ Errors de binding: {}", bindingResult.getAllErrors());
-        model.addAttribute("vehicles", vehicleRepository.findAll());
-        return "incidencia-form";
+        if (bindingResult.hasErrors()) {
+            log.error("❌ Errors de binding: {}", bindingResult.getAllErrors());
+            model.addAttribute("vehicles", vehicleRepository.findAll());
+            return "incidencia-form";
+        }
+
+        log.debug("Usuari autenticat: {}", principal != null ? principal.getName() : "NULL");
+
+        if (principal == null) {
+            log.error("❌ Principal NULL");
+            model.addAttribute("vehicles", vehicleRepository.findAll());
+            return "incidencia-form";
+        }
+
+        Usuaris usuari = usuariRepository.findByEmail(principal.getName());
+        log.debug("Usuari trobat: {}", usuari);
+
+        if (!(usuari instanceof Agent)) {
+            log.error("❌ Usuari no és Agent: {}", usuari.getClass());
+            model.addAttribute("vehicles", vehicleRepository.findAll());
+            return "incidencia-form";
+        }
+
+        incidencia.setAgent((Agent) usuari);
+        log.debug("Agent assignat");
+
+        if (files != null) {
+            log.debug("Fitxers rebuts: {}", files.size());
+        } else {
+            log.debug("Cap fitxer rebut");
+        }
+
+        try {
+            log.debug("Cridant incidenciaService.abrirIncidencia()");
+            incidenciaService.abrirIncidencia(incidencia, files);
+            log.debug("✅ Incidència guardada correctament");
+        } catch (Exception e) {
+            log.error("🔥 ERROR guardant incidència", e);
+            model.addAttribute("vehicles", vehicleRepository.findAll());
+            return "incidencia-form";
+        }
+        log.debug("Agent abans de guardar: {}", incidencia.getAgent());
+
+        return "redirect:/incidencies/list";
     }
-
-    log.debug("Usuari autenticat: {}", principal != null ? principal.getName() : "NULL");
-
-    if (principal == null) {
-        log.error("❌ Principal NULL");
-        model.addAttribute("vehicles", vehicleRepository.findAll());
-        return "incidencia-form";
-    }
-
-    Usuaris usuari = usuariRepository.findByEmail(principal.getName());
-    log.debug("Usuari trobat: {}", usuari);
-
-    if (!(usuari instanceof Agent)) {
-        log.error("❌ Usuari no és Agent: {}", usuari.getClass());
-        model.addAttribute("vehicles", vehicleRepository.findAll());
-        return "incidencia-form";
-    }
-
-    incidencia.setAgent((Agent) usuari);
-    log.debug("Agent assignat");
-
-    if (files != null) {
-        log.debug("Fitxers rebuts: {}", files.size());
-    } else {
-        log.debug("Cap fitxer rebut");
-    }
-
-    try {
-        log.debug("Cridant incidenciaService.abrirIncidencia()");
-        incidenciaService.abrirIncidencia(incidencia, files);
-        log.debug("✅ Incidència guardada correctament");
-    } catch (Exception e) {
-        log.error("🔥 ERROR guardant incidència", e);
-        model.addAttribute("vehicles", vehicleRepository.findAll());
-        return "incidencia-form";
-    }
-
-    return "redirect:/incidencies/list";
-}
-
-
-
 
     @GetMapping("/list")
     public String llistarIncidencies(Model model) {
         List<Incidencia> llista = incidenciaRepository.findAll();
+        llista.forEach(i
+                -> log.debug("Incidencia {} agent={}", i.getId(), i.getAgent())
+        );
         model.addAttribute("incidencies", llista);
         return "incidencia-list";
     }

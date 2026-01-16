@@ -4,11 +4,16 @@ package copernic.cat.gestiovehicles.service;
  *
  * @author bharr
  */
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import copernic.cat.gestiovehicles.model.Agent;
+
 import copernic.cat.gestiovehicles.model.Incidencia;
 import copernic.cat.gestiovehicles.model.EstatIncidencia;
 import copernic.cat.gestiovehicles.model.Vehicle;
 import copernic.cat.gestiovehicles.model.VehicleFoto;
 import copernic.cat.gestiovehicles.repository.IncidenciaRepository;
+import copernic.cat.gestiovehicles.repository.AgentRepository;
 import copernic.cat.gestiovehicles.repository.VehicleFotoRepository;
 import copernic.cat.gestiovehicles.repository.VehicleRepository;
 import org.springframework.stereotype.Service;
@@ -37,13 +42,16 @@ public class IncidenciaServiceImpl implements IncidenciaService {
     private final IncidenciaRepository incidenciaRepository;
     private final VehicleRepository vehicleRepository;
     private final VehicleFotoRepository vehicleFotoRepository;
+    private final AgentRepository agentRepository;
 
     public IncidenciaServiceImpl(IncidenciaRepository incidenciaRepository,
                                  VehicleRepository vehicleRepository,
-                                 VehicleFotoRepository vehicleFotoRepository) {
+                                 VehicleFotoRepository vehicleFotoRepository,
+                                  AgentRepository agentRepository) {
         this.incidenciaRepository = incidenciaRepository;
         this.vehicleRepository = vehicleRepository;
         this.vehicleFotoRepository = vehicleFotoRepository;
+         this.agentRepository = agentRepository;
     }
 
     /**
@@ -91,6 +99,22 @@ public class IncidenciaServiceImpl implements IncidenciaService {
         }
         incidencia.setEstat(EstatIncidencia.OBERTA);
         incidencia.setVehicle(vehicle);
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+if (auth == null || !auth.isAuthenticated()) {
+    throw new IllegalStateException("Usuari no autenticat");
+}
+
+String email = auth.getName(); // username / email del login
+
+Agent agent = agentRepository.findByEmail(email)
+        .orElseThrow(() -> new IllegalStateException(
+                "No existeix cap agent amb email: " + email));
+
+incidencia.setAgent(agent);
+
+log.debug("👤 Agent assignat a la incidència: {}", agent.getNom());
+
 
         // Guardem la incidència abans d'afegir fotos (necessitem l'ID per la relació)
         Incidencia guardada = incidenciaRepository.save(incidencia);
