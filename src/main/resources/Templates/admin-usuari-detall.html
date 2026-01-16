@@ -69,17 +69,17 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                                   onsubmit="return confirm('Eliminar aquest usuari?');">
                                 <button class="btn btn-danger">Rebutjar</button>
                             </form>
-
-                            <a th:href="@{/admin/validacions/pendents}" class="btn btn-secondary">
+                            <a th:href="${backUrl}" class="btn btn-outline-secondary">
+                                Tornar
+                            </a>
+                        </div>
+                        <div class="d-flex gap-2 mt-3"
+                             th:if="${usuari.estatValidacio.name() != 'PENDENT' and usuari.enabled}">
+                            <a th:href="${backUrl}" class="btn btn-outline-secondary">
                                 Tornar
                             </a>
                         </div>
 
-                        <!-- SI YA ESTÁ VALIDADO -->
-                        <div th:if="${usuari.estatValidacio.name() != 'PENDENT' and usuari.enabled}">
-                            <a th:href="${backUrl}" class="btn btn-secondary">
-                                Tornar a la llista                            
-                        </div>
 
                     </div>
 

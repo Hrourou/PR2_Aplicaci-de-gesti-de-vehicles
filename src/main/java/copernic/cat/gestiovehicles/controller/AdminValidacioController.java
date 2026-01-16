@@ -64,6 +64,7 @@ public class AdminValidacioController {
         Usuaris usuari = usuariRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Usuari no trobat"));
         model.addAttribute("usuari", usuari);
+        model.addAttribute("backUrl", "/admin/validacions/pendents");
         return "admin-usuari-detall";
     }
     
