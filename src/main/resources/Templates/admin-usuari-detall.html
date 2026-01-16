@@ -56,21 +56,32 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                     <hr>
 
                     <div class="d-flex gap-2">
-                        <form th:action="@{/admin/validacions/{id}/acceptar(id=${usuari.id})}"
-                              method="post">
-                            <button class="btn btn-success">Acceptar</button>
-                        </form>
 
-                        <form th:action="@{/admin/validacions/{id}/rebutjar(id=${usuari.id})}"
-                              method="post"
-                              onsubmit="return confirm('Eliminar aquest usuari?');">
-                            <button class="btn btn-danger">Rebutjar</button>
-                        </form>
+                        <!-- SOLO SI ESTÁ PENDIENTE -->
+                        <div th:if="${usuari.estatValidacio.name() == 'PENDENT' or !usuari.enabled}" class="d-flex gap-2">
 
-                        <a th:href="@{/admin/validacions/pendents}"
-                           class="btn btn-secondary">
-                            Tornar
-                        </a>
+                            <form th:action="@{/admin/validacions/{id}/acceptar(id=${usuari.id})}" method="post">
+                                <button class="btn btn-success">Acceptar</button>
+                            </form>
+
+                            <form th:action="@{/admin/validacions/{id}/rebutjar(id=${usuari.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Eliminar aquest usuari?');">
+                                <button class="btn btn-danger">Rebutjar</button>
+                            </form>
+
+                            <a th:href="@{/admin/validacions/pendents}" class="btn btn-secondary">
+                                Tornar
+                            </a>
+                        </div>
+
+                        <!-- SI YA ESTÁ VALIDADO -->
+                        <div th:if="${usuari.estatValidacio.name() != 'PENDENT' and usuari.enabled}">
+                            <a th:href="@{/admin/validacions/clients}" class="btn btn-secondary">
+                                Tornar a la llista
+                            </a>
+                        </div>
+
                     </div>
 
                 </div>
