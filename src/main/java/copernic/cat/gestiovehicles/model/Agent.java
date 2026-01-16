@@ -16,7 +16,9 @@ public class Agent extends Usuaris {
     @JoinColumn(name = "localitzacio_codi_postal", nullable = false)
     private Localitzacio localitzacio;
 
-    public Agent() {}
+
+    public Agent() {
+    }
 
     public String getCognom() {
         return cognom;
@@ -24,6 +26,15 @@ public class Agent extends Usuaris {
 
     public void setCognom(String cognom) {
         this.cognom = cognom;
+    }
+
+
+    public String getDni() {
+        return dni;
+    }
+
+    public void setDni(String dni) {
+        this.dni = dni;
     }
 
     public String getAdreca() {
@@ -41,12 +52,6 @@ public class Agent extends Usuaris {
     public void setLocalitzacio(Localitzacio localitzacio) {
         this.localitzacio = localitzacio;
     }
-    public String getDni() {
-    return dni;
-    }
 
-    public void setDni(String dni) {
-        this.dni = dni;
-    }
 
 }

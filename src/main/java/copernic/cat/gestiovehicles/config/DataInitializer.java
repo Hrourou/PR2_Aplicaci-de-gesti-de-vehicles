@@ -8,6 +8,10 @@ import copernic.cat.gestiovehicles.model.Admin;
 
 import copernic.cat.gestiovehicles.model.Localitzacio;
 import copernic.cat.gestiovehicles.model.Usuaris;
+import copernic.cat.gestiovehicles.model.Agent;
+import copernic.cat.gestiovehicles.repository.AgentRepository;
+
+import copernic.cat.gestiovehicles.model.Client;
 import copernic.cat.gestiovehicles.model.Vehicle;
 import copernic.cat.gestiovehicles.model.VehicleFoto;
 import copernic.cat.gestiovehicles.repository.LocalitzacioRepository;
@@ -16,6 +20,7 @@ import copernic.cat.gestiovehicles.repository.VehicleFotoRepository;
 import copernic.cat.gestiovehicles.repository.VehicleRepository;
 import java.io.InputStream;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
@@ -30,6 +35,7 @@ public class DataInitializer {
     @Bean
     CommandLineRunner initData(
             UsuariRepository usuariRepository,
+            AgentRepository agentRepository,
             PasswordEncoder passwordEncoder,
             LocalitzacioRepository localitzacioRepository,
             VehicleRepository vehicleRepository,
@@ -51,6 +57,46 @@ public class DataInitializer {
                 admin.setSuperAdmin(true);
                 usuariRepository.save(admin);
             }
+            // AGENT
+            if (usuariRepository.findByEmail("agent@test.com") == null) {
+              Localitzacio loc = ensureLocalitzacio(
+        localitzacioRepository,
+        "08001", "Barcelona Centre", "Carrer Major 1", "Barcelona", 10
+);
+
+                Agent agent = new Agent();
+                agent.setNom("Agent Principal");
+                agent.setEmail("agent@test.com");
+                agent.setPassword(passwordEncoder.encode("agent123"));
+                agent.setRol(Usuaris.Rol.AGENT);
+                agent.setDni("12345678A");
+                agent.setCognom("12345678A");
+                agent.setAdreca("Carrer xx de xx");
+                agent.setLocalitzacio(loc);
+                agentRepository.save(agent);
+            }
+
+            // CLIENT
+// CLIENT
+if (usuariRepository.findByEmail("client@test.com") == null) {
+    Client client = new Client();
+    client.setNom("Client Prova");
+    client.setEmail("client@test.com");
+    client.setPassword(passwordEncoder.encode("1234"));
+    client.setRol(Usuaris.Rol.CLIENT);
+    client.setTelefon("600000002");
+
+    // CAMPOS OBLIGATORIOS
+    client.setNumeroIdentificacio("12345678Z");
+    client.setNumeroTargeta("4111111111111111");
+    client.setTipusLlicencia("B");
+    client.setCaducitatLlicencia(LocalDate.now().plusYears(5));
+    client.setCaducitatDocument(LocalDate.now().plusYears(10));
+    client.setAdrecaDomicili("Carrer de prova 123, Barcelona");
+
+    usuariRepository.save(client);
+}
+
 
             // 2) LOCALITZACIONS
             Localitzacio l1 = ensureLocalitzacio(localitzacioRepository,

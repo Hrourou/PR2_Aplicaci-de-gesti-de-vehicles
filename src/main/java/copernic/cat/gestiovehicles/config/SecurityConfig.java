@@ -4,45 +4,34 @@ package copernic.cat.gestiovehicles.config;
  *
  * @author bharr
  */
-import org.springframework.security.crypto.password.PasswordEncoder;
+import java.io.IOException;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
         http
-            .csrf(csrf -> csrf.disable())
-            .authorizeHttpRequests(auth -> auth
-
-                // ADMIN (primero para que no lo pise nada)
-                .requestMatchers("/admin/**").hasRole("ADMIN")
-
-                // Incidencias: AGENT o ADMIN
-                .requestMatchers("/incidencies/**").hasAnyRole("AGENT", "ADMIN")
-
-                // Rutas públicas (solo lo necesario)
+                .csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
-                    "/",
-                    "/vehicles/login",
-                    "/registre",
-                    "/css/**",
-                    "/js/**",
-                    "/img/**",
-                    "/vehicles/*/foto",
-                    "/vehicles"
+                        "/",
+                        "/vehicles",
+                        "/vehicles/**",
+                        "/vehicles/login",
+                        "/css/**",
+                        "/js/**",
+                        "/img/**"
                 ).permitAll()
-
-              
-
-                // Todo lo demás requiere autenticación
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form
@@ -50,17 +39,28 @@ public class SecurityConfig {
                 .loginProcessingUrl("/vehicles/login")
                 .usernameParameter("email")
                 .passwordParameter("password")
+                .failureUrl("/vehicles/login?error=true")
+                .successHandler((request, response, authentication) -> {
 
-                // ✅ Después de login siempre aquí
-                .defaultSuccessUrl("/vehicles", true)
-
-                // Manejo de errores de login (más completo)
-                .failureHandler((request, response, exception) -> {
-                    if (exception instanceof DisabledException) {
-                        response.sendRedirect("/vehicles/login?disabled=true");
-                    } else {
-                        response.sendRedirect("/vehicles/login?bad=true");
-                    }
+                    authentication.getAuthorities().forEach(authority -> {
+                        try {
+                            switch (authority.getAuthority()) {
+                                case "ROLE_ADMIN":
+                                    response.sendRedirect("/admin");
+                                    break;
+                                case "ROLE_AGENT":
+                                    response.sendRedirect("/agent");
+                                    break;
+                                case "ROLE_CLIENT":
+                                    response.sendRedirect("/vehicles");
+                                    break;
+                                default:
+                                    response.sendRedirect("/vehicles");
+                            }
+                        } catch (IOException e) {
+                            throw new RuntimeException(e);
+                        }
+                    });
                 })
                 .permitAll()
             )
@@ -73,8 +73,4 @@ public class SecurityConfig {
         return http.build();
     }
 
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
 }
