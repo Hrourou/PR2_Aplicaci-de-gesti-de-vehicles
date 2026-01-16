@@ -15,11 +15,11 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
 
         <div class="container mt-5">
             <h2 class="mb-4">Usuaris pendents de validació</h2>
-            
+
             <a th:href="@{/admin/validacions/usuaris}" class="btn btn-primary">
                 Llista Usuaris
             </a>
-            
+
             <table class="table table-striped shadow">
                 <thead class="table-dark">
                     <tr>
@@ -36,7 +36,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                         <td th:text="${u.rol}"></td>
                         <td class="d-flex gap-2">
                             <a th:href="@{/admin/validacions/{id}/detall(id=${u.id})}"
-                               class="btn btn-primary btn-sm">
+                               class="btn btn-info btn-sm">
                                 Dades
                             </a>
                             <form th:action="@{/admin/validacions/{id}/acceptar(id=${u.id})}" method="post">

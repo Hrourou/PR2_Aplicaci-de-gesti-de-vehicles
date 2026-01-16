@@ -59,7 +59,7 @@ public class AdminValidacioController {
         return "redirect:/admin/validacions/pendents";
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{id}/detall")
     public String veureDetall(@PathVariable Long id, Model model) {
         Usuaris usuari = usuariRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Usuari no trobat"));

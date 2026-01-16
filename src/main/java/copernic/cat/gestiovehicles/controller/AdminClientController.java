@@ -127,7 +127,9 @@ public class AdminClientController {
     public String veureDetall(@PathVariable Long id, Model model) {
         Usuaris usuari = usuariRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Usuari no trobat"));
+
         model.addAttribute("usuari", usuari);
+        model.addAttribute("backUrl", "/admin/validacions/usuaris"); // lista clientes
         return "admin-usuari-detall";
     }
 

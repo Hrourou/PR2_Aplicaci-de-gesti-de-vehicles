@@ -77,9 +77,8 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
 
                         <!-- SI YA ESTÁ VALIDADO -->
                         <div th:if="${usuari.estatValidacio.name() != 'PENDENT' and usuari.enabled}">
-                            <a th:href="@{/admin/validacions/clients}" class="btn btn-secondary">
-                                Tornar a la llista
-                            </a>
+                            <a th:href="${backUrl}" class="btn btn-secondary">
+                                Tornar a la llista                            
                         </div>
 
                     </div>
