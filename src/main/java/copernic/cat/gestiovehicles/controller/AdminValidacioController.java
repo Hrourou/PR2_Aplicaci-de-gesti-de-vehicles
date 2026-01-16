@@ -61,14 +61,12 @@ public class AdminValidacioController {
 
     @GetMapping("/{id}/detall")
     public String veureDetall(@PathVariable Long id, Model model) {
-
         Usuaris usuari = usuariRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Usuari no trobat"));
-
         model.addAttribute("usuari", usuari);
-
         return "admin-usuari-detall";
     }
+    
 
     @GetMapping("/usuaris")
     public String llistarUsuaris(Model model) {

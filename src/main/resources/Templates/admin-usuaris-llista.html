@@ -41,11 +41,16 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                         <td th:text="${u.estatValidacio}"></td>
                         <td th:text="${u.enabled}"></td>  
                         <td class="d-flex gap-2">
+                            <a class="btn btn-info btn-sm text-white"
+                               th:href="@{/admin/clients/{id}(id=${u.id})}">
+                                Dades
+                            </a>
                             <form th:action="@{/admin/clients/{id}/eliminar(id=${u.id})}"
                                   method="post"
                                   onsubmit="return confirm('Segur que vols eliminar aquest client?');">
                                 <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
                             </form>
+
                         </td>
                     </tr>
                 </tbody>
