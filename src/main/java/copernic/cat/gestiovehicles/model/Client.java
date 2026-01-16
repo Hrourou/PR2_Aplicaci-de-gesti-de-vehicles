@@ -41,7 +41,7 @@ public class Client extends Usuaris {
     private LocalDate caducitatLlicencia;
 
     @NotBlank(message = "El número de targeta és obligatori")
-    @Pattern(regexp = "^[0-9]{13,19}$", message = "La targeta ha de tenir entre 13 i 19 dígits")
+    @Pattern(regexp="^\\d{16}$", message="El número de targeta ha de tenir 16 dígits")
     @Column(nullable = false, length = 19)
     private String numeroTargeta;
 
