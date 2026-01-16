@@ -30,7 +30,8 @@ public class SecurityConfig {
                         "/vehicles/login",
                         "/css/**",
                         "/js/**",
-                        "/img/**"
+                        "/img/**",
+                        "/registre"
                 ).permitAll()
                 .anyRequest().authenticated()
             )
