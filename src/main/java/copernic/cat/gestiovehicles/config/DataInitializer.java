@@ -59,44 +59,48 @@ public class DataInitializer {
             }
             // AGENT
             if (usuariRepository.findByEmail("agent@test.com") == null) {
-              Localitzacio loc = ensureLocalitzacio(
-        localitzacioRepository,
-        "08001", "Barcelona Centre", "Carrer Major 1", "Barcelona", 10
-);
+                Localitzacio loc = ensureLocalitzacio(
+                        localitzacioRepository,
+                        "08001", "Barcelona Centre", "Carrer Major 1", "Barcelona", 10
+                );
 
                 Agent agent = new Agent();
                 agent.setNom("Agent Principal");
                 agent.setEmail("agent@test.com");
                 agent.setPassword(passwordEncoder.encode("agent123"));
                 agent.setRol(Usuaris.Rol.AGENT);
+                agent.setEnabled(true);
+                agent.setEstatValidacio(Usuaris.EstatValidacio.ACCEPTAT);
                 agent.setDni("12345678A");
                 agent.setCognom("12345678A");
                 agent.setAdreca("Carrer xx de xx");
                 agent.setLocalitzacio(loc);
+
                 agentRepository.save(agent);
             }
 
             // CLIENT
 // CLIENT
-if (usuariRepository.findByEmail("client@test.com") == null) {
-    Client client = new Client();
-    client.setNom("Client Prova");
-    client.setEmail("client@test.com");
-    client.setPassword(passwordEncoder.encode("1234"));
-    client.setRol(Usuaris.Rol.CLIENT);
-    client.setTelefon("600000002");
+            if (usuariRepository.findByEmail("client@test.com") == null) {
+                Client client = new Client();
+                client.setNom("Client Prova");
+                client.setEmail("client@test.com");
+                client.setPassword(passwordEncoder.encode("1234"));
+                client.setRol(Usuaris.Rol.CLIENT);
+                client.setEnabled(true);
+                client.setEstatValidacio(Usuaris.EstatValidacio.ACCEPTAT);
+                client.setTelefon("600000002");
 
-    // CAMPOS OBLIGATORIOS
-    client.setNumeroIdentificacio("12345678Z");
-    client.setNumeroTargeta("4111111111111111");
-    client.setTipusLlicencia("B");
-    client.setCaducitatLlicencia(LocalDate.now().plusYears(5));
-    client.setCaducitatDocument(LocalDate.now().plusYears(10));
-    client.setAdrecaDomicili("Carrer de prova 123, Barcelona");
+                // CAMPOS OBLIGATORIOS
+                client.setNumeroIdentificacio("12345678Z");
+                client.setNumeroTargeta("4111111111111111");
+                client.setTipusLlicencia("B");
+                client.setCaducitatLlicencia(LocalDate.now().plusYears(5));
+                client.setCaducitatDocument(LocalDate.now().plusYears(10));
+                client.setAdrecaDomicili("Carrer de prova 123, Barcelona");
 
-    usuariRepository.save(client);
-}
-
+                usuariRepository.save(client);
+            }
 
             // 2) LOCALITZACIONS
             Localitzacio l1 = ensureLocalitzacio(localitzacioRepository,
@@ -109,7 +113,7 @@ if (usuariRepository.findByEmail("client@test.com") == null) {
                     "08201", "Sabadell", "Plaça Nova 3", "Sabadell", 6);
 
             // 3) VEHICLES + FOTO seed (desde resources/static/img)
-            ensureVehicle(vehicleRepository, "1111AAA", l1,
+            ensureVehicle(vehicleRepository, vehicleFotoRepository, resourceLoader, "1111AAA", l1,
                     "Audi A4", 90, "Negre",
                     BigDecimal.valueOf(35.00), 300,
                     1, 10,
@@ -117,7 +121,7 @@ if (usuariRepository.findByEmail("client@test.com") == null) {
                     "/img/audia4.jpg" // <-- archivo dentro de src/main/resources/static/img/
             );
 
-            ensureVehicle(vehicleRepository, "2222BBB", l2,
+            ensureVehicle(vehicleRepository, vehicleFotoRepository, resourceLoader, "2222BBB", l2,
                     "Volkswagen Golf", 110, "Negre",
                     BigDecimal.valueOf(45.00), 350,
                     1, 14,
@@ -125,7 +129,7 @@ if (usuariRepository.findByEmail("client@test.com") == null) {
                     "/img/golf.jpg"
             );
 
-            ensureVehicle(vehicleRepository, "3333CCC", l2,
+            ensureVehicle(vehicleRepository, vehicleFotoRepository, resourceLoader, "3333CCC", l2,
                     "Toyota Yaris", 80, "Vermell",
                     BigDecimal.valueOf(30.00), 250,
                     2, 12,
@@ -133,7 +137,7 @@ if (usuariRepository.findByEmail("client@test.com") == null) {
                     "/img/yaris.jpg"
             );
 
-            ensureVehicle(vehicleRepository, "4444DDD", l3,
+            ensureVehicle(vehicleRepository, vehicleFotoRepository, resourceLoader, "4444DDD", l3,
                     "Peugeot 3008", 130, "Gris",
                     BigDecimal.valueOf(55.00), 400,
                     1, 7,
@@ -165,6 +169,8 @@ if (usuariRepository.findByEmail("client@test.com") == null) {
 
     private Vehicle ensureVehicle(
             VehicleRepository vehicleRepo,
+            VehicleFotoRepository fotoRepo,
+            ResourceLoader resourceLoader,
             String matricula,
             Localitzacio loc,
             String tipus,
@@ -179,7 +185,8 @@ if (usuariRepository.findByEmail("client@test.com") == null) {
     ) {
         String mat = matricula.toUpperCase();
 
-        return vehicleRepo.findById(mat).orElseGet(() -> {
+        // 1) Crear o recuperar vehicle
+        Vehicle v = vehicleRepo.findById(mat).orElseGet(() -> {
             Vehicle nv = new Vehicle();
             nv.setMatricula(mat);
             nv.setTipus(tipus);
@@ -192,14 +199,17 @@ if (usuariRepository.findByEmail("client@test.com") == null) {
             nv.setFiansaStandard(fiansa);
             nv.setLocalitzacio(loc);
             nv.setComentariPrivat("Vehicle demo inicial");
-
-            // ✅ AQUÍ se guarda el documento (ruta de imagen)
-            if (staticImgPath != null && !staticImgPath.isBlank()) {
-                nv.getDocuments().add(staticImgPath);
-            }
-
             return vehicleRepo.save(nv);
         });
+
+        // 2) Si NO tiene foto en BD, seed desde resources
+        if (fotoRepo.findFirstByVehicle_Matricula(mat).isEmpty()) {
+            String classpathLocation = "classpath:static" + staticImgPath;
+            // "/img/audia4.jpg" -> "classpath:static/img/audia4.jpg"
+            seedFoto(fotoRepo, resourceLoader, v, classpathLocation);
+        }
+
+        return v;
     }
 
     private void seedFoto(

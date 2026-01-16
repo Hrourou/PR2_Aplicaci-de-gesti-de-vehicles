@@ -48,7 +48,7 @@ public class Vehicle {
 
     @NotNull(message = "El mínim de dies és obligatori")
     @Min(value = 1, message = "El mínim de dies ha de ser com a mínim 1")
-    @Max(value = 365, message = "Massa dies mínims")
+    @Max(value = 364, message = "El mínim de dies ha de ser com a màxim 364")
     private Integer minDiesLloguer;
 
     @NotNull(message = "El màxim de dies és obligatori")

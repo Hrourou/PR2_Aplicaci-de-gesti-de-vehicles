@@ -66,12 +66,11 @@
                     <div class="card shadow-sm h-100">
 
                         <!-- IMATGE -->
-                        <img th:src="${vehicle.documents != null and !vehicle.documents.isEmpty()}
-                             ? ${vehicle.documents[0]}
-                             : @{/vehicles/{matricula}/foto(matricula=${vehicle.matricula})}"
+                        <img th:src="@{/vehicles/{matricula}/foto(matricula=${vehicle.matricula}, v=${#dates.createNow().time})}"
                              class="card-img-top"
                              style="height: 200px; object-fit: cover;"
                              alt="Vehicle">
+
 
 
                         <div class="card-body text-center">

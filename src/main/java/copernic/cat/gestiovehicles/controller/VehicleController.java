@@ -87,6 +87,11 @@ public class VehicleController {
                     "Aquesta localització ja està plena (" + ocupats + "/" + loc.getCapacitatVehicles() + ")");
             return "vehicle-form";
         }
+        if (vehicle.getMinDiesLloguer() != null && vehicle.getMaxDiesLloguer() != null
+                && vehicle.getMinDiesLloguer() > vehicle.getMaxDiesLloguer()) {
+            result.rejectValue("minDiesLloguer", "invalid", "Els dies mínims no poden ser més grans que els dies màxims");
+            result.rejectValue("maxDiesLloguer", "invalid", "Els dies màxims han de ser igual o més grans que els dies mínims");
+        }
 
         vehicle.setLocalitzacio(loc);
         vehicleRepository.save(vehicle);
@@ -119,10 +124,14 @@ public class VehicleController {
     @GetMapping("/{matricula}/foto")
     @ResponseBody
     public ResponseEntity<byte[]> mostrarFoto(@PathVariable String matricula) {
+
         return vehicleFotoRepository
                 .findFirstByVehicle_Matricula(matricula.toUpperCase())
                 .map(foto -> ResponseEntity.ok()
                 .header("Content-Type", foto.getContentType())
+                .header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+                .header("Pragma", "no-cache")
+                .header("Expires", "0")
                 .body(foto.getImageData()))
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -193,19 +202,28 @@ public class VehicleController {
 
             vehicle.setLocalitzacio(nova);
         }
+        if (vehicle.getMinDiesLloguer() != null && vehicle.getMaxDiesLloguer() != null
+                && vehicle.getMinDiesLloguer() > vehicle.getMaxDiesLloguer()) {
+            result.rejectValue("minDiesLloguer", "invalid", "Els dies mínims no poden ser més grans que els dies màxims");
+            result.rejectValue("maxDiesLloguer", "invalid", "Els dies màxims han de ser igual o més grans que els dies mínims");
+        }
 
         vehicleRepository.save(vehicle);
 
         if (imageFile != null && !imageFile.isEmpty()) {
             try {
-                vehicleFotoRepository.findFirstByVehicle_Matricula(matricula.toUpperCase())
-                        .ifPresent(vehicleFotoRepository::delete);
+                VehicleFoto foto = vehicleFotoRepository
+                        .findFirstByVehicle_Matricula(matricula.toUpperCase())
+                        .orElseGet(() -> {
+                            VehicleFoto nf = new VehicleFoto();
+                            nf.setVehicle(vehicle);
+                            return nf;
+                        });
 
-                VehicleFoto foto = new VehicleFoto();
-                foto.setVehicle(vehicle);
                 foto.setContentType(imageFile.getContentType());
                 foto.setImageData(imageFile.getBytes());
                 vehicleFotoRepository.save(foto);
+
             } catch (Exception e) {
                 e.printStackTrace();
             }

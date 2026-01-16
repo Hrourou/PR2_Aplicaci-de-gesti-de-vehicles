@@ -20,6 +20,37 @@
             this.setCustomValidity("");
             });
             });
+            function validateDies() {
+            const minEl = document.getElementById('minDies');
+            const maxEl = document.getElementById('maxDies');
+
+            // Limpia mensajes previos para recalcular bien
+            minEl.setCustomValidity('');
+            maxEl.setCustomValidity('');
+
+            const minStr = minEl.value.trim();
+            const maxStr = maxEl.value.trim();
+
+            const min = minStr ? parseInt(minStr, 10) : null;
+            const max = maxStr ? parseInt(maxStr, 10) : null;
+
+            // Reglas individuales
+            if (min !== null && (min < 1 || min > 364)) {
+            minEl.setCustomValidity('Els dies mínims han de ser entre 1 i 364');
+            return;
+            }
+
+            if (max !== null && (max < 1 || max > 365)) {
+            maxEl.setCustomValidity('Els dies màxims han de ser entre 1 i 365');
+            return;
+            }
+
+            // Regla cruzada: min <= max (solo si ambos están)
+            if (min !== null && max !== null && min > max) {
+            minEl.setCustomValidity('Els dies mínims no poden ser més grans que els dies màxims');
+            maxEl.setCustomValidity('Els dies màxims han de ser igual o més grans que els dies mínims');
+            }
+            }
         </script>
     </head>
     <body class="bg-light">
@@ -41,19 +72,19 @@
                   : @{/vehicles/nou}">
 
                 <!-- DATOS DEL VEHÍCULO -->
-                <h4 class="mb-3">Dades del Vehícle</h4>
-
                 <div class="row mb-3">
                     <div class="col-md-4">
                         <label>Matrícula</label>
-                        <input style="text-transform: uppercase;" 
-                               type="text" 
-                               class="form-control" 
-                               th:field="*{matricula}" 
-                               maxlength="10"
+                        <input style="text-transform: uppercase;"
+                               type="text"
+                               class="form-control"
+                               th:field="*{matricula}"
+                               maxlength="7"
                                pattern="[0-9]{4}[A-Za-z]{3}"
                                th:readonly="${mode == 'edit'}"
-                               required>
+                               required
+                               oninvalid="this.setCustomValidity('La matrícula ha de tenir el format 1234ABC')"
+                               oninput="this.value=this.value.toUpperCase(); this.setCustomValidity('')">
                     </div>
 
                     <div class="col-md-4">
@@ -61,12 +92,10 @@
                         <input type="text"
                                class="form-control"
                                th:field="*{tipus}"
-                               required>
-
-                        <div class="text-danger"
-                             th:if="${#fields.hasErrors('tipus')}"
-                             th:errors="*{tipus}">
-                        </div>
+                               maxlength="50"
+                               required
+                               oninvalid="this.setCustomValidity('El tipus/model és obligatori')"
+                               oninput="this.setCustomValidity('')">
                     </div>
 
                     <div class="col-md-4">
@@ -74,12 +103,10 @@
                         <input type="text"
                                class="form-control"
                                th:field="*{color}"
-                               required>
-
-                        <div class="text-danger"
-                             th:if="${#fields.hasErrors('color')}"
-                             th:errors="*{color}">
-                        </div>
+                               maxlength="30"
+                               required
+                               oninvalid="this.setCustomValidity('El color és obligatori')"
+                               oninput="this.setCustomValidity('')">
                     </div>
                 </div>
 
@@ -89,15 +116,13 @@
                         <input type="text"
                                class="form-control"
                                th:field="*{potencia}"
+                               inputmode="numeric"
                                maxlength="4"
                                pattern="[0-9]{1,4}"
-                               inputmode="numeric"
-                               placeholder="Ex: 1234"
-                               oninput="this.value = this.value.replace(/[^0-9]/g, '')">
-                        <div class="text-danger"
-                             th:if="${#fields.hasErrors('potencia')}"
-                             th:errors="*{potencia}">
-                        </div>
+                               placeholder="Ex: 90"
+                               required
+                               oninput="this.value=this.value.replace(/[^0-9]/g,''); this.setCustomValidity('')"
+                               oninvalid="this.setCustomValidity('La potència ha de ser un número (1 a 2000)')">
                     </div>
 
                     <div class="col-md-4">
@@ -107,12 +132,11 @@
                                th:field="*{preuDia}"
                                step="0.01"
                                min="0"
+                               max="9999.99"
                                placeholder="Ex: 20.50"
-                               required>
-                        <div class="text-danger"
-                             th:if="${#fields.hasErrors('preuDia')}"
-                             th:errors="*{preuDia}">
-                        </div>
+                               required
+                               oninvalid="this.setCustomValidity('El preu ha de ser un número positiu (ex: 20.50)')"
+                               oninput="this.setCustomValidity('')">
                     </div>
 
                     <div class="col-md-4">
@@ -122,12 +146,11 @@
                                th:field="*{fiansaStandard}"
                                step="0.01"
                                min="0"
+                               max="99999.99"
                                placeholder="Ex: 200.00"
-                               required>
-                        <div class="text-danger"
-                             th:if="${#fields.hasErrors('fiansaStandard')}"
-                             th:errors="*{fiansaStandard}">
-                        </div>
+                               required
+                               oninvalid="this.setCustomValidity('La fiança ha de ser un número positiu (ex: 200.00)')"
+                               oninput="this.setCustomValidity('')">
                     </div>
                 </div>
 
@@ -137,46 +160,43 @@
                         <input type="text"
                                class="form-control"
                                th:field="*{kmLimit}"
-                               maxlength="4"
-                               pattern="[0-9]{1,4}"
                                inputmode="numeric"
-                               placeholder="Ex: 1234"
-                               oninput="this.value = this.value.replace(/[^0-9]/g, '')">
-                        <div class="text-danger"
-                             th:if="${#fields.hasErrors('kmLimit')}"
-                             th:errors="*{kmLimit}">
-                        </div>
+                               maxlength="5"
+                               pattern="[0-9]{1,5}"
+                               placeholder="Ex: 300"
+                               required
+                               oninput="this.value=this.value.replace(/[^0-9]/g,''); this.setCustomValidity('')"
+                               oninvalid="this.setCustomValidity('El límit de km ha de ser un número (0 a 10000)')">
                     </div>
 
                     <div class="col-md-4">
                         <label>Dies mínims</label>
-                        <input type="text"
+                        <input id="minDies"
+                               type="text"
                                class="form-control"
                                th:field="*{minDiesLloguer}"
-                               maxlength="4"
-                               pattern="[0-9]{1,4}"
                                inputmode="numeric"
+                               maxlength="3"
+                               pattern="[0-9]{1,3}"
                                placeholder="Ex: 1"
-                               oninput="this.value = this.value.replace(/[^0-9]/g, '')">
-                        <div class="text-danger"
-                             th:if="${#fields.hasErrors('minDiesLloguer')}"
-                             th:errors="*{minDiesLloguer}">
-                        </div>
+                               required
+                               oninput="this.value=this.value.replace(/[^0-9]/g,''); validateDies();"
+                               oninvalid="if(!this.validationMessage) this.setCustomValidity('Els dies mínims han de ser entre 1 i 364')">
                     </div>
 
                     <div class="col-md-4">
                         <label>Dies màxims</label>
-                        <input type="text"
+                        <input id="maxDies"
+                               type="text"
                                class="form-control"
                                th:field="*{maxDiesLloguer}"
-                               maxlength="4"
-                               pattern="[0-9]{1,4}"
                                inputmode="numeric"
-                               placeholder="Ex: 365">
-                        <div class="text-danger"
-                             th:if="${#fields.hasErrors('maxDiesLloguer')}"
-                             th:errors="*{maxDiesLloguer}">
-                        </div>
+                               maxlength="3"
+                               pattern="[0-9]{1,3}"
+                               placeholder="Ex: 365"
+                               required
+                               oninput="this.value=this.value.replace(/[^0-9]/g,''); validateDies();"
+                               oninvalid="if(!this.validationMessage) this.setCustomValidity('Els dies màxims han de ser entre 1 i 365')">
                     </div>
                 </div>
                 <div class="col-md-4">
