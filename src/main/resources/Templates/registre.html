@@ -37,7 +37,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
 
                 <label>Telèfon</label>
                 <input class="form-control" th:field="*{telefon}" maxlength="9" pattern="[0-9]{9}"
-                       oninput="this.value=this.value.replace(/[^0-9]/g,'')" required>
+                       oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="123456789" required>
                 <div class="text-danger"
                      th:if="${#fields.hasErrors('telefon')}"
                      th:errors="*{telefon}"></div>
@@ -55,7 +55,8 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                      th:errors="*{numeroIdentificacio}"></div>
 
                 <label>Caducitat document</label>
-                <input type="date" class="form-control" th:field="*{caducitatDocument}" required>
+                <input type="date" max="2060-12-31" class="form-control" th:field="*{caducitatDocument}" required oninvalid="this.setCustomValidity('La data no pot ser posterior a l\'any 2060')"
+                       oninput="this.setCustomValidity('')">
 
                 <label>Imatge document (DNI/Passaport)</label>
                 <input type="file" name="documentImage" class="form-control" accept="image/*" required>
@@ -64,14 +65,24 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                 <input class="form-control" oninput="this.value = this.value.toUpperCase()" th:field="*{tipusLlicencia}" placeholder="B" required>
 
                 <label>Caducitat llicència</label>
-                <input type="date" class="form-control" th:field="*{caducitatLlicencia}" required>
+                <input type="date" max="2060-12-31" class="form-control" th:field="*{caducitatLlicencia}" required oninvalid="this.setCustomValidity('La data no pot ser posterior a l\'any 2060')"
+                       oninput="this.setCustomValidity('')">
 
                 <label>Imatge llicència</label>
                 <input type="file" name="licenseImage" class="form-control" accept="image/*" required>
 
                 <label>Número targeta</label>
-                <input class="form-control" th:field="*{numeroTargeta}" maxlength="19"
-                       oninput="this.value=this.value.replace(/[^0-9]/g,'')" required>
+                <input type="text"
+                       th:field="*{numeroTargeta}"
+                       class="form-control"
+                       inputmode="numeric"
+                       autocomplete="cc-number"
+                       maxlength="16"
+                       pattern="\d{16}"
+                       required
+                       onkeypress="return event.charCode >= 48 && event.charCode <= 57"
+                       oninvalid="this.setCustomValidity('El número de targeta ha de tenir exactament 16 dígits')"
+                       oninput="this.setCustomValidity('')">
 
                 <label>Adreça domicili</label>
                 <input class="form-control" th:field="*{adrecaDomicili}" required>
