@@ -125,4 +125,38 @@ public class IncidenciaController {
         incidenciaService.tancarIncidencia(id);
         return "redirect:/incidencies/list";
     }
+
+    @GetMapping("/editar/{id}")
+    public String mostrarFormEditar(@PathVariable Long id, Model model) {
+
+        Incidencia incidencia = incidenciaRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Incidència no trobada"));
+
+        if (incidencia.getEstat() == EstatIncidencia.TANCADA) {
+            return "redirect:/incidencies/list";
+        }
+
+        model.addAttribute("incidencia", incidencia);
+        return "incidencia-edit";
+    }
+
+    @PostMapping("/editar/{id}")
+    public String modificarIncidencia(
+            @PathVariable Long id,
+            @ModelAttribute Incidencia incidencia,
+            @RequestParam(value = "files", required = false) List<MultipartFile> files,
+            Model model
+    ) {
+
+        try {
+            incidenciaService.modificarIncidencia(id, incidencia, files);
+        } catch (Exception e) {
+            log.error("🔥 Error modificant incidència", e);
+            model.addAttribute("incidencia", incidencia);
+            return "incidencia-edit";
+        }
+
+        return "redirect:/incidencies/list";
+    }
+
 }
