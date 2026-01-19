@@ -13,12 +13,8 @@ import java.util.List;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Service
-
-/**
- *
- * @author HAMZA
- */
 public class AgentService {
+
     private final AgentRepository agentRepository;
     private final PasswordEncoder passwordEncoder;
 
@@ -28,45 +24,38 @@ public class AgentService {
     }
 
     public Agent guardar(Agent agent) {
-        if (agent.getPassword() != null && !agent.getPassword().isEmpty()) {
-            String encodedPassword = passwordEncoder.encode(agent.getPassword());
-            agent.setPassword(encodedPassword);
+
+        // PK
+        if (agent.getDni() != null) {
+            agent.setDni(agent.getDni().trim().toUpperCase());
         }
-        
-        // Asegúrate de asignar el ROL si no viene del formulario
-        if (agent.getRol() == null) {
-            agent.setRol(Usuaris.Rol.AGENT);
+
+        // Password: SOLO codificar si parece venir en claro (alta)
+        // Si en modificar envías password oculto ya codificado, NO lo recodifiques.
+        if (agent.getPassword() != null && !agent.getPassword().isBlank()
+                && !agent.getPassword().startsWith("{bcrypt}") // por si usas delegating encoder
+                && !agent.getPassword().startsWith("$2a$") && !agent.getPassword().startsWith("$2b$")
+        ) {
+            agent.setPassword(passwordEncoder.encode(agent.getPassword()));
         }
+
+        // Agente SIEMPRE activo y aceptado
+        agent.setRol(Usuaris.Rol.AGENT);
+        agent.setEnabled(true);
+        agent.setEstatValidacio(Usuaris.EstatValidacio.ACCEPTAT);
 
         return agentRepository.save(agent);
     }
-    
+
     public List<Agent> llistarAgents() {
         return agentRepository.findAll();
     }
-    public void eliminar(Long id) {
-    agentRepository.deleteById(id);
-}
-    public Agent trobarPerId(Long id) {
-    return agentRepository.findById(id).orElse(null);
-}
 
-    public Agent buscarPerDni(String dni) {
-    return agentRepository.findByDni(dni);
-}
-
-
-    public List<Agent> llistar() {
-        return agentRepository.findAll();
+    public void eliminar(String dni) {
+        agentRepository.deleteById(dni.trim().toUpperCase());
     }
-    public Agent buscarPerId(Long id) {
-    return agentRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Agent no trobat"));
+
+    public Agent trobarPerDni(String dni) {
+        return agentRepository.findById(dni.trim().toUpperCase()).orElse(null);
+    }
 }
-
-}
-
-
-
-
-

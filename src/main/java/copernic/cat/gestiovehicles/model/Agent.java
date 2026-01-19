@@ -4,18 +4,15 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "agents")
+@PrimaryKeyJoinColumn(name = "dni")
 public class Agent extends Usuaris {
 
     private String cognom;
     private String adreca;
-    @Column(nullable = false, unique = true, length = 9)
-    private String dni;
 
-    // Relació amb localització (un agent treballa en una localització)
     @ManyToOne
     @JoinColumn(name = "localitzacio_codi_postal", nullable = false)
     private Localitzacio localitzacio;
-
 
     public Agent() {
     }
@@ -26,15 +23,6 @@ public class Agent extends Usuaris {
 
     public void setCognom(String cognom) {
         this.cognom = cognom;
-    }
-
-
-    public String getDni() {
-        return dni;
-    }
-
-    public void setDni(String dni) {
-        this.dni = dni;
     }
 
     public String getAdreca() {
@@ -52,6 +40,4 @@ public class Agent extends Usuaris {
     public void setLocalitzacio(Localitzacio localitzacio) {
         this.localitzacio = localitzacio;
     }
-
-
 }

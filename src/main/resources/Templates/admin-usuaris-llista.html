@@ -19,9 +19,11 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                     Tornar a pendents
                 </a>
             </div>
-            <a th:href="@{/admin/clients/nou}" class="btn btn-primary">
-                Nou client
-            </a>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <a th:href="@{/admin/clients/nou}" class="btn btn-primary">
+                    Nou client
+                </a>
+            </div>
             <table class="table table-striped table-hover bg-white shadow-sm">
                 <thead>
                     <tr>
@@ -35,6 +37,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                 </thead>
                 <tbody>
                     <tr th:each="u : ${usuaris}">
+                        <td th:text="${u.dni}"></td>
                         <td th:text="${u.nom}"></td>
                         <td th:text="${u.email}"></td>
                         <td th:text="${u.rol}"></td>
@@ -42,10 +45,11 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                         <td th:text="${u.enabled}"></td>  
                         <td class="d-flex gap-2">
                             <a class="btn btn-info btn-sm text-white"
-                               th:href="@{/admin/clients/{id}(id=${u.id})}">
+                               th:href="@{/admin/clients/{dni}(dni=${u.dni})}">
                                 Dades
                             </a>
-                            <form th:action="@{/admin/clients/{id}/eliminar(id=${u.id})}"
+
+                            <form th:action="@{/admin/clients/{dni}/eliminar(dni=${u.dni})}"
                                   method="post"
                                   onsubmit="return confirm('Segur que vols eliminar aquest client?');">
                                 <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>

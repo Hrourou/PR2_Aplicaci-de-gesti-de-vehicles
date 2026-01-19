@@ -13,19 +13,16 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import java.util.Collection;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
 
 
 @Entity
 @Table(name = "usuaris")
 @Inheritance(strategy = InheritanceType.JOINED)
-public class Usuaris implements UserDetails {
+public class Usuaris {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "dni", length = 9, nullable = false, unique = true)
+    private String dni;
 
     @NotBlank(message = "El nom és obligatori")
     private String nom;
@@ -44,21 +41,16 @@ public class Usuaris implements UserDetails {
     @Column(nullable = false)
     private Rol rol;
 
-
     public enum EstatValidacio {
-        PENDENT,
-        ACCEPTAT,
-        REBUTJAT
+        PENDENT, ACCEPTAT, REBUTJAT
     }
 
     @Enumerated(EnumType.STRING)
     @Column(name = "estat_validacio", nullable = false)
     private EstatValidacio estatValidacio = EstatValidacio.ACCEPTAT;
-    // Por defecto ACCEPTAT para que Admin/Agent no se queden pendientes si los creas manualmente
 
-    @Column(name = "enabled", nullable = false, columnDefinition = "TINYINT(1)DEFAULT 0")
+    @Column(name = "enabled", nullable = false, columnDefinition = "TINYINT(1) DEFAULT 0")
     private boolean enabled = false;
-    // Por defecto true, y solo el registro de clientes lo pone a false  
 
     // ===== Constructors =====
     public Usuaris() {
@@ -79,8 +71,13 @@ public class Usuaris implements UserDetails {
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
     }
-    public Long getId() {
-        return id;
+
+    public String getDni() {
+        return dni;
+    }
+
+    public void setDni(String dni) {
+        this.dni = dni;
     }
 
     public String getNom() {
@@ -98,11 +95,8 @@ public class Usuaris implements UserDetails {
     public void setEmail(String email) {
         this.email = email;
     }
-    public void setId(Long id) {
-        this.id = id;
-    }
 
-    @Override
+    
     public String getPassword() {
         return password;
     }
@@ -119,15 +113,6 @@ public class Usuaris implements UserDetails {
         this.rol = rol;
     }
 
-    @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-    }
-
-    @Override
-    public String getUsername() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-    }
 
     // ===== Enum Rol =====
     public enum Rol {
@@ -144,6 +129,4 @@ public class Usuaris implements UserDetails {
         this.estatValidacio = estatValidacio;
     }
 
-    
-    
 }
