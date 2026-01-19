@@ -62,7 +62,7 @@
 
                 <div class="col-md-4"
                      th:each="vehicle : ${vehicles}">
-
+                    
                     <div class="card shadow-sm h-100">
 
                         <!-- IMATGE -->
@@ -88,6 +88,11 @@
                                th:href="@{/vehicles/{matricula}(matricula=${vehicle.matricula})}">
                                 Informació vehicle
                             </a>
+                            
+                            <a th:href="@{/reserves/alta}" class="btn btn-outline-success btn-sm">
+                                Fer una reserva
+                            </a>
+
                         </div>
                     </div>
                 </div>

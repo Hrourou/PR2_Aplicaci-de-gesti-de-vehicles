@@ -16,5 +16,7 @@ public interface ClientRepository extends JpaRepository<Client, String> {
 
     Optional<Client> findByEmailIgnoreCase(String email);
 
+    Client findByEmail(String email);
+
     boolean existsByEmailIgnoreCase(String email);
 }

@@ -88,37 +88,41 @@
                     </div>
 
                     <div class="col-md-4">
-                        <label>Model</label>
-                        <input type="text"
-                               class="form-control"
-                               th:field="*{model}"
-                               required>
+                                <label>Model</label>
+                                <input type="text"
+                                       class="form-control"
+                                       th:field="*{model}"
+                                       required>
 
-                        <div class="text-danger"
-                             th:if="${#fields.hasErrors('model')}"
-                             th:errors="*{model}">
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <label>Tipus de vehicle</label>
-                        <select class="form-select"
-                                th:field="*{tipus}"
-                                required>
+                                <div class="text-danger"
+                                     th:if="${#fields.hasErrors('model')}"
+                                     th:errors="*{model}">
+                                </div>
+                            </div>
+                                                <div class="col-md-4">
+                                <label>Tipus de vehicle</label>
+                                <select class="form-select"
+                                        th:field="*{tipus}"
+                                        required>
 
-                            <option value="">-- Selecciona tipus --</option>
+                                    <option value="">-- Selecciona tipus --</option>
 
-                            <option th:each="t : ${tipusVehicles}"
-                                    th:value="${t}"
-                                    th:text="${t}">
-                            </option>
+                                    <option th:each="t : ${tipusVehicles}"
+                                            th:value="${t}"
+                                            th:text="${t}">
+                                    </option>
 
-                        </select>
+                                </select>
 
-                        <div class="text-danger"
-                             th:if="${#fields.hasErrors('tipus')}"
-                             th:errors="*{tipus}">
-                        </div>
-                    </div>
+                                <div class="text-danger"
+                                     th:if="${#fields.hasErrors('tipus')}"
+                                     th:errors="*{tipus}">
+                                </div>
+                            </div>
+
+
+
+
                     <div class="col-md-4">
                         <label>Color</label>
                         <input type="text"
