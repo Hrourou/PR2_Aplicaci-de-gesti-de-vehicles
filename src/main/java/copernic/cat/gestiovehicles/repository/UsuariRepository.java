@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 
 
-public interface UsuariRepository extends JpaRepository<Usuaris, Long> {
+public interface UsuariRepository extends JpaRepository<Usuaris, String> {
     Usuaris findByEmail(String email);
     boolean existsByEmail(String email);
     List<Usuaris> findByRolAndEstatValidacio(Usuaris.Rol rol, Usuaris.EstatValidacio estatValidacio); 

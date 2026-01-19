@@ -16,7 +16,7 @@
 
             <form th:action="@{/agents/actualitzar}" th:object="${agent}" method="post">
                 <!-- Camps ocultos -->
-                <input type="hidden" th:field="*{id}" />
+                <input type="hidden" th:field="*{dni}" />
                 <input type="hidden" th:field="*{password}" />
                 <input type="hidden" th:field="*{rol}" />
 
@@ -39,16 +39,15 @@
                     <input type="text" th:field="*{adreca}" required>
                 </div>
 
+                <input type="hidden" th:field="*{dni}" />
+
                 <div class="form-group">
                     <label>DNI:</label>
-                    <input type="text" 
-                           th:field="*{dni}" 
-                           required
-                           pattern="[0-9]{8}[A-Za-z]"
-                           title="Format DNI: 8 números seguits d'una lletra (ex: 12345678A)"
-                           placeholder="12345678A"
-                           maxlength="9">
-                    <small class="help-text">Format: 8 números + 1 lletra (ex: 12345678A)</small>
+                    <input type="text"
+                           th:field="*{dni}"
+                           readonly
+                           class="form-control">
+                    <small class="help-text">El DNI no es pot modificar</small>
                 </div>
 
                 <div class="form-group">

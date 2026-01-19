@@ -15,7 +15,8 @@
 
                 <div class="form-group">
                     <label>Nom:</label>
-                    <input type="text" th:field="*{nom}"
+                    <input type="text"
+                           th:field="*{nom}"
                            pattern="[A-Za-zÀ-ÿ\s]+"
                            title="Només lletres i espais permesos"
                            required>
@@ -23,7 +24,8 @@
 
                 <div class="form-group">
                     <label>Cognom:</label>
-                    <input type="text" th:field="*{cognom}"
+                    <input type="text"
+                           th:field="*{cognom}"
                            pattern="[A-Za-zÀ-ÿ\s]+"
                            title="Només lletres i espais permesos"
                            required>
@@ -36,7 +38,8 @@
 
                 <div class="form-group">
                     <label>Contrasenya:</label>
-                    <input type="password" th:field="*{password}" 
+                    <input type="password"
+                           th:field="*{password}"
                            minlength="6"
                            title="Mínim 6 caràcters"
                            required>
@@ -59,8 +62,7 @@
 
                 <div class="form-group">
                     <label for="localitzacioCodiPostal">Localització:</label>
-                    <select class="form-select"
-                            id="localitzacioCodiPostal"
+                    <select id="localitzacioCodiPostal"
                             name="localitzacioCodiPostal"
                             required>
                         <option value="" disabled selected>-- Selecciona localització --</option>
@@ -72,6 +74,9 @@
                 </div>
 
                 <button type="submit">Guardar</button>
+                <a th:href="@{/agents/llista}" class="btn-cancelar">
+                    Cancel·lar
+                </a>
             </form>
         </div>
 

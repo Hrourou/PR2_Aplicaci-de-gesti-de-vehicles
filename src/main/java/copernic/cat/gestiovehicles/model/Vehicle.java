@@ -23,8 +23,10 @@ public class Vehicle {
     private String matricula;
 
     @Size(max = 50, message = "Màxim 50 caràcters")
-    @NotBlank(message = "El tipus/model és obligatori")
-    private String tipus;
+    @NotBlank(message = "El model és obligatori")
+    @Column(name = "model", nullable = false)
+    private String model;
+
 
     @NotNull(message = "La potència és obligatòria")
     @Min(value = 1, message = "La potència ha de ser com a mínim 1")
@@ -66,6 +68,11 @@ public class Vehicle {
 
     @JoinColumn(name = "localitzacio_codi_postal", referencedColumnName = "codi_postal", nullable = false)
     private Localitzacio localitzacio;
+    
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TipusVehicle tipus;
+
 
     @ElementCollection
     @CollectionTable(
@@ -109,13 +116,22 @@ public class Vehicle {
         this.matricula = matricula;
     }
 
-    public String getTipus() {
+    public String getModel() {
+    return model;
+    }
+
+    public void setModel(String model) {
+        this.model = model;
+    }
+
+    public TipusVehicle getTipus() {
         return tipus;
     }
 
-    public void setTipus(String tipus) {
+    public void setTipus(TipusVehicle tipus) {
         this.tipus = tipus;
     }
+
 
     public Integer getPotencia() {
         return potencia;

@@ -61,32 +61,39 @@ public class AdminClientController {
             @RequestParam("licenseImage") MultipartFile licenseImage,
             Model model
     ) {
+        model.addAttribute("adminCreate", true);
+
         if (result.hasErrors()) {
-            model.addAttribute("adminCreate", true);
             return "registre";
         }
 
         if (documentImage == null || documentImage.isEmpty()) {
-            model.addAttribute("adminCreate", true);
             model.addAttribute("errorRegistre", "La imatge del document és obligatòria");
             return "registre";
         }
         if (licenseImage == null || licenseImage.isEmpty()) {
-            model.addAttribute("adminCreate", true);
             model.addAttribute("errorRegistre", "La imatge de la llicència és obligatòria");
             return "registre";
         }
 
         String email = dto.getEmail().trim().toLowerCase();
         if (usuariRepository.existsByEmail(email)) {
-            model.addAttribute("adminCreate", true);
             model.addAttribute("errorRegistre", "Aquest email ja està registrat");
             return "registre";
         }
 
+        String dni = dto.getNumeroIdentificacio().trim().toUpperCase();
+        if (usuariRepository.existsById(dni)) {
+            model.addAttribute("errorRegistre", "Aquest DNI ja està registrat");
+            return "registre";
+        }
+
+        String dniId = null;
+        String licId = null;
+
         try {
-            String dniId = clientImageService.save(documentImage);
-            String licId = clientImageService.save(licenseImage);
+            dniId = clientImageService.save(documentImage);
+            licId = clientImageService.save(licenseImage);
 
             Client client = new Client();
             client.setNom(dto.getNom().trim());
@@ -95,7 +102,9 @@ public class AdminClientController {
             client.setRol(Rol.CLIENT);
 
             client.setTelefon(dto.getTelefon().trim());
-            client.setNumeroIdentificacio(dto.getNumeroIdentificacio().trim().toUpperCase());
+            client.setDni(dni);
+            client.setNumeroIdentificacio(dni);
+
             client.setCaducitatDocument(dto.getCaducitatDocument());
             client.setTipusLlicencia(dto.getTipusLlicencia().trim());
             client.setCaducitatLlicencia(dto.getCaducitatLlicencia());
@@ -105,45 +114,60 @@ public class AdminClientController {
             client.setDniImageId(dniId);
             client.setLlicenciaImageId(licId);
 
-            //DIRECTO VALIDADO
+            // DIRECTO VALIDADO (admin crea directamente)
             client.setEstatValidacio(Usuaris.EstatValidacio.ACCEPTAT);
             client.setEnabled(true);
 
             clientRepository.save(client);
 
-            // volver a la lista de clientes
             return "redirect:/admin/validacions/usuaris";
 
         } catch (Exception e) {
+            // rollback Mongo si MySQL falla
+            try {
+                if (dniId != null) {
+                    clientImageService.deleteById(dniId);
+                }
+            } catch (Exception ignored) {
+            }
+            try {
+                if (licId != null) {
+                    clientImageService.deleteById(licId);
+                }
+            } catch (Exception ignored) {
+            }
+
             e.printStackTrace();
-            model.addAttribute("adminCreate", true);
             model.addAttribute("errorRegistre", "Error guardant el client");
             return "registre";
         }
-
     }
 
-    @PostMapping("/{id}/eliminar")
-    public String eliminarClient(@PathVariable Long id) {
-
-        // 1) Buscar usuario
-        Usuaris u = usuariRepository.findById(id)
+    @GetMapping("/{dni}")
+    public String veureDetall(@PathVariable String dni, Model model) {
+        Usuaris usuari = usuariRepository.findById(dni.toUpperCase())
                 .orElseThrow(() -> new IllegalArgumentException("Usuari no trobat"));
 
-        // 2) Solo permitir borrar CLIENT (opcional pero recomendable)
+        model.addAttribute("usuari", usuari);
+        model.addAttribute("backUrl", "/admin/validacions/usuaris");
+        return "admin-usuari-detall";
+    }
+
+    @PostMapping("/{dni}/eliminar")
+    public String eliminarClient(@PathVariable String dni) {
+        Usuaris u = usuariRepository.findById(dni.toUpperCase())
+                .orElseThrow(() -> new IllegalArgumentException("Usuari no trobat"));
+
         if (u.getRol() != Usuaris.Rol.CLIENT) {
             throw new IllegalArgumentException("Només es poden eliminar clients");
         }
 
-        // 3) Si es Client, borrar imágenes Mongo
         if (u instanceof Client client) {
             clientImageService.deleteById(client.getDniImageId());
             clientImageService.deleteById(client.getLlicenciaImageId());
         }
 
-        // 4) Borrar de MySQL (JOINED: borra usuaris + clients)
         usuariRepository.delete(u);
-
         return "redirect:/admin/validacions/usuaris";
     }
 }
