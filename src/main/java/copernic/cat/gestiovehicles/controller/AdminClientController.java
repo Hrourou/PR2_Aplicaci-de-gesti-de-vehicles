@@ -4,6 +4,7 @@
  */
 package copernic.cat.gestiovehicles.controller;
 
+import copernic.cat.gestiovehicles.dto.ClientEditDto;
 import copernic.cat.gestiovehicles.dto.RegistreClientDto;
 import copernic.cat.gestiovehicles.model.Client;
 import copernic.cat.gestiovehicles.model.Usuaris;
@@ -12,6 +13,7 @@ import copernic.cat.gestiovehicles.repository.UsuariRepository;
 import copernic.cat.gestiovehicles.repository.ClientRepository;
 import copernic.cat.gestiovehicles.service.ClientImageService;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -153,21 +155,106 @@ public class AdminClientController {
         return "admin-usuari-detall";
     }
 
-    @PostMapping("/{dni}/eliminar")
-    public String eliminarClient(@PathVariable String dni) {
-        Usuaris u = usuariRepository.findById(dni.toUpperCase())
+    @GetMapping("/{dni}/editar")
+    public String formEditar(@PathVariable String dni, Model model) {
+
+        String dniUpper = dni.toUpperCase();
+
+        Usuaris u = usuariRepository.findById(dniUpper)
                 .orElseThrow(() -> new IllegalArgumentException("Usuari no trobat"));
 
-        if (u.getRol() != Usuaris.Rol.CLIENT) {
-            throw new IllegalArgumentException("Només es poden eliminar clients");
+        if (!(u instanceof Client client)) {
+            throw new IllegalArgumentException("Només es poden editar clients");
         }
 
-        if (u instanceof Client client) {
-            clientImageService.deleteById(client.getDniImageId());
-            clientImageService.deleteById(client.getLlicenciaImageId());
+        // ✅ Rellenar DTO con datos actuales del cliente
+        ClientEditDto dto = new ClientEditDto();
+        dto.setNom(client.getNom());
+        dto.setTelefon(client.getTelefon());
+        dto.setAdrecaDomicili(client.getAdrecaDomicili());
+        dto.setTipusLlicencia(client.getTipusLlicencia());
+        dto.setCaducitatDocument(client.getCaducitatDocument());
+        dto.setCaducitatLlicencia(client.getCaducitatLlicencia());
+        dto.setNumeroTargeta(client.getNumeroTargeta());
+        dto.setPassword(""); // vacío (opcional)
+
+        model.addAttribute("clientEdit", dto);
+
+        // Solo lectura en el HTML
+        model.addAttribute("dni", dniUpper);
+        model.addAttribute("email", client.getEmail());
+
+        model.addAttribute("backUrl", "/admin/validacions/usuaris");
+        return "admin-client-edit";
+    }
+
+    @PostMapping("/{dni}/actualitzar")
+    public String guardarEdicio(
+            @PathVariable String dni,
+            @Valid @ModelAttribute("clientEdit") ClientEditDto form,
+            BindingResult result,
+            @RequestParam(value = "documentImage", required = false) MultipartFile documentImage,
+            @RequestParam(value = "licenseImage", required = false) MultipartFile licenseImage,
+            Model model
+    ) {
+        String dniUpper = dni.toUpperCase();
+
+        Usuaris u = usuariRepository.findById(dniUpper)
+                .orElseThrow(() -> new IllegalArgumentException("Usuari no trobat"));
+
+        if (!(u instanceof Client client)) {
+            throw new IllegalArgumentException("Només es poden editar clients");
         }
 
-        usuariRepository.delete(u);
+        // ✅ Si hay errores, volver al form SIN perder datos
+        if (result.hasErrors()) {
+            model.addAttribute("dni", dniUpper);
+            model.addAttribute("email", client.getEmail());
+            model.addAttribute("backUrl", "/admin/validacions/usuaris");
+            return "admin-client-edit";
+        }
+
+        // ✅ Actualizar campos permitidos
+        client.setNom(form.getNom());
+        client.setTelefon(form.getTelefon());
+        client.setAdrecaDomicili(form.getAdrecaDomicili());
+        client.setTipusLlicencia(form.getTipusLlicencia());
+        client.setNumeroTargeta(form.getNumeroTargeta());
+
+        // ✅ Fechas: aquí ya vienen bien por el DTO + DateTimeFormat
+        client.setCaducitatDocument(form.getCaducitatDocument());
+        client.setCaducitatLlicencia(form.getCaducitatLlicencia());
+
+        // ✅ Password opcional
+        if (form.getPassword() != null && !form.getPassword().isBlank()) {
+            if (form.getPassword().length() < 6) {
+                result.rejectValue("password", "password.short", "La contrasenya ha de tenir mínim 6 caràcters");
+
+                model.addAttribute("dni", dniUpper);
+                model.addAttribute("email", client.getEmail());
+                model.addAttribute("backUrl", "/admin/validacions/usuaris");
+                return "admin-client-edit";
+            }
+            client.setPassword(passwordEncoder.encode(form.getPassword()));
+        }
+
+        // ✅ Imágenes opcionales
+        try {
+            if (documentImage != null && !documentImage.isEmpty()) {
+                clientImageService.deleteById(client.getDniImageId());
+                client.setDniImageId(clientImageService.save(documentImage));
+            }
+            if (licenseImage != null && !licenseImage.isEmpty()) {
+                clientImageService.deleteById(client.getLlicenciaImageId());
+                client.setLlicenciaImageId(clientImageService.save(licenseImage));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        clientRepository.save(client);
+
         return "redirect:/admin/validacions/usuaris";
     }
+
 }
