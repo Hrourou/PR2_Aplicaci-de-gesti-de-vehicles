@@ -69,25 +69,39 @@
                                     </span>
                                 </td>
 
-                                <td th:text="${inc.dataInici}">
-                                    ...
+                                <td th:text="${inc.dataInici != null 
+                                    ? #temporals.format(inc.dataInici, 'dd/MM/yyyy HH:mm') 
+                                    : '—'}">
                                 </td>
 
-                                <td th:text="${inc.dataFi}">
-                                    ...
+                                <td th:text="${inc.dataFi != null 
+                                    ? #temporals.format(inc.dataFi, 'dd/MM/yyyy HH:mm') 
+                                    : '—'}">
                                 </td>
 
                                 <td class="text-center">
+
+                                    <!-- EDITAR (RF62) -->
+                                    <a th:if="${inc.estat.name() == 'OBERTA'}"
+                                       th:href="@{/incidencies/editar/{id}(id=${inc.id})}"
+                                       class="btn btn-sm btn-outline-primary me-1">
+                                        Editar
+                                    </a>
+
+                                    <!-- TANCAR (RF61) -->
                                     <form th:action="@{/incidencies/tancar/{id}(id=${inc.id})}"
                                           method="post"
-                                          th:if="${inc.estat.name() == 'OBERTA'}">
+                                          th:if="${inc.estat.name() == 'OBERTA'}"
+                                          style="display:inline">
 
                                         <button type="submit"
                                                 class="btn btn-sm btn-outline-danger">
                                             Tancar
                                         </button>
                                     </form>
+
                                 </td>
+
                             </tr>
 
                             <!-- SIN DATOS -->

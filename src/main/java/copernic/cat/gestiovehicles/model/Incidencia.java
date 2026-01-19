@@ -20,7 +20,7 @@ public class Incidencia {
     private Vehicle vehicle;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "agent_id")
+    @JoinColumn(name = "agent_dni", referencedColumnName = "dni", nullable = false)
     private Agent agent;
 
     @Column(nullable = false, length = 2000)
@@ -38,9 +38,6 @@ public class Incidencia {
 
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime dataFi;
-
-    @Column(name = "document_link", length = 1000)
-    private String documentLink;
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -127,13 +124,6 @@ public class Incidencia {
         this.dataFi = dataFi;
     }
 
-    public String getDocumentLink() {
-        return documentLink;
-    }
-
-    public void setDocumentLink(String documentLink) {
-        this.documentLink = documentLink;
-    }
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
