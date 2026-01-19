@@ -24,11 +24,33 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                     Nou client
                 </a>
             </div>
+            <form th:action="@{/admin/clients/usuaris/cercar}"
+                  method="get"
+                  class="d-flex gap-2 mb-3">
+
+                <input type="email"
+                       name="email"
+                       class="form-control"
+                       placeholder="Introdueix email"
+                       required>
+
+                <button type="submit" class="btn btn-primary">
+                    Cercar
+                </button>
+
+                <a th:href="@{/admin/validacions/usuaris}"
+                   class="btn btn-outline-secondary">
+                    Mostrar tots
+                </a>
+            </form>
+
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
             <table class="table table-striped table-hover bg-white shadow-sm">
                 <thead>
                     <tr>
-                        <th>Nom</th>
+                        <th>DNI</th>                        
                         <th>Email</th>
+                        <th>Nom</th>
                         <th>Rol</th>
                         <th>Estat</th>
                         <th>Enabled</th>              

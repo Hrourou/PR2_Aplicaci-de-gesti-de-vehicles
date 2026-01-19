@@ -257,4 +257,21 @@ public class AdminClientController {
         return "redirect:/admin/validacions/usuaris";
     }
 
+    @GetMapping("/usuaris/cercar")
+    public String cercarClientPerEmail(@RequestParam String email, Model model) {
+
+        String emailClean = email.trim().toLowerCase();
+
+        return clientRepository.findByEmailIgnoreCase(emailClean)
+                .map(client -> {
+                    model.addAttribute("usuaris", java.util.List.of(client));
+                    return "admin-usuaris-llista";
+                })
+                .orElseGet(() -> {
+                    model.addAttribute("usuaris", usuariRepository.findByRolAndEnabledTrue(Usuaris.Rol.CLIENT));
+                    model.addAttribute("error", "No s'ha trobat cap client amb aquest email");
+                    return "admin-usuaris-llista";
+                });
+    }
+
 }
