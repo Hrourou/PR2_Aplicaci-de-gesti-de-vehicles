@@ -33,41 +33,36 @@ public class AdminValidacioController {
         return "admin-usuaris-pendents";
     }
 
-    @PostMapping("/{id}/acceptar")
-    public String acceptar(@PathVariable Long id) {
-        Usuaris u = usuariRepository.findById(id)
+    @PostMapping("/{dni}/acceptar")
+    public String acceptar(@PathVariable String dni) {
+        Usuaris u = usuariRepository.findById(dni.toUpperCase())
                 .orElseThrow(() -> new IllegalArgumentException("Usuari no trobat"));
 
         u.setEstatValidacio(Usuaris.EstatValidacio.ACCEPTAT);
         u.setEnabled(true);
-
-        usuariRepository.saveAndFlush(u);
+        usuariRepository.save(u);
 
         return "redirect:/admin/validacions/pendents";
     }
 
-    @PostMapping("/{id}/rebutjar")
-    public String rebutjar(@PathVariable Long id) {
-
-        // (opcional) comprobar que existe
-        Usuaris u = usuariRepository.findById(id)
+    @PostMapping("/{dni}/rebutjar")
+    public String rebutjar(@PathVariable String dni) {
+        Usuaris u = usuariRepository.findById(dni.toUpperCase())
                 .orElseThrow(() -> new IllegalArgumentException("Usuari no trobat"));
 
-        // borrar de la BD
         usuariRepository.delete(u);
-
         return "redirect:/admin/validacions/pendents";
     }
 
-    @GetMapping("/{id}/detall")
-    public String veureDetall(@PathVariable Long id, Model model) {
-        Usuaris usuari = usuariRepository.findById(id)
+    @GetMapping("/{dni}/detall")
+    public String veureDetall(@PathVariable String dni, Model model) {
+        Usuaris usuari = usuariRepository.findById(dni.toUpperCase())
                 .orElseThrow(() -> new IllegalArgumentException("Usuari no trobat"));
+
         model.addAttribute("usuari", usuari);
         model.addAttribute("backUrl", "/admin/validacions/pendents");
         return "admin-usuari-detall";
     }
-    
 
     @GetMapping("/usuaris")
     public String llistarUsuaris(Model model) {

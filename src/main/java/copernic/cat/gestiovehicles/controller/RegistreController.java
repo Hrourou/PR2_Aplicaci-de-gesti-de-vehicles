@@ -78,13 +78,20 @@ public class RegistreController {
             model.addAttribute("errorRegistre", "Aquest email ja està registrat");
             return "registre";
         }
+        String dni = dto.getNumeroIdentificacio().trim().toUpperCase();
+
+        if (usuariRepository.existsById(dni)) {
+            model.addAttribute("errorRegistre", "Aquest DNI ja està registrat");
+            return "registre";
+        }
+
+        String dniId = null;
+        String licId = null;
 
         try {
-            // 4) Guardar imágenes en Mongo usando SERVICE
-            String dniId = clientImageService.save(documentImage);
-            String licId = clientImageService.save(licenseImage);
+            dniId = clientImageService.save(documentImage);
+            licId = clientImageService.save(licenseImage);
 
-            // 5) Crear Client (MySQL) con IDs Mongo
             Client client = new Client();
             client.setNom(dto.getNom().trim());
             client.setEmail(email);
@@ -92,26 +99,39 @@ public class RegistreController {
             client.setRol(Rol.CLIENT);
 
             client.setTelefon(dto.getTelefon().trim());
-            client.setNumeroIdentificacio(
-                    dto.getNumeroIdentificacio().trim().toUpperCase()
-            );
+            client.setDni(dni);
+            client.setNumeroIdentificacio(dni);
+
             client.setCaducitatDocument(dto.getCaducitatDocument());
-            client.setTipusLlicencia(dto.getTipusLlicencia().trim().toUpperCase());
+            client.setTipusLlicencia(dto.getTipusLlicencia().trim());
             client.setCaducitatLlicencia(dto.getCaducitatLlicencia());
             client.setNumeroTargeta(dto.getNumeroTargeta().trim());
             client.setAdrecaDomicili(dto.getAdrecaDomicili().trim());
 
-            // Guardar IDs Mongo tal cual (String)
             client.setDniImageId(dniId);
             client.setLlicenciaImageId(licId);
+
             client.setEstatValidacio(Usuaris.EstatValidacio.PENDENT);
             client.setEnabled(false);
 
             clientRepository.save(client);
-
             return "registre-pendent";
 
         } catch (Exception e) {
+            // rollback manual de Mongo si MySQL falla
+            try {
+                if (dniId != null) {
+                    clientImageService.deleteById(dniId);
+                }
+            } catch (Exception ignored) {
+            }
+            try {
+                if (licId != null) {
+                    clientImageService.deleteById(licId);
+                }
+            } catch (Exception ignored) {
+            }
+
             e.printStackTrace();
             model.addAttribute("errorRegistre", "Error guardant el registre");
             return "registre";

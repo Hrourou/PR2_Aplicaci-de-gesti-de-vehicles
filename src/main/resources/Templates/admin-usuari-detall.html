@@ -60,19 +60,21 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                         <!-- SOLO SI ESTÁ PENDIENTE -->
                         <div th:if="${usuari.estatValidacio.name() == 'PENDENT' or !usuari.enabled}" class="d-flex gap-2">
 
-                            <form th:action="@{/admin/validacions/{id}/acceptar(id=${usuari.id})}" method="post">
+                            <form th:action="@{/admin/validacions/{dni}/acceptar(dni=${usuari.dni})}" method="post">
                                 <button class="btn btn-success">Acceptar</button>
                             </form>
 
-                            <form th:action="@{/admin/validacions/{id}/rebutjar(id=${usuari.id})}"
+                            <form th:action="@{/admin/validacions/{dni}/rebutjar(dni=${usuari.dni})}"
                                   method="post"
                                   onsubmit="return confirm('Eliminar aquest usuari?');">
                                 <button class="btn btn-danger">Rebutjar</button>
                             </form>
+
                             <a th:href="${backUrl}" class="btn btn-outline-secondary">
                                 Tornar
                             </a>
                         </div>
+
                         <div class="d-flex gap-2 mt-3"
                              th:if="${usuari.estatValidacio.name() != 'PENDENT' and usuari.enabled}">
                             <a th:href="${backUrl}" class="btn btn-outline-secondary">

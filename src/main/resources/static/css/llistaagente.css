@@ -7,7 +7,7 @@ body {
 }
 
 .container {
-    max-width: 1200px; 
+    max-width: 1200px;
     margin: 0 auto;
     padding: 30px 20px;
 }
@@ -88,7 +88,7 @@ h2 {
 
 .btn-alta {
     display: inline-block;
-    background-color: #28a745; 
+    background-color: #28a745;
     color: white;
     padding: 10px 20px;
     border-radius: 4px;
@@ -137,7 +137,7 @@ thead th {
 
 thead th:last-child {
     text-align: center;
-    width: 280px; 
+    width: 280px;
 }
 
 tbody tr {
@@ -227,46 +227,46 @@ td.acciones {
         padding: 15px;
         max-width: 100%;
     }
-    
+
     .header-section {
         flex-direction: column;
         align-items: stretch;
         text-align: center;
     }
-    
+
     .search-form {
         flex-direction: column;
     }
-    
+
     .search-form input {
         width: 100%;
     }
-    
+
     h2 {
         text-align: center;
         margin-bottom: 15px;
     }
-    
+
     .btn-alta {
         width: 100%;
         margin-bottom: 15px;
     }
-    
+
     table {
         display: block;
         overflow-x: auto;
     }
-    
+
     thead th,
     tbody td {
         padding: 10px 8px;
         font-size: 14px;
     }
-    
+
     thead th:last-child {
         width: 240px;
     }
-    
+
     .btn-modificar,
     .btn-consultar,
     .btn-eliminar {
@@ -276,7 +276,7 @@ td.acciones {
         margin: 2px 1px;
         display: inline-block;
     }
-    
+
     td.acciones {
         white-space: nowrap;
     }
@@ -291,26 +291,48 @@ td.acciones {
         min-width: 60px;
         margin: 1px;
     }
-    
+
     .btn-alta {
         padding: 8px 16px;
         font-size: 14px;
     }
-    
+
     thead th:last-child {
         width: 200px;
     }
-    
+
     td.acciones {
         display: flex;
         flex-direction: column;
         gap: 5px;
     }
-    
+
     .btn-modificar,
     .btn-consultar,
     .btn-eliminar {
         width: 100%;
         margin: 2px 0;
     }
+}
+.btn-volver-menu {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+
+    padding: 14px;
+    background-color: #6c757d;
+    color: white;
+
+    text-align: center;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 16px;
+
+    border-radius: 10px;   /* 👈 bordes redondos */
+    box-sizing: border-box;
+}
+
+.btn-volver-menu:hover {
+    background-color: #5a6268;
+    color: white;
 }

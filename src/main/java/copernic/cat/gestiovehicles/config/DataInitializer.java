@@ -48,6 +48,7 @@ public class DataInitializer {
             String adminEmail = "admin@test.com";
             if (!usuariRepository.existsByEmail(adminEmail)) {
                 Admin admin = new Admin();
+                admin.setDni("00000000A");
                 admin.setEnabled(true);
                 admin.setEstatValidacio(Usuaris.EstatValidacio.ACCEPTAT);
                 admin.setNom("Administrador");
@@ -84,6 +85,9 @@ public class DataInitializer {
             if (usuariRepository.findByEmail("client@test.com") == null) {
                 Client client = new Client();
                 client.setNom("Client Prova");
+                String dniClient = "12345678Z";
+                client.setDni(dniClient);
+                client.setNumeroIdentificacio(dniClient);
                 client.setEmail("client@test.com");
                 client.setPassword(passwordEncoder.encode("1234"));
                 client.setRol(Usuaris.Rol.CLIENT);
