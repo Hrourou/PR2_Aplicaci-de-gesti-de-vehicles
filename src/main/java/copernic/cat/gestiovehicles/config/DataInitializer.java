@@ -61,7 +61,12 @@ public class DataInitializer {
                 usuariRepository.save(admin);
             }
             // AGENT
-            if (usuariRepository.findByEmail("agent@test.com") == null) {
+            String agentDni = "12345678A";
+            String agentEmail = "agent@test.com";
+
+            // Comprobamos por DNI (ID) para evitar el error de Duplicate Key
+            if (!agentRepository.existsById(agentDni) && !usuariRepository.existsByEmail(agentEmail)) {
+                
                 Localitzacio loc = ensureLocalitzacio(
                         localitzacioRepository,
                         "08001", "Barcelona Centre", "Carrer Major 1", "Barcelona", 10
@@ -69,17 +74,20 @@ public class DataInitializer {
 
                 Agent agent = new Agent();
                 agent.setNom("Agent Principal");
-                agent.setEmail("agent@test.com");
+                agent.setEmail(agentEmail);
                 agent.setPassword(passwordEncoder.encode("agent123"));
                 agent.setRol(Usuaris.Rol.AGENT);
                 agent.setEnabled(true);
                 agent.setEstatValidacio(Usuaris.EstatValidacio.ACCEPTAT);
-                agent.setDni("12345678A");
-                agent.setCognom("12345678A");
+                agent.setDni(agentDni); // Usamos la variable definida arriba
+                agent.setCognom("Cognom Agent"); // He cambiado esto, tenías el DNI repetido en el apellido
                 agent.setAdreca("Carrer xx de xx");
                 agent.setLocalitzacio(loc);
 
                 agentRepository.save(agent);
+                System.out.println("✅ Agente creado: " + agentDni);
+            } else {
+                System.out.println("ℹ️ El Agente ya existe, saltando creación.");
             }
 
             // CLIENT
@@ -120,37 +128,36 @@ public class DataInitializer {
 
             // 3) VEHICLES + FOTO seed (desde resources/static/img)
             ensureVehicle(vehicleRepository, vehicleFotoRepository, resourceLoader, "1111AAA", l1,
-            "Audi A4", TipusVehicle.TURISME, 90, "Negre",
-            BigDecimal.valueOf(35.00), 300,
-            1, 10,
-            BigDecimal.valueOf(200.00),
-            "/img/audia4.jpg"
-    );
+                    "Audi A4", TipusVehicle.TURISME, 90, "Negre",
+                    BigDecimal.valueOf(35.00), 300,
+                    1, 10,
+                    BigDecimal.valueOf(200.00),
+                    "/img/audia4.jpg"
+            );
 
-    ensureVehicle(vehicleRepository, vehicleFotoRepository, resourceLoader, "2222BBB", l2,
-            "Volkswagen Golf", TipusVehicle.TURISME, 110, "Negre",
-            BigDecimal.valueOf(45.00), 350,
-            1, 14,
-            BigDecimal.valueOf(250.00),
-            "/img/golf.jpg"
-    );
+            ensureVehicle(vehicleRepository, vehicleFotoRepository, resourceLoader, "2222BBB", l2,
+                    "Volkswagen Golf", TipusVehicle.TURISME, 110, "Negre",
+                    BigDecimal.valueOf(45.00), 350,
+                    1, 14,
+                    BigDecimal.valueOf(250.00),
+                    "/img/golf.jpg"
+            );
 
-    ensureVehicle(vehicleRepository, vehicleFotoRepository, resourceLoader, "3333CCC", l2,
-            "Toyota Yaris", TipusVehicle.TURISME, 80, "Vermell",
-            BigDecimal.valueOf(30.00), 250,
-            2, 12,
-            BigDecimal.valueOf(180.00),
-            "/img/yaris.jpg"
-    );
+            ensureVehicle(vehicleRepository, vehicleFotoRepository, resourceLoader, "3333CCC", l2,
+                    "Toyota Yaris", TipusVehicle.TURISME, 80, "Vermell",
+                    BigDecimal.valueOf(30.00), 250,
+                    2, 12,
+                    BigDecimal.valueOf(180.00),
+                    "/img/yaris.jpg"
+            );
 
-    ensureVehicle(vehicleRepository, vehicleFotoRepository, resourceLoader, "4444DDD", l3,
-            "Peugeot 3008", TipusVehicle.SUV, 130, "Gris",
-            BigDecimal.valueOf(55.00), 400,
-            1, 7,
-            BigDecimal.valueOf(350.00),
-            "/img/peugeot3008.jpg"
-    );
-
+            ensureVehicle(vehicleRepository, vehicleFotoRepository, resourceLoader, "4444DDD", l3,
+                    "Peugeot 3008", TipusVehicle.SUV, 130, "Gris",
+                    BigDecimal.valueOf(55.00), 400,
+                    1, 7,
+                    BigDecimal.valueOf(350.00),
+                    "/img/peugeot3008.jpg"
+            );
 
         };
     }
@@ -175,43 +182,41 @@ public class DataInitializer {
     }
 
     private Vehicle ensureVehicle(
-        VehicleRepository vehicleRepo,
-        VehicleFotoRepository fotoRepo,
-        ResourceLoader resourceLoader,
-        String matricula,
-        Localitzacio loc,
-        String model,
-        TipusVehicle tipus,
-        int potencia,
-        String color,
-        BigDecimal preuDia,
-        int kmLimit,
-        int minDies,
-        int maxDies,
-        BigDecimal fiansa,
-        String staticImgPath
-)
- {
+            VehicleRepository vehicleRepo,
+            VehicleFotoRepository fotoRepo,
+            ResourceLoader resourceLoader,
+            String matricula,
+            Localitzacio loc,
+            String model,
+            TipusVehicle tipus,
+            int potencia,
+            String color,
+            BigDecimal preuDia,
+            int kmLimit,
+            int minDies,
+            int maxDies,
+            BigDecimal fiansa,
+            String staticImgPath
+    ) {
         String mat = matricula.toUpperCase();
 
         // 1) Crear o recuperar vehicle
         Vehicle v = vehicleRepo.findById(mat).orElseGet(() -> {
-        Vehicle nv = new Vehicle();
-        nv.setMatricula(mat);
-        nv.setModel(model);          //  NUEVO CAMPO MODEL
-        nv.setTipus(tipus);          //  ENUM TipusVehicle
-        nv.setPotencia(potencia);
-        nv.setColor(color);
-        nv.setPreuDia(preuDia);
-        nv.setKmLimit(kmLimit);
-        nv.setMinDiesLloguer(minDies);
-        nv.setMaxDiesLloguer(maxDies);
-        nv.setFiansaStandard(fiansa);
-        nv.setLocalitzacio(loc);
-        nv.setComentariPrivat("Vehicle demo inicial");
-        return vehicleRepo.save(nv);
-    });
-
+            Vehicle nv = new Vehicle();
+            nv.setMatricula(mat);
+            nv.setModel(model);          //  NUEVO CAMPO MODEL
+            nv.setTipus(tipus);          //  ENUM TipusVehicle
+            nv.setPotencia(potencia);
+            nv.setColor(color);
+            nv.setPreuDia(preuDia);
+            nv.setKmLimit(kmLimit);
+            nv.setMinDiesLloguer(minDies);
+            nv.setMaxDiesLloguer(maxDies);
+            nv.setFiansaStandard(fiansa);
+            nv.setLocalitzacio(loc);
+            nv.setComentariPrivat("Vehicle demo inicial");
+            return vehicleRepo.save(nv);
+        });
 
         // 2) Si NO tiene foto en BD, seed desde resources
         if (fotoRepo.findFirstByVehicle_Matricula(mat).isEmpty()) {

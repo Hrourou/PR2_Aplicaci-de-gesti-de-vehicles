@@ -200,7 +200,6 @@ public Incidencia modificarIncidencia(
     // ✏️ Campos modificables
     existent.setDescripcio(dadesNovas.getDescripcio());
     existent.setCost(dadesNovas.getCost());
-    existent.setDocumentLink(dadesNovas.getDocumentLink());
     existent.setDataInici(dadesNovas.getDataInici());
     existent.setDataFi(dadesNovas.getDataFi());
 
