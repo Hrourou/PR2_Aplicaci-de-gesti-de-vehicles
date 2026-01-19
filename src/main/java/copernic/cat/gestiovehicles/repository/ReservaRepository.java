@@ -5,15 +5,28 @@
 package copernic.cat.gestiovehicles.repository;
 
 import copernic.cat.gestiovehicles.model.Reserva;
+import java.time.LocalDate;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 /**
  *
  * @author HAMZA
  */
 public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
-    // Listar solo reservas activas
-    List<Reserva> findByEstat(Reserva.EstatReserva estat);
+    @Query("""
+        SELECT r FROM Reserva r
+        WHERE r.vehicle.matricula = :matricula
+        AND r.estat = 'ACTIVA'
+        AND r.dataInici <= :dataFi
+        AND r.dataFi >= :dataInici
+    """)
+    List<Reserva> trobarReservesSolapades(
+            @Param("matricula") String matricula,
+            @Param("dataInici") LocalDate dataInici,
+            @Param("dataFi") LocalDate dataFi
+    );
 }

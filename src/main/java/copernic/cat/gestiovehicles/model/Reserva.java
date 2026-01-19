@@ -11,42 +11,38 @@ public class Reserva {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private LocalDate dataInici;
+
+    @Column(nullable = false)
     private LocalDate dataFi;
+
+    @Column(nullable = false)
     private double preuFinal;
 
-    // Relación con Vehicle (muchas reservas para un vehículo)
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "vehicle_matricula")
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private EstatReserva estat = EstatReserva.ACTIVA;
+
+    @ManyToOne
+    @JoinColumn(name = "vehicle_matricula", nullable = false)
     private Vehicle vehicle;
 
-    // Relación con Client (muchas reservas para un cliente)
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "client_id")
+    @ManyToOne
+    @JoinColumn(name = "client_id", nullable = false)
     private Client client;
-
-    // Añadir para ajustar el estado de reserva
     
-    // Guardamos el estado de la reserva (activa o cancelada)
-    // EnumType.STRING guarda el texto ("ACTIVA" o "CANCELADA") en la BD
-    @Enumerated(EnumType.STRING)
-
-    // Y que el estado no sea null
-    // Porque todas las reservas deben tener un estado
-    @Column(nullable = false)
-    private EstatReserva estat;
-    
-    
-    // Constructors
-    public Reserva() {}
-
-    // Getters y setters
-    public Long getId() {
-        return id;
+    public enum EstatReserva {
+        ACTIVA,
+        CANCELADA
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public Reserva() {}
+
+    // GETTERS & SETTERS
+
+    public Long getId() {
+        return id;
     }
 
     public LocalDate getDataInici() {
@@ -73,6 +69,14 @@ public class Reserva {
         this.preuFinal = preuFinal;
     }
 
+    public EstatReserva getEstat() {
+        return estat;
+    }
+
+    public void setEstat(EstatReserva estat) {
+        this.estat = estat;
+    }
+
     public Vehicle getVehicle() {
         return vehicle;
     }
@@ -87,23 +91,5 @@ public class Reserva {
 
     public void setClient(Client client) {
         this.client = client;
-    }  
-    
-    // GET I SET
-    public EstatReserva getEstat() {
-        return estat;
-    }
-
-    
-    public void setEstat(EstatReserva estat) {
-        this.estat = estat;
-    }
-
-
-    // Enum para controlar si la reserva está activa o cancelada
-    
-    public enum EstatReserva {
-        ACTIVA,
-        CANCELADA
     }
 }
