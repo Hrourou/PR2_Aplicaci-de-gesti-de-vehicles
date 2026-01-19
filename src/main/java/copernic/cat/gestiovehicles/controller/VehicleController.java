@@ -1,6 +1,7 @@
 package copernic.cat.gestiovehicles.controller;
 
 import copernic.cat.gestiovehicles.model.Localitzacio;
+import copernic.cat.gestiovehicles.model.TipusVehicle;
 import copernic.cat.gestiovehicles.model.Vehicle;
 import copernic.cat.gestiovehicles.model.VehicleFoto;
 import copernic.cat.gestiovehicles.repository.LocalitzacioRepository;
@@ -43,6 +44,8 @@ public class VehicleController {
     @GetMapping("/nou")
     public String mostrarFormulariNou(Model model) {
         model.addAttribute("vehicle", new Vehicle());
+        model.addAttribute("tipusVehicles", TipusVehicle.values());
+
         model.addAttribute("mode", "create");
         model.addAttribute("localitzacions", localitzacioRepository.findAll());
         return "vehicle-form";
@@ -145,6 +148,7 @@ public class VehicleController {
         model.addAttribute("vehicle", vehicle);
         model.addAttribute("mode", "edit");
         model.addAttribute("localitzacions", localitzacioRepository.findAll());
+        model.addAttribute("tipusVehicles", TipusVehicle.values()); 
         return "vehicle-form";
     }
 

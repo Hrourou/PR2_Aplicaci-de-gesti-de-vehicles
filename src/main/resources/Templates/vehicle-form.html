@@ -88,15 +88,40 @@
                     </div>
 
                     <div class="col-md-4">
-                        <label>Tipus / Model</label>
-                        <input type="text"
-                               class="form-control"
-                               th:field="*{tipus}"
-                               maxlength="50"
-                               required
-                               oninvalid="this.setCustomValidity('El tipus/model és obligatori')"
-                               oninput="this.setCustomValidity('')">
-                    </div>
+    <label>Model</label>
+    <input type="text"
+           class="form-control"
+           th:field="*{model}"
+           required>
+
+    <div class="text-danger"
+         th:if="${#fields.hasErrors('model')}"
+         th:errors="*{model}">
+    </div>
+</div>
+                    <div class="col-md-4">
+    <label>Tipus de vehicle</label>
+    <select class="form-select"
+            th:field="*{tipus}"
+            required>
+
+        <option value="">-- Selecciona tipus --</option>
+
+        <option th:each="t : ${tipusVehicles}"
+                th:value="${t}"
+                th:text="${t}">
+        </option>
+
+    </select>
+
+    <div class="text-danger"
+         th:if="${#fields.hasErrors('tipus')}"
+         th:errors="*{tipus}">
+    </div>
+</div>
+
+
+
 
                     <div class="col-md-4">
                         <label>Color</label>

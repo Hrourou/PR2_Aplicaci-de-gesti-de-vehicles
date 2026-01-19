@@ -9,7 +9,10 @@ package copernic.cat.gestiovehicles.model;
  * @author orjon
  */
 public enum TipusVehicle {
-    Cootxe,
-    Moto,
-    Bicicleta
+    TURISME,
+    SUV,
+    FURGONETA,
+    ESPORTIU,
+    MOTO,
+    BICICLETA
 }
