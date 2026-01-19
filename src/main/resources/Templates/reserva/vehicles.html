@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Vehicles disponibles</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+
+    <h2 class="mb-4 text-center">Vehicles disponibles</h2>
+
+    <div class="row">
+
+        <div class="col-md-4 mb-4" th:each="v : ${vehicles}">
+            <div class="card shadow h-100">
+
+                <!-- FOTO -->
+                <img th:if="${!v.fotos.isEmpty()}"
+                     th:src="@{/vehicles/{matricula}/foto(matricula=${v.matricula})}"
+                     class="card-img-top"
+                     style="height: 200px; object-fit: cover;">
+
+                <div class="card-body">
+
+                    <h5 class="card-title" th:text="${v.model}"></h5>
+
+                    <p class="card-text">
+                        <strong>Matrícula:</strong> <span th:text="${v.matricula}"></span><br>
+                        <strong>Preu / dia:</strong> <span th:text="${v.preuDia}"></span> €<br>
+                        <strong>Color:</strong> <span th:text="${v.color}"></span><br>
+                        <strong>Potència:</strong> <span th:text="${v.potencia}"></span> CV
+                    </p>
+
+                    <!-- BOTÓN RESERVAR -->
+                    <form th:action="@{/reserves/confirmar}" method="get">
+
+                        <input type="hidden" name="matricula" th:value="${v.matricula}">
+                        <input type="hidden" name="dataInici" th:value="${dataInici}">
+                        <input type="hidden" name="dataFi" th:value="${dataFi}">
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            Fer reserva
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
