@@ -48,7 +48,10 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                                th:href="@{/admin/clients/{dni}(dni=${u.dni})}">
                                 Dades
                             </a>
-
+                            <a class="btn btn-warning btn-sm"
+                               th:href="@{/admin/clients/{dni}/editar(dni=${u.dni})}">
+                                Modificar
+                            </a>
                             <form th:action="@{/admin/clients/{dni}/eliminar(dni=${u.dni})}"
                                   method="post"
                                   onsubmit="return confirm('Segur que vols eliminar aquest client?');">
