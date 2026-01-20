@@ -21,9 +21,15 @@ public class ClientEditDto {
     @NotBlank(message = "El nom és obligatori")
     private String nom;
 
+    @NotBlank(message = "Els cognoms són obligatoris")
+    private String cognoms;
+
+    @NotBlank(message = "La nacionalitat és obligatòria")
+    private String nacionalitat;
+
     @NotBlank(message = "El telèfon és obligatori")
     @Pattern(regexp = "^[0-9]{9}$", message = "El telèfon ha de tenir 9 dígits")
-    
+
     private String telefon;
 
     @NotBlank(message = "El tipus de llicència és obligatori")
@@ -44,7 +50,6 @@ public class ClientEditDto {
     @NotBlank(message = "L'adreça és obligatòria")
     private String adrecaDomicili;
 
-    
     private String password; // opcional: si es buida, no valida el min (Spring lo suele tratar como "")
 
     // Validación backend: no permitir > 2060
@@ -117,10 +122,26 @@ public class ClientEditDto {
     public String getPassword() {
         return password;
     }
-    
 
     public void setPassword(String password) {
         this.password = password;
     }
+
+    public String getCognoms() {
+        return cognoms;
+    }
+
+    public void setCognoms(String cognoms) {
+        this.cognoms = cognoms;
+    }
+
+    public String getNacionalitat() {
+        return nacionalitat;
+    }
+
+    public void setNacionalitat(String nacionalitat) {
+        this.nacionalitat = nacionalitat;
+    }
+    
 
 }

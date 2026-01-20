@@ -17,8 +17,14 @@ import java.time.LocalDate;
  */
 public class RegistreClientDto {
 
-    @NotBlank(message = "El nom complet és obligatori")
+    @NotBlank(message = "El nom és obligatori")
     private String nom;
+
+    @NotBlank(message = "Els cognoms són obligatoris")
+    private String cognoms;
+
+    @NotBlank(message = "La nacionalitat és obligatòria")
+    private String nacionalitat;
 
     @Email(message = "El correu no és vàlid")
     @NotBlank(message = "El correu és obligatori")
@@ -33,10 +39,7 @@ public class RegistreClientDto {
     private String telefon;
 
     @NotBlank(message = "El número d'identificació és obligatori")
-    @Pattern(
-            regexp = "^[0-9]{8}[A-Za-z]$",
-            message = "El DNI ha de tenir 8 números i una lletra (ex: 12345678Z)"
-    )
+    @Pattern(regexp = "^[0-9]{8}[A-Za-z]$", message = "El DNI ha de tenir 8 números i una lletra (ex: 12345678Z)")
     private String numeroIdentificacio;
 
     @NotNull(message = "La caducitat del document és obligatòria")
@@ -134,5 +137,22 @@ public class RegistreClientDto {
     public void setAdrecaDomicili(String adrecaDomicili) {
         this.adrecaDomicili = adrecaDomicili;
     }
+
+    public String getCognoms() {
+        return cognoms;
+    }
+
+    public void setCognoms(String cognoms) {
+        this.cognoms = cognoms;
+    }
+
+    public String getNacionalitat() {
+        return nacionalitat;
+    }
+
+    public void setNacionalitat(String nacionalitat) {
+        this.nacionalitat = nacionalitat;
+    }
+    
 
 }

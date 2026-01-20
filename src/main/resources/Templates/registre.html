@@ -22,70 +22,111 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                   enctype="multipart/form-data"
                   class="card p-4 shadow">
 
-                <label>Nom complet</label>
-                <input class="form-control" th:field="*{nom}" required>
+                <div class="mb-3">
+                    <label class="form-label">Nom</label>
+                    <input class="form-control"
+                           th:field="*{nom}"
+                           th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid' : ''">
+                    <div class="invalid-feedback" th:errors="*{nom}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Cognoms</label>
+                    <input class="form-control"
+                           th:field="*{cognoms}"
+                           th:classappend="${#fields.hasErrors('cognoms')} ? 'is-invalid' : ''">
+                    <div class="invalid-feedback" th:errors="*{cognoms}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Nacionalitat</label>
+                    <input class="form-control"
+                           th:field="*{nacionalitat}"
+                           th:classappend="${#fields.hasErrors('nacionalitat')} ? 'is-invalid' : ''">
+                    <div class="invalid-feedback" th:errors="*{nacionalitat}"></div>
+                </div>
 
-                <label>Email</label>
-                <input type="email" class="form-control" th:field="*{email}" required>
 
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control"
+                           th:field="*{email}"
+                           th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''"
+                           required>
+                    <div class="invalid-feedback" th:errors="*{email}"></div>
+                </div>
 
-                <label>Password</label>
-                <input type="password" class="form-control" th:field="*{password}" required>
-                <div class="text-danger"
-                     th:if="${#fields.hasErrors('password')}"
-                     th:errors="*{password}"></div>
+                <div class="mb-3">
+                    <label>Password</label>
+                    <input type="password" class="form-control" th:field="*{password}" required>
+                    <div class="text-danger"
+                         th:if="${#fields.hasErrors('password')}"
+                         th:errors="*{password}"></div>
+                </div>
 
-                <label>Telèfon</label>
-                <input class="form-control" th:field="*{telefon}" maxlength="9" pattern="[0-9]{9}"
-                       oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="123456789" required>
-                <div class="text-danger"
-                     th:if="${#fields.hasErrors('telefon')}"
-                     th:errors="*{telefon}"></div>
+                <div class="mb-3">
+                    <label>Telèfon</label>
+                    <input class="form-control" th:field="*{telefon}" maxlength="9" pattern="[0-9]{9}"
+                           oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="123456789" required>
+                    <div class="text-danger"
+                         th:if="${#fields.hasErrors('telefon')}"
+                         th:errors="*{telefon}"></div>
+                </div>
+                <div class="mb-3">
+                    <label>Número identificació</label>
+                    <input class="form-control"
+                           th:field="*{numeroIdentificacio}"
+                           maxlength="9"
+                           pattern="[0-9]{8}[A-Za-z]"
+                           placeholder="12345678Z"
+                           oninput="this.value = this.value.toUpperCase().replace(/[^0-9A-Z]/g,'')"
+                           required>
+                    <div class="text-danger"
+                         th:if="${#fields.hasErrors('numeroIdentificacio')}"
+                         th:errors="*{numeroIdentificacio}"></div>
+                </div>
+                <div class="mb-3">
+                    <label>Caducitat document</label>
+                    <input type="date" max="2060-12-31" class="form-control" th:field="*{caducitatDocument}" required oninvalid="this.setCustomValidity('La data no pot ser posterior a l\'any 2060')"
+                           oninput="this.setCustomValidity('')">
+                </div>
+                <div class="mb-3">
+                    <label>Imatge document (DNI/Passaport)</label>
+                    <input type="file" name="documentImage" class="form-control" accept="image/*" required>
+                </div>
+                <div class="mb-3">
 
-                <label>Número identificació</label>
-                <input class="form-control"
-                       th:field="*{numeroIdentificacio}"
-                       maxlength="9"
-                       pattern="[0-9]{8}[A-Za-z]"
-                       placeholder="12345678Z"
-                       oninput="this.value = this.value.toUpperCase().replace(/[^0-9A-Z]/g,'')"
-                       required>
-                <div class="text-danger"
-                     th:if="${#fields.hasErrors('numeroIdentificacio')}"
-                     th:errors="*{numeroIdentificacio}"></div>
+                    <label>Tipus llicència</label>
+                    <input class="form-control" oninput="this.value = this.value.toUpperCase()" th:field="*{tipusLlicencia}" placeholder="B" required>
+                </div>
+                <div class="mb-3">
+                    <label>Caducitat llicència</label>
+                    <input type="date" max="2060-12-31" class="form-control" th:field="*{caducitatLlicencia}" required oninvalid="this.setCustomValidity('La data no pot ser posterior a l\'any 2060')"
+                           oninput="this.setCustomValidity('')">
+                </div>
+                <div class="mb-3">
 
-                <label>Caducitat document</label>
-                <input type="date" max="2060-12-31" class="form-control" th:field="*{caducitatDocument}" required oninvalid="this.setCustomValidity('La data no pot ser posterior a l\'any 2060')"
-                       oninput="this.setCustomValidity('')">
-
-                <label>Imatge document (DNI/Passaport)</label>
-                <input type="file" name="documentImage" class="form-control" accept="image/*" required>
-
-                <label>Tipus llicència</label>
-                <input class="form-control" oninput="this.value = this.value.toUpperCase()" th:field="*{tipusLlicencia}" placeholder="B" required>
-
-                <label>Caducitat llicència</label>
-                <input type="date" max="2060-12-31" class="form-control" th:field="*{caducitatLlicencia}" required oninvalid="this.setCustomValidity('La data no pot ser posterior a l\'any 2060')"
-                       oninput="this.setCustomValidity('')">
-
-                <label>Imatge llicència</label>
-                <input type="file" name="licenseImage" class="form-control" accept="image/*" required>
-
-                <label>Número targeta</label>
-                <input type="text"
-                       th:field="*{numeroTargeta}"
-                       class="form-control"
-                       inputmode="numeric"
-                       autocomplete="cc-number"
-                       maxlength="16"
-                       pattern="\d{16}"
-                       required
-                       onkeypress="return event.charCode >= 48 && event.charCode <= 57"
-                       oninvalid="this.setCustomValidity('El número de targeta ha de tenir exactament 16 dígits')"
-                       oninput="this.setCustomValidity('')">
-
-                <label>Adreça domicili</label>
-                <input class="form-control" th:field="*{adrecaDomicili}" required>
+                    <label>Imatge llicència</label>
+                    <input type="file" name="licenseImage" class="form-control" accept="image/*" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Número targeta</label>
+                    <input type="text"
+                           th:field="*{numeroTargeta}"
+                           class="form-control"
+                           inputmode="numeric"
+                           autocomplete="cc-number"
+                           maxlength="16"
+                           pattern="[0-9]{16}"
+                           required
+                           th:classappend="${#fields.hasErrors('numeroTargeta')} ? 'is-invalid' : ''"
+                           oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,16)">
+                    <div class="invalid-feedback">
+                        El número de targeta ha de tenir exactament 16 dígits.
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label>Adreça domicili</label>
+                    <input class="form-control" th:field="*{adrecaDomicili}" required>
+                </div>
 
                 <button class="btn btn-primary mt-3" type="submit">Registrar</button>
                 <a th:href="@{/vehicles}" class="btn btn-secondary">Cancel·lar</a>
