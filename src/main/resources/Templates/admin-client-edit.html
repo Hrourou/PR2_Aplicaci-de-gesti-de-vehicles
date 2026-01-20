@@ -52,6 +52,23 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                             <div class="invalid-feedback" th:errors="*{nom}"></div>
                         </div>
                         <div class="mb-3">
+                            <label class="form-label">Cognoms</label>
+                            <input class="form-control"
+                                   th:field="*{cognoms}"
+                                   required
+                                   th:classappend="${#fields.hasErrors('cognoms')} ? 'is-invalid' : ''">
+                            <div class="invalid-feedback" th:errors="*{cognoms}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Nacionalitat</label>
+                            <input class="form-control"
+                                   th:field="*{nacionalitat}"
+                                   required
+                                   th:classappend="${#fields.hasErrors('nacionalitat')} ? 'is-invalid' : ''">
+                            <div class="invalid-feedback" th:errors="*{nacionalitat}"></div>
+                        </div>
+                        <div class="mb-3">
                             <label class="form-label">Telèfon</label>
                             <input class="form-control"
                                    th:field="*{telefon}"
@@ -69,7 +86,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                             <!-- mensaje de error SERVIDOR (DTO) -->
                             <div class="text-danger" th:errors="*{telefon}"></div>
                         </div>              
-                        
+
 
                         <div class="mb-3">
                             <label class="form-label">Tipus llicència</label>

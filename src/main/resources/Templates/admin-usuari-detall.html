@@ -29,7 +29,8 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                          th:with="c=${usuari}">
 
                         <hr>
-
+                        <p><strong>Cognoms:</strong> <span th:text="${c.cognoms}"></span></p>
+                        <p><strong>Nacionalitat:</strong> <span th:text="${c.nacionalitat}"></span></p>
                         <p><strong>Telèfon:</strong> <span th:text="${c.telefon}"></span></p>
                         <p><strong>DNI:</strong> <span th:text="${c.numeroIdentificacio}"></span></p>
                         <p><strong>Caducitat DNI:</strong> <span th:text="${c.caducitatDocument}"></span></p>

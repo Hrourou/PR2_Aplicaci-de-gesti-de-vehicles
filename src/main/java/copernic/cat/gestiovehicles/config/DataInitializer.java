@@ -55,7 +55,7 @@ public class DataInitializer {
                 admin.setEstatValidacio(Usuaris.EstatValidacio.ACCEPTAT);
                 admin.setNom("Administrador");
                 admin.setEmail(adminEmail);
-                admin.setPassword(passwordEncoder.encode("123456")); // ajusta si pides 8
+                admin.setPassword(passwordEncoder.encode("12345678"));
                 admin.setRol(Usuaris.Rol.ADMIN);
                 admin.setSuperAdmin(true);
                 usuariRepository.save(admin);
@@ -66,7 +66,7 @@ public class DataInitializer {
 
             // Comprobamos por DNI (ID) para evitar el error de Duplicate Key
             if (!agentRepository.existsById(agentDni) && !usuariRepository.existsByEmail(agentEmail)) {
-                
+
                 Localitzacio loc = ensureLocalitzacio(
                         localitzacioRepository,
                         "08001", "Barcelona Centre", "Carrer Major 1", "Barcelona", 10
@@ -91,22 +91,28 @@ public class DataInitializer {
             }
 
             // CLIENT
-// CLIENT
             if (usuariRepository.findByEmail("client@test.com") == null) {
                 Client client = new Client();
-                client.setNom("Client Prova");
+
                 String dniClient = "12345678Z";
+
                 client.setDni(dniClient);
                 client.setNumeroIdentificacio(dniClient);
+
+                client.setNom("Client");               
+                client.setCognoms("Prova");            
+                client.setNacionalitat("Espanyola");   
+
                 client.setEmail("client@test.com");
-                client.setPassword(passwordEncoder.encode("1234"));
+                client.setPassword(passwordEncoder.encode("12345678")); // pon 8+ si quieres evitar líos
                 client.setRol(Usuaris.Rol.CLIENT);
+
                 client.setEnabled(true);
                 client.setEstatValidacio(Usuaris.EstatValidacio.ACCEPTAT);
+
                 client.setTelefon("600000002");
 
                 // CAMPOS OBLIGATORIOS
-                client.setNumeroIdentificacio("12345678Z");
                 client.setNumeroTargeta("4111111111111111");
                 client.setTipusLlicencia("B");
                 client.setCaducitatLlicencia(LocalDate.now().plusYears(5));

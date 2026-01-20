@@ -26,7 +26,7 @@ public class Client extends Usuaris {
             regexp = "^[0-9]{8}[A-Za-z]$",
             message = "El DNI ha de tenir 8 números i una lletra (ex: 12345678Z)"
     )
-    @Column(nullable = false, length=9)
+    @Column(nullable = false, length = 9)
     private String numeroIdentificacio;
 
     @NotNull(message = "La data de caducitat del document és obligatòria")
@@ -41,7 +41,7 @@ public class Client extends Usuaris {
     private LocalDate caducitatLlicencia;
 
     @NotBlank(message = "El número de targeta és obligatori")
-    @Pattern(regexp="^\\d{16}$", message="El número de targeta ha de tenir 16 dígits")
+    @Pattern(regexp = "^\\d{16}$", message = "El número de targeta ha de tenir 16 dígits")
     @Column(nullable = false, length = 19)
     private String numeroTargeta;
 
@@ -57,6 +57,14 @@ public class Client extends Usuaris {
 
     @Column(length = 24)
     private String llicenciaImageId;
+
+    @NotBlank(message = "La nacionalitat és obligatòria")
+    @Size(max = 50, message = "Màxim 50 caràcters")
+    @Column(nullable = false, length = 50)
+    private String nacionalitat;
+    @NotBlank(message = "Els cognoms són obligatoris")
+    @Column(nullable = false, length = 80)
+    private String cognoms;
 
     public Client() {
     }
@@ -140,5 +148,22 @@ public class Client extends Usuaris {
     public void setLlicenciaImageId(String llicenciaImageId) {
         this.llicenciaImageId = llicenciaImageId;
     }
+
+    public String getNacionalitat() {
+        return nacionalitat;
+    }
+
+    public void setNacionalitat(String nacionalitat) {
+        this.nacionalitat = nacionalitat;
+    }
+
+    public String getCognoms() {
+        return cognoms;
+    }
+
+    public void setCognoms(String cognoms) {
+        this.cognoms = cognoms;
+    }
+    
 
 }

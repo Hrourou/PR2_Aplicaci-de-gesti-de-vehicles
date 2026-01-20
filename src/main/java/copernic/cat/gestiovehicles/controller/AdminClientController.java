@@ -13,6 +13,7 @@ import copernic.cat.gestiovehicles.repository.UsuariRepository;
 import copernic.cat.gestiovehicles.repository.ClientRepository;
 import copernic.cat.gestiovehicles.service.ClientImageService;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
@@ -99,6 +100,9 @@ public class AdminClientController {
 
             Client client = new Client();
             client.setNom(dto.getNom().trim());
+            client.setCognoms(dto.getCognoms().trim());
+            client.setNacionalitat(dto.getNacionalitat().trim());
+
             client.setEmail(email);
             client.setPassword(passwordEncoder.encode(dto.getPassword()));
             client.setRol(Rol.CLIENT);
@@ -170,6 +174,8 @@ public class AdminClientController {
         // ✅ Rellenar DTO con datos actuales del cliente
         ClientEditDto dto = new ClientEditDto();
         dto.setNom(client.getNom());
+        dto.setCognoms(client.getCognoms());
+        dto.setNacionalitat(client.getNacionalitat());
         dto.setTelefon(client.getTelefon());
         dto.setAdrecaDomicili(client.getAdrecaDomicili());
         dto.setTipusLlicencia(client.getTipusLlicencia());
@@ -215,7 +221,9 @@ public class AdminClientController {
         }
 
         // ✅ Actualizar campos permitidos
-        client.setNom(form.getNom());
+        client.setNom(form.getNom().trim());
+        client.setCognoms(form.getCognoms().trim());
+        client.setNacionalitat(form.getNacionalitat().trim());
         client.setTelefon(form.getTelefon());
         client.setAdrecaDomicili(form.getAdrecaDomicili());
         client.setTipusLlicencia(form.getTipusLlicencia());
@@ -274,4 +282,26 @@ public class AdminClientController {
                 });
     }
 
+    @GetMapping("/filtrar")
+    public String filtrarClients(
+            @RequestParam(required = false) String nacionalitat,
+            @RequestParam(required = false) String cognom,
+            @RequestParam(required = false) String telefon,
+            Model model
+    ) {
+        List<Client> resultat = clientRepository.filtrar(
+                nacionalitat == null ? "" : nacionalitat.trim(),
+                cognom == null ? "" : cognom.trim(),
+                telefon == null ? "" : telefon.trim()
+        );
+
+        model.addAttribute("usuaris", resultat);
+
+        // Para mantener lo escrito en el formulario
+        model.addAttribute("nacionalitat", nacionalitat);
+        model.addAttribute("cognom", cognom);
+        model.addAttribute("telefon", telefon);
+
+        return "admin-usuaris-llista";
+    }
 }

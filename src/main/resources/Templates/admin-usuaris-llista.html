@@ -43,48 +43,85 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                     Mostrar tots
                 </a>
             </form>
+            <form th:action="@{/admin/clients/filtrar}" method="get"
+                  class="row g-2 mb-3 align-items-end">
 
-            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
-            <table class="table table-striped table-hover bg-white shadow-sm">
-                <thead>
-                    <tr>
-                        <th>DNI</th>                        
-                        <th>Email</th>
-                        <th>Nom</th>
-                        <th>Rol</th>
-                        <th>Estat</th>
-                        <th>Enabled</th>              
+                <div class="col-md-3">
+                    <input type="text"
+                           name="nacionalitat"
+                           class="form-control"
+                           placeholder="Nacionalitat"
+                           th:value="${nacionalitat}">
+                </div>
 
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="u : ${usuaris}">
-                        <td th:text="${u.dni}"></td>
-                        <td th:text="${u.nom}"></td>
-                        <td th:text="${u.email}"></td>
-                        <td th:text="${u.rol}"></td>
-                        <td th:text="${u.estatValidacio}"></td>
-                        <td th:text="${u.enabled}"></td>  
-                        <td class="d-flex gap-2">
-                            <a class="btn btn-info btn-sm text-white"
-                               th:href="@{/admin/clients/{dni}(dni=${u.dni})}">
-                                Dades
-                            </a>
-                            <a class="btn btn-warning btn-sm"
-                               th:href="@{/admin/clients/{dni}/editar(dni=${u.dni})}">
-                                Modificar
-                            </a>
-                            <form th:action="@{/admin/clients/{dni}/eliminar(dni=${u.dni})}"
-                                  method="post"
-                                  onsubmit="return confirm('Segur que vols eliminar aquest client?');">
-                                <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
-                            </form>
+                <div class="col-md-3">
+                    <input type="text"
+                           name="cognom"
+                           class="form-control"
+                           placeholder="Cognom"
+                           th:value="${cognom}">
+                </div>
 
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+                <div class="col-md-3">
+                    <input type="text"
+                           name="telefon"
+                           class="form-control"
+                           placeholder="Telèfon"
+                           th:value="${telefon}"
+                           inputmode="numeric"
+                           oninput="this.value=this.value.replace(/[^0-9]/g,'');">
+                </div>
+
+                <div class="col-md-3 d-grid">
+                    <button type="submit" class="btn btn-success">
+                        Filtrar
+                    </button>
+                </div>
+            </form>
+
+            <div class="col-12 d-flex gap-2">                   
+
+                <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+                <table class="table table-striped table-hover bg-white shadow-sm">
+                    <thead>
+                        <tr>
+                            <th>DNI</th>                        
+                            <th>Email</th>
+                            <th>Nom</th>
+                            <th>Rol</th>
+                            <th>Estat</th>
+                            <th>Enabled</th>              
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="u : ${usuaris}">
+                            <td th:text="${u.dni}"></td>
+                            <td th:text="${u.nom}"></td>
+                            <td th:text="${u.email}"></td>
+                            <td th:text="${u.rol}"></td>
+                            <td th:text="${u.estatValidacio}"></td>
+                            <td th:text="${u.enabled}"></td>  
+                            <td class="d-flex gap-2">
+                                <a class="btn btn-info btn-sm text-white"
+                                   th:href="@{/admin/clients/{dni}(dni=${u.dni})}">
+                                    Dades
+                                </a>
+                                <a class="btn btn-warning btn-sm"
+                                   th:href="@{/admin/clients/{dni}/editar(dni=${u.dni})}">
+                                    Modificar
+                                </a>
+                                <form th:action="@{/admin/clients/{dni}/eliminar(dni=${u.dni})}"
+                                      method="post"
+                                      onsubmit="return confirm('Segur que vols eliminar aquest client?');">
+                                    <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                                </form>
+
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
     </body>
 </html>
