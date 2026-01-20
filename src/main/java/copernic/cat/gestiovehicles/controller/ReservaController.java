@@ -7,6 +7,8 @@ package copernic.cat.gestiovehicles.controller;
 import copernic.cat.gestiovehicles.model.Reserva;
 import copernic.cat.gestiovehicles.service.ReservaService;
 import java.time.LocalDate;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -66,4 +68,15 @@ public class ReservaController {
         reservaService.crearReserva(matricula, dataInici, dataFi);
         return "reserva/correcte";
     }
+    @GetMapping("/consultar")
+public String consultarReserves(Model model) {
+
+    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+    String email = auth.getName();   // email del usuario logueado
+
+    model.addAttribute("reserves",
+            reservaService.reservesDelClient(email));
+
+    return "reserva/consultar";
+}
 }

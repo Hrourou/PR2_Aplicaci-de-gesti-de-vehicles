@@ -78,5 +78,9 @@ public class ReservaService {
 
         reservaRepository.save(r);
     }
+    public List<Reserva> reservesDelClient(String email) {
+    return reservaRepository.findByClientEmail(email);
+}
+
 
 }

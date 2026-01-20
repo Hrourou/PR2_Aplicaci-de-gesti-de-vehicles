@@ -16,7 +16,8 @@ import org.springframework.data.repository.query.Param;
  * @author HAMZA
  */
 public interface ReservaRepository extends JpaRepository<Reserva, Long> {
-
+    List<Reserva> findByClientEmail(String email);
+    
     @Query("""
         SELECT r FROM Reserva r
         WHERE r.vehicle.matricula = :matricula
