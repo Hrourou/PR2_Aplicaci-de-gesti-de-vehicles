@@ -5,10 +5,18 @@
 package copernic.cat.gestiovehicles.controller;
 
 import copernic.cat.gestiovehicles.model.Reserva;
+import copernic.cat.gestiovehicles.model.TipusVehicle;
+import copernic.cat.gestiovehicles.model.Vehicle;
+import copernic.cat.gestiovehicles.repository.LocalitzacioRepository;
+import copernic.cat.gestiovehicles.repository.VehicleRepository;
 import copernic.cat.gestiovehicles.service.ReservaService;
+import java.time.LocalDate;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+
 /**
  *
  * @author HAMZA
@@ -18,50 +26,111 @@ import org.springframework.web.bind.annotation.*;
 public class ReservaController {
 
     private final ReservaService reservaService;
+    private final VehicleRepository vehicleRepository;
+    private final LocalitzacioRepository localitzacioRepository;
 
-    public ReservaController(ReservaService reservaService) {
+    public ReservaController(ReservaService reservaService, VehicleRepository vehicleRepository, LocalitzacioRepository localitzacioRepository) {
         this.reservaService = reservaService;
+        this.vehicleRepository = vehicleRepository;
+        this.localitzacioRepository = localitzacioRepository;
     }
 
-    // Formulario de alta reserva
     @GetMapping("/alta")
-    public String formulariAlta(Model model) {
-        model.addAttribute("reserva", new Reserva());
+    public String altaReserva() {
         return "reserva/alta";
     }
 
-    // Guardar reserva
+    @GetMapping("/vehicles")
+    public String vehiclesDisponibles(
+            @RequestParam LocalDate dataInici,
+            @RequestParam LocalDate dataFi,
+            @RequestParam(required = false) String tipus,
+            @RequestParam(required = false) String codiPostal,
+            Model model
+    ) {
+        model.addAttribute("vehicles",
+                reservaService.vehiclesDisponibles(dataInici, dataFi, tipus, codiPostal));
+
+        model.addAttribute("dataInici", dataInici);
+        model.addAttribute("dataFi", dataFi);
+
+        model.addAttribute("tipusSeleccionat", tipus);
+        model.addAttribute("codiPostalSeleccionat", codiPostal);
+
+        model.addAttribute("tipusVehicles", TipusVehicle.values());
+        model.addAttribute("localitzacions", localitzacioRepository.findAll());
+
+        return "reserva/vehicles";
+    }
+
+    @GetMapping("/confirmar")
+    public String confirmar(
+            @RequestParam String matricula,
+            @RequestParam LocalDate dataInici,
+            @RequestParam LocalDate dataFi,
+            Model model
+    ) {
+        model.addAttribute("matricula", matricula);
+        model.addAttribute("dataInici", dataInici);
+        model.addAttribute("dataFi", dataFi);
+        model.addAttribute("preu", reservaService.calcularPreu(matricula, dataInici, dataFi));
+
+        boolean actiu = vehicleRepository.findById(matricula)
+                .map(Vehicle::isActiu)
+                .orElse(false);
+
+        model.addAttribute("actiu", actiu);
+
+        return "reserva/confirmar";
+    }
+
     @PostMapping("/guardar")
-    public String guardar(@ModelAttribute Reserva reserva) {
-        reservaService.guardar(reserva);
-        return "redirect:/reserves/llista";
+    public String guardar(
+            @RequestParam String matricula,
+            @RequestParam LocalDate dataInici,
+            @RequestParam LocalDate dataFi,
+            Model model
+    ) {
+        try {
+            reservaService.crearReserva(matricula, dataInici, dataFi);
+            return "reserva/correcte";
+        } catch (RuntimeException e) {
+
+            model.addAttribute("matricula", matricula);
+            model.addAttribute("dataInici", dataInici);
+            model.addAttribute("dataFi", dataFi);
+            model.addAttribute("preu", reservaService.calcularPreu(matricula, dataInici, dataFi));
+            model.addAttribute("error", e.getMessage());
+
+            boolean actiu = vehicleRepository.findById(matricula)
+                    .map(Vehicle::isActiu)
+                    .orElse(false);
+            model.addAttribute("actiu", actiu);
+
+            return "reserva/confirmar";
+        }
     }
 
-    // Listar reservas
-    @GetMapping("/llista")
-    public String llistar(Model model) {
-        model.addAttribute("reserves", reservaService.llistarActives());
-        return "reserva/llista";
+    @GetMapping("/consultar")
+    public String consultarReserves(Model model) {
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+
+        model.addAttribute("reserves",
+                reservaService.reservesDelClient(email));
+
+        return "reserva/consultar";
     }
 
-    // Anular reserva
-    @GetMapping("/anular/{id}")
-    public String anular(@PathVariable Long id) {
-        reservaService.anular(id);
-        return "redirect:/reserves/llista";
+    @PostMapping("/anular")
+    public String anular(@RequestParam Long id) {
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+
+        reservaService.anularReserva(id, email);
+
+        return "redirect:/reserves/consultar";
     }
-    // Listar reservas canceladas
-@GetMapping("/cancelades")
-public String llistarCancelades(Model model) {
-    model.addAttribute("reserves", reservaService.llistarCancelades());
-    return "reserva/cancelades";
-}
-
-// Reactivar reserva
-@GetMapping("/reactivar/{id}")
-public String reactivar(@PathVariable Long id) {
-    reservaService.reactivar(id);
-    return "redirect:/reserves/cancelades";
-}
-
 }

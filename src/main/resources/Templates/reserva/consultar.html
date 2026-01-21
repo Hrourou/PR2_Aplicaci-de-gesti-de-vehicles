@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Les meves reserves</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+
+    <h2 class="mb-4">Les meves reserves</h2>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+        <tr>
+            <th>Codi</th>
+            <th>Vehicle</th>
+            <th>Data inici</th>
+            <th>Data fi</th>
+            <th>Preu</th>
+            <th>Estat</th>
+            <th>Accions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="r : ${reserves}">
+            <td th:text="${r.id}"></td>
+            <td th:text="${r.vehicle.matricula}"></td>
+            <td th:text="${r.dataInici}"></td>
+            <td th:text="${r.dataFi}"></td>
+            <td th:text="${r.preuFinal} + ' €'"></td>
+            <td th:text="${r.estat}"></td>
+            <td>
+                <form th:action="@{/reserves/anular}" method="post"
+                      th:if="${r.estat.name() == 'ACTIVA'}">
+                    <input type="hidden" name="id" th:value="${r.id}"/>
+                    <button type="submit"
+                            class="btn btn-danger btn-sm"
+                            onclick="return confirm('Segur que vols anul·lar aquesta reserva?');">
+                        Anul·lar
+                    </button>
+                </form>
+                <span th:if="${r.estat.name() == 'CANCELADA'}"
+                      class="text-muted">
+                    Anul·lada
+                </span>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <a th:href="@{/vehicles}" class="btn btn-secondary">Tornar</a>
+
+</div>
+
+</body>
+</html>

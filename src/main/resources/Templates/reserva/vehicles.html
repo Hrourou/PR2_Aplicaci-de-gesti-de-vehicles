@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Vehicles disponibles</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+
+    <!-- CABECERA -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a th:href="@{/reserves/alta}" class="btn btn-outline-secondary">
+            ← Tornar
+        </a>
+        <h2 class="mb-0">Vehicles disponibles</h2>
+        <div></div>
+    </div>
+
+    <!-- FILTROS -->
+    <form th:action="@{/reserves/vehicles}" method="get" class="card p-3 mb-4 shadow-sm">
+
+        <input type="hidden" name="dataInici" th:value="${dataInici}">
+        <input type="hidden" name="dataFi" th:value="${dataFi}">
+
+        <div class="row g-3">
+
+            <!-- Filtro TIPUS -->
+            <div class="col-md-4">
+                <label class="form-label">Tipus de vehicle</label>
+                <select name="tipus" class="form-select">
+                    <option value="">Tots</option>
+                    <option th:each="t : ${tipusVehicles}"
+                            th:value="${t}"
+                            th:text="${t}"
+                            th:selected="${t == tipusSeleccionat}">
+                    </option>
+                </select>
+            </div>
+
+            <!-- Filtro LOCALITZACIO -->
+            <div class="col-md-4">
+                <label class="form-label">Localització</label>
+                <select name="codiPostal" class="form-select">
+                    <option value="">Totes</option>
+                    <option th:each="loc : ${localitzacions}"
+                            th:value="${loc.codiPostal}"
+                            th:text="${loc.codiPostal + ' - ' + loc.nom}"
+                            th:selected="${loc.codiPostal == codiPostalSeleccionat}">
+                    </option>
+                </select>
+            </div>
+
+            <!-- BOTÓN -->
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    Aplicar filtres
+                </button>
+            </div>
+
+        </div>
+    </form>
+
+    <!-- LISTA VEHICLES -->
+    <div class="row">
+        <div class="col-md-4 mb-4" th:each="v : ${vehicles}">
+            <div class="card shadow h-100">
+
+                <!-- FOTO -->
+                <img th:if="${!v.fotos.isEmpty()}"
+                     th:src="@{/vehicles/{matricula}/foto(matricula=${v.matricula})}"
+                     class="card-img-top"
+                     style="height: 200px; object-fit: cover;">
+
+                <div class="card-body">
+                    <h5 class="card-title" th:text="${v.model}"></h5>
+
+                    <p class="card-text">
+                        <strong>Matrícula:</strong> <span th:text="${v.matricula}"></span><br>
+                        <strong>Tipus:</strong> <span th:text="${v.tipus}"></span><br>
+                        <strong>Localització:</strong> <span th:text="${v.localitzacio.nom}"></span><br>
+                        <strong>Preu / dia:</strong> <span th:text="${v.preuDia}"></span> €<br>
+                        <strong>Color:</strong> <span th:text="${v.color}"></span><br>
+                        <strong>Potència:</strong> <span th:text="${v.potencia}"></span> CV
+                    </p>
+
+                    <!-- BOTÓN RESERVAR -->
+                    <form th:action="@{/reserves/confirmar}" method="get">
+                        <input type="hidden" name="matricula" th:value="${v.matricula}">
+                        <input type="hidden" name="dataInici" th:value="${dataInici}">
+                        <input type="hidden" name="dataFi" th:value="${dataFi}">
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            Reservar
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTONES INFERIORES -->
+    <div class="d-flex justify-content-center gap-3 mt-4">
+        <a th:href="@{/reserves/alta}" class="btn btn-secondary">
+            ← Nova cerca
+        </a>
+        <a th:href="@{/reserves/consultar}" class="btn btn-primary">
+            Les meves reserves
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>

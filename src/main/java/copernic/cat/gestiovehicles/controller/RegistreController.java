@@ -94,6 +94,8 @@ public class RegistreController {
 
             Client client = new Client();
             client.setNom(dto.getNom().trim());
+            client.setCognoms(dto.getCognoms().trim());
+            client.setNacionalitat(dto.getNacionalitat().trim());
             client.setEmail(email);
             client.setPassword(passwordEncoder.encode(dto.getPassword()));
             client.setRol(Rol.CLIENT);
