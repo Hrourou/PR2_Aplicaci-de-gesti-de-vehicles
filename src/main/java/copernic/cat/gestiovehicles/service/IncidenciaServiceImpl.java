@@ -175,64 +175,96 @@ public class IncidenciaServiceImpl implements IncidenciaService {
 
         return incidenciaRepository.save(inc);
     }
+
     @Override
-@Transactional
-public Incidencia modificarIncidencia(
-        Long incidenciaId,
-        Incidencia dadesNovas,
-        List<MultipartFile> files
-) throws Exception {
+    @Transactional
+    public Incidencia modificarIncidencia(
+            Long incidenciaId,
+            Incidencia dadesNovas,
+            List<MultipartFile> files
+    ) throws Exception {
 
-    log.debug("➡️ modificarIncidencia({})", incidenciaId);
+        log.debug("➡️ modificarIncidencia({})", incidenciaId);
 
-    Incidencia existent = incidenciaRepository.findById(incidenciaId)
-            .orElseThrow(() -> new IllegalArgumentException(
-            "Incidència no trobada amb id: " + incidenciaId));
+        Incidencia existent = incidenciaRepository.findById(incidenciaId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                "Incidència no trobada amb id: " + incidenciaId));
 
-    // 🔒 Regla de negocio
-    if (existent.getEstat() == EstatIncidencia.TANCADA) {
-        throw new IllegalStateException("No es pot modificar una incidència tancada");
-    }
-
-    // 🔁 NO permitimos cambiar vehículo ni agente
-    // (simplemente NO los tocamos)
-
-    // ✏️ Campos modificables
-    existent.setDescripcio(dadesNovas.getDescripcio());
-    existent.setCost(dadesNovas.getCost());
-    existent.setDataInici(dadesNovas.getDataInici());
-    existent.setDataFi(dadesNovas.getDataFi());
-
-    Vehicle vehicle = existent.getVehicle();
-
-    // 🚗 Disponibilidad según fechas
-    if (existent.getDataFi() != null) {
-        vehicle.setDisponible(true);
-    } else {
-        vehicle.setDisponible(false);
-    }
-    vehicleRepository.save(vehicle);
-
-    // 📸 Añadir nuevas fotos (opcional, no borrar las existentes)
-    if (files != null && !files.isEmpty()) {
-        for (MultipartFile f : files) {
-            if (f == null || f.isEmpty()) continue;
-
-            VehicleFoto foto = new VehicleFoto();
-            foto.setImageData(f.getBytes());
-            foto.setContentType(f.getContentType());
-            foto.setVehicle(vehicle);
-            foto.setIncidencia(existent);
-
-            vehicleFotoRepository.save(foto);
-            existent.addFoto(foto);
+        // 🔒 Regla de negocio
+        if (existent.getEstat() == EstatIncidencia.TANCADA) {
+            throw new IllegalStateException("No es pot modificar una incidència tancada");
         }
+
+        // 🔁 NO permitimos cambiar vehículo ni agente
+        // (simplemente NO los tocamos)
+        // ✏️ Campos modificables
+        existent.setDescripcio(dadesNovas.getDescripcio());
+        existent.setCost(dadesNovas.getCost());
+        existent.setDataInici(dadesNovas.getDataInici());
+        existent.setDataFi(dadesNovas.getDataFi());
+
+        Vehicle vehicle = existent.getVehicle();
+
+        // 🚗 Disponibilidad según fechas
+        if (existent.getDataFi() != null) {
+            vehicle.setDisponible(true);
+        } else {
+            vehicle.setDisponible(false);
+        }
+        vehicleRepository.save(vehicle);
+
+        // 📸 Añadir nuevas fotos (opcional, no borrar las existentes)
+        if (files != null && !files.isEmpty()) {
+            for (MultipartFile f : files) {
+                if (f == null || f.isEmpty()) {
+                    continue;
+                }
+
+                VehicleFoto foto = new VehicleFoto();
+                foto.setImageData(f.getBytes());
+                foto.setContentType(f.getContentType());
+                foto.setVehicle(vehicle);
+                foto.setIncidencia(existent);
+
+                vehicleFotoRepository.save(foto);
+                existent.addFoto(foto);
+            }
+        }
+
+        log.debug("✅ Incidència {} modificada correctament", existent.getId());
+        return incidenciaRepository.save(existent);
     }
 
-    log.debug("✅ Incidència {} modificada correctament", existent.getId());
-    return incidenciaRepository.save(existent);
-}
+    @Override
+    @Transactional
+    public void eliminarFotoDeIncidencia(Long incidenciaId, Long fotoId) {
+        log.debug("➡️ eliminarFotoDeIncidencia(inc={}, foto={})", incidenciaId, fotoId);
 
-    
-    
+        Incidencia inc = incidenciaRepository.findById(incidenciaId)
+                .orElseThrow(() -> new IllegalArgumentException("Incidència no trobada: " + incidenciaId));
+
+        VehicleFoto foto = inc.getFotos().stream()
+                .filter(f -> f.getId().equals(fotoId))
+                .findFirst()
+                .orElse(null);
+
+        if (foto == null) {
+            log.warn("⚠️ Foto {} no trobada dins la incidència {}", fotoId, incidenciaId);
+            return;
+        }
+
+        // 1) remove from parent collection (this will mark orphan)
+        inc.removeFoto(foto);
+
+        // 2) explicitly delete the child row to be sure (some JPA providers/edge cases)
+        if (vehicleFotoRepository.existsById(fotoId)) {
+            vehicleFotoRepository.deleteById(fotoId);
+            log.debug("🗑️ VehicleFoto {} eliminada de la taula vehicle_fotos", fotoId);
+        }
+
+        // 3) save parent (persist changes)
+        incidenciaRepository.save(inc);
+        log.debug("✅ Incidència {} guardada després d'eliminar la foto", incidenciaId);
+    }
+
 }

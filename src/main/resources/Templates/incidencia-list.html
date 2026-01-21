@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<<html xmlns:th="http://www.thymeleaf.org">
     <head>
         <meta charset="UTF-8">
         <title>Llistat d'Incidències</title>
@@ -80,6 +80,11 @@
                                 </td>
 
                                 <td class="text-center">
+
+                                    <a th:href="@{/incidencies/consultar/{id}(id=${inc.id})}"
+                                       class="btn btn-sm btn-outline-info me-1">
+                                        Consultar
+                                    </a>
 
                                     <!-- EDITAR (RF62) -->
                                     <a th:if="${inc.estat.name() == 'OBERTA'}"

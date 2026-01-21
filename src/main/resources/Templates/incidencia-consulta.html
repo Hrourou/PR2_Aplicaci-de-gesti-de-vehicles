@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <title>Consultar Incidència</title>
+
+        <!-- Bootstrap -->
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    </head>
+
+    <body class="bg-light">
+
+        <div class="container mt-5">
+            <h2 class="mb-4">Consultar Incidència</h2>
+
+            <!-- El formulario sigue usando th:object para poder mostrar los valores, 
+                 pero todos los campos están deshabilitados para evitar edición -->
+            <form th:object="${incidencia}"
+                  class="card p-4 shadow">
+
+                <!-- DESCRIPCIÓN -->
+                <div class="mb-3">
+                    <label class="form-label">Descripció</label>
+                    <textarea class="form-control"
+                              th:field="*{descripcio}"
+                              rows="4"
+                              readonly
+                              disabled></textarea>
+                </div>
+
+                <!-- COSTE -->
+                <div class="mb-3">
+                    <label class="form-label">Cost (€)</label>
+                    <input type="number"
+                           class="form-control"
+                           step="0.01"
+                           min="0"
+                           th:field="*{cost}"
+                           readonly
+                           disabled>
+                </div>
+
+                <!-- FECHAS -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Data Inici</label>
+                        <input type="datetime-local"
+                               class="form-control"
+                               th:field="*{dataInici}"
+                               readonly
+                               disabled>
+               
+                </div>
+
+
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Fitxers adjunts</label>
+
+                    <div th:if="${!incidencia.fotos.isEmpty()}">
+                        <ul class="list-group">
+                            <li class="list-group-item d-flex justify-content-between align-items-center" 
+                                th:each="foto : ${incidencia.fotos}">
+
+                                <span>
+                                    <strong>Fitxer ID:</strong> <span th:text="${foto.id}"></span>
+                                    <span class="text-muted ms-2" th:text="'(' + ${foto.contentType} + ')'"></span>
+                                </span>
+
+                                <a th:href="@{/incidencies/fitxer/{id}(id=${foto.id})}" 
+                                   class="btn btn-sm btn-outline-primary" 
+                                   target="_blank">
+                                    ⬇️ Descarregar / Veure
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <p class="text-muted" th:if="${incidencia.fotos.isEmpty()}">
+                        No hi ha fitxers adjunts.
+                    </p>
+                </div>
+                <!-- BOTONES: no hay botón de submit, sólo volver a la lista -->
+                <div class="mt-4">
+                    <a th:href="@{/incidencies/list}"
+                       class="btn btn-secondary">
+                        Tornar
+                    </a>
+                </div>
+
+            </form>
+        </div>
+
+    </body>
+</html>
+

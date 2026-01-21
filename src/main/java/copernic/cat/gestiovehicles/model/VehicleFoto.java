@@ -69,3 +69,4 @@ public class VehicleFoto {
         this.vehicle = vehicle;
     }
 }
+ 
