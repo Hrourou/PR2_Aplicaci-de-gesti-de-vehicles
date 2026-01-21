@@ -50,54 +50,37 @@
                                th:field="*{dataInici}"
                                readonly
                                disabled>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label">Data Fi</label>
-                        <input type="datetime-local"
-                               class="form-control"
-                               th:field="*{dataFi}"
-                               readonly
-                               disabled>
-                    </div>
+               
                 </div>
 
-                <!-- ESTAT (exemple de camp addicional) -->
-                <div class="mb-3">
-                    <label class="form-label">Estat</label>
-                    <input type="text"
-                           class="form-control"
-                           th:value="${incidencia.estat}"
-                           readonly
-                           disabled>
+
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Fitxers adjunts</label>
+
+                    <div th:if="${!incidencia.fotos.isEmpty()}">
+                        <ul class="list-group">
+                            <li class="list-group-item d-flex justify-content-between align-items-center" 
+                                th:each="foto : ${incidencia.fotos}">
+
+                                <span>
+                                    <strong>Fitxer ID:</strong> <span th:text="${foto.id}"></span>
+                                    <span class="text-muted ms-2" th:text="'(' + ${foto.contentType} + ')'"></span>
+                                </span>
+
+                                <a th:href="@{/incidencies/fitxer/{id}(id=${foto.id})}" 
+                                   class="btn btn-sm btn-outline-primary" 
+                                   target="_blank">
+                                    ⬇️ Descarregar / Veure
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <p class="text-muted" th:if="${incidencia.fotos.isEmpty()}">
+                        No hi ha fitxers adjunts.
+                    </p>
                 </div>
-                
-<div class="mb-4">
-    <label class="form-label fw-bold">Fitxers adjunts</label>
-
-    <div th:if="${!incidencia.fotos.isEmpty()}">
-        <ul class="list-group">
-            <li class="list-group-item d-flex justify-content-between align-items-center" 
-                th:each="foto : ${incidencia.fotos}">
-                
-                <span>
-                    <strong>Fitxer ID:</strong> <span th:text="${foto.id}"></span>
-                    <span class="text-muted ms-2" th:text="'(' + ${foto.contentType} + ')'"></span>
-                </span>
-
-                <a th:href="@{/incidencies/fitxer/{id}(id=${foto.id})}" 
-                   class="btn btn-sm btn-outline-primary" 
-                   target="_blank">
-                    ⬇️ Descarregar / Veure
-                </a>
-            </li>
-        </ul>
-    </div>
-
-    <p class="text-muted" th:if="${incidencia.fotos.isEmpty()}">
-        No hi ha fitxers adjunts.
-    </p>
-</div>
                 <!-- BOTONES: no hay botón de submit, sólo volver a la lista -->
                 <div class="mt-4">
                     <a th:href="@{/incidencies/list}"

@@ -20,6 +20,7 @@ import java.util.List;
 import copernic.cat.gestiovehicles.repository.VehicleFotoRepository;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 
 @Controller
 @RequestMapping("/incidencies")
@@ -136,7 +137,7 @@ public class IncidenciaController {
 
         Incidencia incidencia = incidenciaRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Incidència no trobada"));
-
+                incidencia.getFotos().size(); 
         if (incidencia.getEstat() == EstatIncidencia.TANCADA) {
             return "redirect:/incidencies/list";
         }
@@ -189,12 +190,15 @@ public class IncidenciaController {
     }
 
     @PostMapping("/foto/eliminar/{fotoId}")
-    public String eliminarFoto(@PathVariable Long fotoId, @RequestParam Long incidenciaId) {
-        // Borramos la foto directamente por su ID
-        vehicleFotoRepository.deleteById(fotoId);
-
-        // Redirigimos de nuevo a la pantalla de editar la incidencia
-        return "redirect:/incidencies/editar/" + incidenciaId;
+public String eliminarFoto(@PathVariable Long fotoId, @RequestParam Long incidenciaId) {
+    try {
+        incidenciaService.eliminarFotoDeIncidencia(incidenciaId, fotoId);
+    } catch (Exception e) {
+        log.error("Error eliminant foto {} de incidència {}", fotoId, incidenciaId, e);
+        // Opcional: añadir flashMessage (RedirectAttributes) para mostrar error
     }
+    return "redirect:/incidencies/editar/" + incidenciaId;
+}
+
 
 }

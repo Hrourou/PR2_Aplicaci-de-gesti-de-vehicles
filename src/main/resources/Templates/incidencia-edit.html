@@ -3,8 +3,6 @@
     <head>
         <meta charset="UTF-8">
         <title>Editar Incidència</title>
-
-        <!-- Bootstrap -->
         <link rel="stylesheet"
               href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     </head>
@@ -12,88 +10,91 @@
     <body class="bg-light">
 
         <div class="container mt-5">
+
             <h2 class="mb-4">Editar Incidència</h2>
 
-            <form th:action="@{/incidencies/editar/{id}(id=${incidencia.id})}"
-                  th:object="${incidencia}"
-                  method="post"
-                  enctype="multipart/form-data"
-                  class="card p-4 shadow">
+            <div class="card p-4 shadow mb-4">
 
-                <!-- DESCRIPCIÓN -->
-                <div class="mb-3">
-                    <label class="form-label">Descripció</label>
-                    <textarea class="form-control"
-                              th:field="*{descripcio}"
-                              rows="4"
-                              required>
-                    </textarea>
-                </div>
+                <form id="form-incidencia"
+                      th:action="@{/incidencies/editar/{id}(id=${incidencia.id})}"
+                      th:object="${incidencia}"
+                      method="post"
+                      enctype="multipart/form-data">
 
-                <!-- COSTE -->
-                <div class="mb-3">
-                    <label class="form-label">Cost (€)</label>
-                    <input type="number"
-                           class="form-control"
-                           step="0.01"
-                           min="0"
-                           th:field="*{cost}">
-                </div>
+                    <div class="mb-3">
+                        <label class="form-label">Descripció</label>
+                        <textarea class="form-control"
+                                  th:field="*{descripcio}"
+                                  rows="4"
+                                  required></textarea>
+                    </div>
 
-                <!-- FECHAS -->
-                <div class="row mb-3">
-                    <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Cost (€)</label>
+                        <input type="number"
+                               class="form-control"
+                               step="0.01"
+                               min="0"
+                               th:field="*{cost}">
+                    </div>
+
+                    <div class="mb-3">
                         <label class="form-label">Data Inici</label>
                         <input type="datetime-local"
                                class="form-control"
                                th:field="*{dataInici}">
                     </div>
 
-
-                </div>
-
-
-
-                <!-- SUBIDA DE FICHEROS -->
-                <div class="mb-3">
-                    <label class="form-label">Afegir documents / fotos</label>
-                    <input type="file"
-                           class="form-control"
-                           name="files"
-                           multiple>
-                </div>
-
-                <div class="mb-4">
-                    <label class="form-label fw-bold">Fitxers adjunts</label>
-
-                    <div th:if="${!incidencia.fotos.isEmpty()}">
-                        <ul class="list-group">
-                            <li class="list-group-item d-flex justify-content-between align-items-center" 
-                                th:each="foto : ${incidencia.fotos}">
-
-                                <span>
-                                    <strong>Fitxer ID:</strong> <span th:text="${foto.id}"></span>
-                                    <span class="text-muted ms-2" th:text="'(' + ${foto.contentType} + ')'"></span>
-                                </span>
-
-                                <a th:href="@{/incidencies/fitxer/{id}(id=${foto.id})}" 
-                                   class="btn btn-sm btn-outline-primary" 
-                                   target="_blank">
-                                    ⬇️ Descarregar / Veure
-                                </a>
-                            </li>
-                        </ul>
+                    <div class="mb-3">
+                        <label class="form-label">Afegir documents / fotos</label>
+                        <input type="file"
+                               class="form-control"
+                               name="files"
+                               multiple>
                     </div>
 
-                    <p class="text-muted" th:if="${incidencia.fotos.isEmpty()}">
-                        No hi ha fitxers adjunts.
+                </form>
+
+                <div class="mt-4 mb-4">
+                    <h5 class="mb-3 border-bottom pb-2">Fitxers adjunts</h5>
+
+                    <ul class="list-group" th:if="${!incidencia.fotos.isEmpty()}">
+                        <li class="list-group-item d-flex justify-content-between align-items-center"
+                            th:each="foto : ${incidencia.fotos}">
+
+                            <span>
+                                📄 Fitxer ID: <strong th:text="${foto.id}"></strong>
+                            </span>
+
+                            <div>
+                                <a th:href="@{/incidencies/fitxer/{id}(id=${foto.id})}"
+                                   target="_blank"
+                                   class="btn btn-sm btn-outline-primary me-2">
+                                    🔍 Veure
+                                </a>
+
+                                <form th:action="@{/incidencies/foto/eliminar/{fotoId}(fotoId=${foto.id})}"
+                                      method="post" style="display:inline;">
+                                    <input type="hidden" name="incidenciaId" th:value="${incidencia.id}" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('Segur que vols eliminar aquesta foto?')">
+                                        🗑️ Eliminar
+                                    </button>
+                                </form>
+                            </div>
+                        </li>
+                    </ul>
+
+                    <p class="text-muted fst-italic" th:if="${incidencia.fotos.isEmpty()}">
+                        No hi ha fitxers adjunts actualment.
                     </p>
                 </div>
 
-                <!-- BOTONES -->
-                <div class="mt-4">
-                    <button type="submit" class="btn btn-primary">
-                        Guardar canvis
+                <div class="mt-2 border-top pt-3">
+                    <button type="submit" 
+                            form="form-incidencia" 
+                            class="btn btn-primary">
+                        💾 Guardar canvis
                     </button>
 
                     <a th:href="@{/incidencies/list}"
@@ -102,8 +103,7 @@
                     </a>
                 </div>
 
-            </form>
-        </div>
+            </div> </div>
 
     </body>
 </html>
