@@ -46,9 +46,18 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                         <strong>Observacions:</strong><br>
                         <span th:text="${localitzacio.observacions}"></span>
                     </p>
-                    
+
                     <p><strong>Vehicles assignats:</strong>
                         <span th:text="${vehiclesAssignats}">0</span>
+                    </p>
+                    <p>
+                        <strong>Agent assignat:</strong>
+                        <span th:if="${localitzacio.agentAssignat != null}"
+                              th:text="${localitzacio.agentAssignat.nom + ' (' + localitzacio.agentAssignat.dni + ')'}">
+                        </span>
+                        <span th:if="${localitzacio.agentAssignat == null}" class="text-danger">
+                            (Sense agent assignat)
+                        </span>
                     </p>
 
                     <hr>

@@ -96,6 +96,25 @@
                              th:errors="*{emailContacte}"></div>
                     </div>
                 </div>
+                <div class="mb-3">
+                    <label class="form-label">Agent assignat</label>
+
+                    <select class="form-select" name="agentDni" required>
+                        <option value="" disabled
+                                th:selected="${agentSeleccionat == null or agentSeleccionat == ''}">
+                            -- Selecciona un agent --
+                        </option>
+
+                        <option th:each="a : ${agentsDisponibles}"
+                                th:value="${a.dni}"
+                                th:text="${a.nom + ' (' + a.dni + ')'}"
+                                th:selected="${agentSeleccionat == a.dni}">
+                        </option>
+                    </select>
+
+                    <div class="text-danger" th:if="${#fields.hasErrors('agentAssignat')}" th:errors="*{agentAssignat}"></div>
+                    <div class="text-danger" th:if="${errorAgent}" th:text="${errorAgent}"></div>
+                </div>
 
                 <div class="mb-3">
                     <label class="form-label">Observacions (opcional)</label>
