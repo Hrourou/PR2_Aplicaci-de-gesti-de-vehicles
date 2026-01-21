@@ -254,4 +254,16 @@ public class VehicleController {
 
         return "redirect:/vehicles"; // lista
     }
+
+    @PostMapping("/{matricula}/activar")
+    public String activarVehicle(@PathVariable String matricula) {
+
+        Vehicle v = vehicleRepository.findById(matricula.toUpperCase())
+                .orElseThrow(() -> new IllegalArgumentException("Vehicle no trobat"));
+
+        v.setActiu(true);
+        vehicleRepository.save(v);
+
+        return "redirect:/vehicles";
+    }
 }
