@@ -5,11 +5,14 @@
 package copernic.cat.gestiovehicles.controller;
 
 import copernic.cat.gestiovehicles.model.Reserva;
+import copernic.cat.gestiovehicles.model.Vehicle;
+import copernic.cat.gestiovehicles.repository.VehicleRepository;
 import copernic.cat.gestiovehicles.service.ReservaService;
 import java.time.LocalDate;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+
 /**
  *
  * @author HAMZA
@@ -19,9 +22,11 @@ import org.springframework.web.bind.annotation.*;
 public class ReservaController {
 
     private final ReservaService reservaService;
+    private final VehicleRepository vehicleRepository;
 
-    public ReservaController(ReservaService reservaService) {
+    public ReservaController(ReservaService reservaService, VehicleRepository vehicleRepository) {
         this.reservaService = reservaService;
+        this.vehicleRepository = vehicleRepository;
     }
 
     @GetMapping("/alta")
@@ -52,8 +57,14 @@ public class ReservaController {
         model.addAttribute("matricula", matricula);
         model.addAttribute("dataInici", dataInici);
         model.addAttribute("dataFi", dataFi);
-        model.addAttribute("preu",
-                reservaService.calcularPreu(matricula, dataInici, dataFi));
+        model.addAttribute("preu", reservaService.calcularPreu(matricula, dataInici, dataFi));
+
+        boolean actiu = vehicleRepository.findById(matricula)
+                .map(Vehicle::isActiu)
+                .orElse(false);
+
+        model.addAttribute("actiu", actiu);
+
         return "reserva/confirmar";
     }
 
@@ -61,9 +72,27 @@ public class ReservaController {
     public String guardar(
             @RequestParam String matricula,
             @RequestParam LocalDate dataInici,
-            @RequestParam LocalDate dataFi
+            @RequestParam LocalDate dataFi,
+            Model model
     ) {
-        reservaService.crearReserva(matricula, dataInici, dataFi);
-        return "reserva/correcte";
+        try {
+            reservaService.crearReserva(matricula, dataInici, dataFi);
+            return "reserva/correcte";
+        } catch (RuntimeException e) {
+
+            model.addAttribute("matricula", matricula);
+            model.addAttribute("dataInici", dataInici);
+            model.addAttribute("dataFi", dataFi);
+            model.addAttribute("preu", reservaService.calcularPreu(matricula, dataInici, dataFi));
+            model.addAttribute("error", e.getMessage());
+
+            boolean actiu = vehicleRepository.findById(matricula)
+                    .map(Vehicle::isActiu)
+                    .orElse(false);
+            model.addAttribute("actiu", actiu);
+
+            return "reserva/confirmar";
+        }
     }
+
 }

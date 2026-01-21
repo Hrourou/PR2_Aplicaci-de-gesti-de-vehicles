@@ -148,7 +148,7 @@ public class VehicleController {
         model.addAttribute("vehicle", vehicle);
         model.addAttribute("mode", "edit");
         model.addAttribute("localitzacions", localitzacioRepository.findAll());
-        model.addAttribute("tipusVehicles", TipusVehicle.values()); 
+        model.addAttribute("tipusVehicles", TipusVehicle.values());
         return "vehicle-form";
     }
 
@@ -241,5 +241,17 @@ public class VehicleController {
     public String eliminarVehicle(@PathVariable String matricula) {
         vehicleRepository.deleteById(matricula.toUpperCase());
         return "redirect:/vehicles";
+    }
+
+    @PostMapping("/{matricula}/desactivar")
+    public String desactivarVehicle(@PathVariable String matricula) {
+
+        Vehicle v = vehicleRepository.findById(matricula.toUpperCase())
+                .orElseThrow(() -> new IllegalArgumentException("Vehicle no trobat"));
+
+        v.setActiu(false);
+        vehicleRepository.save(v);
+
+        return "redirect:/vehicles"; // lista
     }
 }

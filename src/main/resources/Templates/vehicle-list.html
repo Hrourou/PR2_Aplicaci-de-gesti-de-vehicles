@@ -62,7 +62,7 @@
 
                 <div class="col-md-4"
                      th:each="vehicle : ${vehicles}">
-                    
+
                     <div class="card shadow-sm h-100">
 
                         <!-- IMATGE -->
@@ -88,10 +88,24 @@
                                th:href="@{/vehicles/{matricula}(matricula=${vehicle.matricula})}">
                                 Informació vehicle
                             </a>
-                            
-                            <a th:href="@{/reserves/alta}" class="btn btn-outline-success btn-sm">
+
+                            <!-- Botón reservar SOLO si el vehículo está activo -->
+                            <a th:if="${vehicle.actiu}"
+                               th:href="@{/reserves/alta}"
+                               class="btn btn-outline-success btn-sm">
                                 Fer una reserva
                             </a>
+
+                            <!-- Texto alternativo si está desactivado -->
+                            <span th:if="${!vehicle.actiu}"
+                                  class="badge bg-danger mt-2">
+                                Vehicle desactivat
+                            </span>
+                            <form th:action="@{/vehicles/{mat}/desactivar(mat=${vehicle.matricula})}"
+                                  method="post"
+                                  onsubmit="return confirm('Vols desactivar aquest vehicle?');">
+                                <button class="btn btn-danger btn-sm" type="submit">Desactivar</button>
+                            </form>
 
                         </div>
                     </div>

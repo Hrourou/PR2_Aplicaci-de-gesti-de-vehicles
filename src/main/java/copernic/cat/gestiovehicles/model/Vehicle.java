@@ -27,7 +27,6 @@ public class Vehicle {
     @Column(name = "model", nullable = false)
     private String model;
 
-
     @NotNull(message = "La potència és obligatòria")
     @Min(value = 1, message = "La potència ha de ser com a mínim 1")
     @Max(value = 2000, message = "La potència és massa alta")
@@ -65,14 +64,12 @@ public class Vehicle {
     private BigDecimal fiansaStandard;
 
     @ManyToOne
-
     @JoinColumn(name = "localitzacio_codi_postal", referencedColumnName = "codi_postal", nullable = false)
     private Localitzacio localitzacio;
-    
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TipusVehicle tipus;
-
 
     @ElementCollection
     @CollectionTable(
@@ -93,8 +90,9 @@ public class Vehicle {
 
     @Column(name = "disponible", nullable = false)
     private boolean disponible = true;
-    
-    
+
+    @Column(nullable = false)
+    private boolean actiu = true;
 
     public boolean isDisponible() {
         return disponible;
@@ -117,7 +115,7 @@ public class Vehicle {
     }
 
     public String getModel() {
-    return model;
+        return model;
     }
 
     public void setModel(String model) {
@@ -131,7 +129,6 @@ public class Vehicle {
     public void setTipus(TipusVehicle tipus) {
         this.tipus = tipus;
     }
-
 
     public Integer getPotencia() {
         return potencia;
@@ -227,6 +224,14 @@ public class Vehicle {
 
     public void setLocalitzacio(Localitzacio localitzacio) {
         this.localitzacio = localitzacio;
+    }
+
+    public boolean isActiu() {
+        return actiu;
+    }
+
+    public void setActiu(boolean actiu) {
+        this.actiu = actiu;
     }
 
 }
