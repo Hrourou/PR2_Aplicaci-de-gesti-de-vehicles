@@ -37,34 +37,39 @@ public class ReservaService {
 
     // Devuelve vehicles disponibles + filtros
     public List<Vehicle> vehiclesDisponibles(
-        LocalDate inici,
-        LocalDate fi,
-        String tipus,
-        String codiPostal
-) {
+            LocalDate inici,
+            LocalDate fi,
+            String tipus,
+            String codiPostal
+    ) {
 
-    List<Vehicle> disponibles = vehicleRepository.findAll().stream()
-            .filter(v -> reservaRepository
-                    .trobarReservesSolapades(v.getMatricula(), inici, fi)
-                    .isEmpty())
-            .toList();
+        List<Vehicle> disponibles = vehicleRepository.findAll().stream()
+                // NO mostrar vehicles desactivats
+                .filter(Vehicle::isActiu)
+                // () si també vols que només surtin els "disponible=true"
+                .filter(Vehicle::isDisponible)
 
-    if (tipus != null && !tipus.isBlank()) {
-        disponibles = disponibles.stream()
-                .filter(v -> v.getTipus().name().equals(tipus))
+                // només els que NO tenen reserves solapades
+                .filter(v -> reservaRepository
+                .trobarReservesSolapades(v.getMatricula(), inici, fi)
+                .isEmpty())
                 .toList();
+
+        if (tipus != null && !tipus.isBlank()) {
+            disponibles = disponibles.stream()
+                    .filter(v -> v.getTipus().name().equals(tipus))
+                    .toList();
+        }
+
+        if (codiPostal != null && !codiPostal.isBlank()) {
+            disponibles = disponibles.stream()
+                    .filter(v -> v.getLocalitzacio() != null
+                    && v.getLocalitzacio().getCodiPostal().equals(codiPostal))
+                    .toList();
+        }
+
+        return disponibles;
     }
-
-    if (codiPostal != null && !codiPostal.isBlank()) {
-        disponibles = disponibles.stream()
-                .filter(v -> v.getLocalitzacio() != null
-                        && v.getLocalitzacio().getCodiPostal().equals(codiPostal))
-                .toList();
-    }
-
-    return disponibles;
-}
-
 
     // Calcular precio de reserva
     public double calcularPreu(String matricula, LocalDate inici, LocalDate fi) {
@@ -78,16 +83,16 @@ public class ReservaService {
         Vehicle v = vehicleRepository.findById(matricula).orElseThrow();
         Client c = clientRepository.findByEmail("client@test.com");
 
-        // COMPROBAR DISPONIBILIDAD 
+        if (!v.isActiu()) {
+            throw new IllegalStateException("Aquest vehicle està desactivat");
+        }
+
         boolean ocupat = !reservaRepository
                 .trobarReservesSolapades(matricula, inici, fi)
                 .isEmpty();
 
         if (ocupat) {
             throw new RuntimeException("Aquest vehicle ja està reservat en aquestes dates");
-        }
-        if (!v.isActiu()) {
-            throw new IllegalStateException("Aquest vehicle està desactivat");
         }
 
         Reserva r = new Reserva();
@@ -99,25 +104,28 @@ public class ReservaService {
         r.setClient(c);
 
         reservaRepository.save(r);
+
+        //YA NO DISPONIBLE
+        v.setDisponible(false);
+        vehicleRepository.save(v);
     }
+
     public List<Reserva> reservesDelClient(String email) {
-    return reservaRepository.findByClientEmail(email);
-}
+        return reservaRepository.findByClientEmail(email);
+    }
+
     public void anularReserva(Long reservaId, String email) {
 
-    Reserva r = reservaRepository
-            .findByIdAndClientEmail(reservaId, email)
-            .orElseThrow(() -> new RuntimeException("Reserva no trobada o no autoritzada"));
+        Reserva r = reservaRepository
+                .findByIdAndClientEmail(reservaId, email)
+                .orElseThrow(() -> new RuntimeException("Reserva no trobada o no autoritzada"));
 
-    if (r.getEstat() == Reserva.EstatReserva.CANCELADA) {
-        throw new RuntimeException("Aquesta reserva ja està anul·lada");
+        if (r.getEstat() == Reserva.EstatReserva.CANCELADA) {
+            throw new RuntimeException("Aquesta reserva ja està anul·lada");
+        }
+
+        r.setEstat(Reserva.EstatReserva.CANCELADA);
+        reservaRepository.save(r);
     }
-
-    r.setEstat(Reserva.EstatReserva.CANCELADA);
-    reservaRepository.save(r);
-}
-    
-    
-
 
 }

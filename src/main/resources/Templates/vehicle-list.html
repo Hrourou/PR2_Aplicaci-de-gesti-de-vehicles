@@ -43,9 +43,9 @@
                 <a th:href="@{/reserves/consultar}" class="btn btn-outline-primary">
                     Les meves reserves
                 </a>
-                
+
             </div>
-            
+
             <div class="d-flex gap-2">
                 <a th:href="@{/localitzacions}" class="btn btn-outline-primary">
                     Llista localitzacions
@@ -106,12 +106,25 @@
                                   class="badge bg-danger mt-2">
                                 Vehicle desactivat
                             </span>
-                            <form th:action="@{/vehicles/{mat}/desactivar(mat=${vehicle.matricula})}"
-                                  method="post"
-                                  onsubmit="return confirm('Vols desactivar aquest vehicle?');">
-                                <button class="btn btn-danger btn-sm" type="submit">Desactivar</button>
-                            </form>
 
+                            <!-- Botones Activar/Desactivar (solo uno según estado) -->
+                            <div class="d-flex gap-2 justify-content-center mt-2">
+                                <!-- DESACTIVAR solo si está activo -->
+                                <form th:if="${vehicle.actiu}"
+                                      th:action="@{/vehicles/{mat}/desactivar(mat=${vehicle.matricula})}"
+                                      method="post"
+                                      onsubmit="return confirm('Vols desactivar aquest vehicle?');">
+                                    <button class="btn btn-danger btn-sm" type="submit">Desactivar</button>
+                                </form>
+
+                                <!-- ACTIVAR solo si está desactivado -->
+                                <form th:if="${!vehicle.actiu}"
+                                      th:action="@{/vehicles/{mat}/activar(mat=${vehicle.matricula})}"
+                                      method="post"
+                                      onsubmit="return confirm('Vols activar aquest vehicle?');">
+                                    <button class="btn btn-success btn-sm" type="submit">Activar</button>
+                                </form>
+                            </div>
                         </div>
                     </div>
                 </div>
