@@ -38,22 +38,29 @@
                 </select>
             </div>
         </div>
-        <div class="container mt-4 d-flex justify-content-end gap-2">
-            <a th:href="@{/admin/validacions/pendents}" class="btn btn-warning">
-                Usuaris
-            </a>
-
-
-            <a th:href="@{/localitzacions}" class="btn btn-outline-primary">
-                Llista localitzacions
-            </a>
-
-            <a th:href="@{/vehicles/nou}" class="btn btn-primary">
-                Nou vehicle
-            </a>
-            <a th:href="@{/agents/llista}" class="btn btn-info ms-2">
-                Agents
-            </a>
+        <div class="container mt-4 d-flex justify-content-between align-items-center">
+            <div class="d-flex gap-2">
+                <a th:href="@{/reserves/consultar}" class="btn btn-outline-primary">
+                    Les meves reserves
+                </a>
+                
+            </div>
+            
+            <div class="d-flex gap-2">
+                <a th:href="@{/localitzacions}" class="btn btn-outline-primary">
+                    Llista localitzacions
+                </a>
+                <a th:href="@{/vehicles/nou}" class="btn btn-primary">
+                    Nou vehicle
+                </a>
+                <a th:href="@{/agents/llista}" class="btn btn-info ms-2">
+                    Agents
+                </a>
+                </a>
+                <a th:href="@{/admin/validacions/pendents}" class="btn btn-warning">
+                    Usuaris
+                </a>
+            </div>
         </div>
 
         <!-- GRID DE VEHICLES -->
@@ -70,8 +77,6 @@
                              class="card-img-top"
                              style="height: 200px; object-fit: cover;"
                              alt="Vehicle">
-
-
 
                         <div class="card-body text-center">
                             <h5 th:text="${vehicle.model}">Model</h5>
