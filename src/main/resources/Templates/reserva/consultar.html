@@ -21,6 +21,7 @@
             <th>Data fi</th>
             <th>Preu</th>
             <th>Estat</th>
+            <th>Accions</th>
         </tr>
         </thead>
 
@@ -32,6 +33,21 @@
             <td th:text="${r.dataFi}"></td>
             <td th:text="${r.preuFinal} + ' €'"></td>
             <td th:text="${r.estat}"></td>
+            <td>
+                <form th:action="@{/reserves/anular}" method="post"
+                      th:if="${r.estat.name() == 'ACTIVA'}">
+                    <input type="hidden" name="id" th:value="${r.id}"/>
+                    <button type="submit"
+                            class="btn btn-danger btn-sm"
+                            onclick="return confirm('Segur que vols anul·lar aquesta reserva?');">
+                        Anul·lar
+                    </button>
+                </form>
+                <span th:if="${r.estat.name() == 'CANCELADA'}"
+                      class="text-muted">
+                    Anul·lada
+                </span>
+            </td>
         </tr>
         </tbody>
     </table>
