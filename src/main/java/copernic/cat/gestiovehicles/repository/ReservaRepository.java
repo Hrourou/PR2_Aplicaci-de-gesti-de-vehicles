@@ -20,6 +20,19 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     List<Reserva> findByClientEmail(String email);
     Optional<Reserva> findByIdAndClientEmail(Long id, String email);
 
+    @Query("""
+    SELECT r FROM Reserva r
+    WHERE (:id IS NULL OR r.id = :id)
+      AND (:email IS NULL OR r.client.email LIKE %:email%)
+      AND (:matricula IS NULL OR r.vehicle.matricula LIKE %:matricula%)
+      AND r.estat = 'ACTIVA'
+""")
+List<Reserva> buscarReservesAgent(
+        @Param("id") Long id,
+        @Param("email") String email,
+        @Param("matricula") String matricula
+);
+
     
     @Query("""
         SELECT r FROM Reserva r
