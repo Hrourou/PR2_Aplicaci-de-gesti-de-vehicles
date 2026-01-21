@@ -86,6 +86,9 @@ public class ReservaService {
         if (ocupat) {
             throw new RuntimeException("Aquest vehicle ja està reservat en aquestes dates");
         }
+        if (!v.isActiu()) {
+            throw new IllegalStateException("Aquest vehicle està desactivat");
+        }
 
         Reserva r = new Reserva();
         r.setVehicle(v);
