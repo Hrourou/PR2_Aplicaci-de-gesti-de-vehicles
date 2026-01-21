@@ -5,10 +5,14 @@
 package copernic.cat.gestiovehicles.controller;
 
 import copernic.cat.gestiovehicles.model.Reserva;
+import copernic.cat.gestiovehicles.model.TipusVehicle;
 import copernic.cat.gestiovehicles.model.Vehicle;
+import copernic.cat.gestiovehicles.repository.LocalitzacioRepository;
 import copernic.cat.gestiovehicles.repository.VehicleRepository;
 import copernic.cat.gestiovehicles.service.ReservaService;
 import java.time.LocalDate;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -23,10 +27,12 @@ public class ReservaController {
 
     private final ReservaService reservaService;
     private final VehicleRepository vehicleRepository;
+    private final LocalitzacioRepository localitzacioRepository;
 
-    public ReservaController(ReservaService reservaService, VehicleRepository vehicleRepository) {
+    public ReservaController(ReservaService reservaService, VehicleRepository vehicleRepository, LocalitzacioRepository localitzacioRepository) {
         this.reservaService = reservaService;
         this.vehicleRepository = vehicleRepository;
+        this.localitzacioRepository = localitzacioRepository;
     }
 
     @GetMapping("/alta")
@@ -38,12 +44,22 @@ public class ReservaController {
     public String vehiclesDisponibles(
             @RequestParam LocalDate dataInici,
             @RequestParam LocalDate dataFi,
+            @RequestParam(required = false) String tipus,
+            @RequestParam(required = false) String codiPostal,
             Model model
     ) {
         model.addAttribute("vehicles",
-                reservaService.vehiclesDisponibles(dataInici, dataFi));
+                reservaService.vehiclesDisponibles(dataInici, dataFi, tipus, codiPostal));
+
         model.addAttribute("dataInici", dataInici);
         model.addAttribute("dataFi", dataFi);
+
+        model.addAttribute("tipusSeleccionat", tipus);
+        model.addAttribute("codiPostalSeleccionat", codiPostal);
+
+        model.addAttribute("tipusVehicles", TipusVehicle.values());
+        model.addAttribute("localitzacions", localitzacioRepository.findAll());
+
         return "reserva/vehicles";
     }
 
@@ -95,4 +111,26 @@ public class ReservaController {
         }
     }
 
+    @GetMapping("/consultar")
+    public String consultarReserves(Model model) {
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+
+        model.addAttribute("reserves",
+                reservaService.reservesDelClient(email));
+
+        return "reserva/consultar";
+    }
+
+    @PostMapping("/anular")
+    public String anular(@RequestParam Long id) {
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+
+        reservaService.anularReserva(id, email);
+
+        return "redirect:/reserves/consultar";
+    }
 }
