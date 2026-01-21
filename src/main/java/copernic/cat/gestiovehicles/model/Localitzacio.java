@@ -12,7 +12,7 @@ public class Localitzacio {
     @Id
     @NotBlank(message = "El codi postal és obligatori")
     @Pattern(regexp = "^[0-9]{5}$", message = "El codi postal ha de tenir exactament 5 dígits")
-    @Column(name = "codi_postal",nullable = false, length = 5)
+    @Column(name = "codi_postal", nullable = false, length = 5)
     private String codiPostal;
 
     @NotBlank(message = "El nom és obligatori")
@@ -50,6 +50,15 @@ public class Localitzacio {
 
     @OneToMany(mappedBy = "localitzacio")
     private List<Vehicle> vehicles = new ArrayList<>();
+
+    @OneToOne(optional = false)
+    @JoinColumn(
+            name = "agent_dni", // nueva columna en LOCALITZACIO
+            referencedColumnName = "dni",
+            nullable = false,
+            unique = true
+    )
+    private Agent agentAssignat;
 
     public Localitzacio() {
     }
@@ -125,7 +134,16 @@ public class Localitzacio {
     public void setVehicles(List<Vehicle> vehicles) {
         this.vehicles = vehicles;
     }
-    
 
-   
+    public Agent getAgentAssignat() {
+        return agentAssignat;
+    }
+
+    public void setAgentAssignat(Agent agent) {
+        this.agentAssignat = agent;
+        if (agent != null && agent.getLocalitzacio() != this) {
+            agent.setLocalitzacio(this);
+        }
+    }
+
 }

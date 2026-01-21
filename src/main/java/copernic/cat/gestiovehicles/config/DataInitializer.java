@@ -1,11 +1,6 @@
 package copernic.cat.gestiovehicles.config;
 
-/**
- *
- * @author bharr
- */
 import copernic.cat.gestiovehicles.model.Admin;
-
 import copernic.cat.gestiovehicles.model.Localitzacio;
 import copernic.cat.gestiovehicles.model.Usuaris;
 import copernic.cat.gestiovehicles.model.Agent;
@@ -22,7 +17,6 @@ import copernic.cat.gestiovehicles.repository.VehicleRepository;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
@@ -60,37 +54,28 @@ public class DataInitializer {
                 admin.setSuperAdmin(true);
                 usuariRepository.save(admin);
             }
-            // AGENT
-            String agentDni = "12345678A";
-            String agentEmail = "agent@test.com";
 
-            // Comprobamos por DNI (ID) para evitar el error de Duplicate Key
-            if (!agentRepository.existsById(agentDni) && !usuariRepository.existsByEmail(agentEmail)) {
+            // 2) AGENTS (pueden existir sin localització)
+            Agent a1 = ensureAgent(
+                    agentRepository, usuariRepository, passwordEncoder,
+                    "12345678A", "agent@test.com",
+                    "Agent Principal", "Cognom Agent", "Carrer xx de xx"
+            );
 
-                Localitzacio loc = ensureLocalitzacio(
-                        localitzacioRepository,
-                        "08001", "Barcelona Centre", "Carrer Major 1", "Barcelona", 10
-                );
+            // necesitamos 3 agentes (uno por localización).
+            Agent a2 = ensureAgent(
+                    agentRepository, usuariRepository, passwordEncoder,
+                    "11111111B", "agent2@test.com",
+                    "Agent 2", "Cognom 2", "Carrer 2"
+            );
 
-                Agent agent = new Agent();
-                agent.setNom("Agent Principal");
-                agent.setEmail(agentEmail);
-                agent.setPassword(passwordEncoder.encode("agent123"));
-                agent.setRol(Usuaris.Rol.AGENT);
-                agent.setEnabled(true);
-                agent.setEstatValidacio(Usuaris.EstatValidacio.ACCEPTAT);
-                agent.setDni(agentDni); // Usamos la variable definida arriba
-                agent.setCognom("Cognom Agent"); // He cambiado esto, tenías el DNI repetido en el apellido
-                agent.setAdreca("Carrer xx de xx");
-                agent.setLocalitzacio(loc);
+            Agent a3 = ensureAgent(
+                    agentRepository, usuariRepository, passwordEncoder,
+                    "22222222C", "agent3@test.com",
+                    "Agent 3", "Cognom 3", "Carrer 3"
+            );
 
-                agentRepository.save(agent);
-                System.out.println("✅ Agente creado: " + agentDni);
-            } else {
-                System.out.println("ℹ️ El Agente ya existe, saltando creación.");
-            }
-
-            // CLIENT
+            // 3) CLIENT
             if (usuariRepository.findByEmail("client@test.com") == null) {
                 Client client = new Client();
 
@@ -99,12 +84,12 @@ public class DataInitializer {
                 client.setDni(dniClient);
                 client.setNumeroIdentificacio(dniClient);
 
-                client.setNom("Client");               
-                client.setCognoms("Prova");            
-                client.setNacionalitat("Espanyola");   
+                client.setNom("Client");
+                client.setCognoms("Prova");
+                client.setNacionalitat("Espanyola");
 
                 client.setEmail("client@test.com");
-                client.setPassword(passwordEncoder.encode("12345678")); // pon 8+ si quieres evitar líos
+                client.setPassword(passwordEncoder.encode("12345678"));
                 client.setRol(Usuaris.Rol.CLIENT);
 
                 client.setEnabled(true);
@@ -122,17 +107,17 @@ public class DataInitializer {
                 usuariRepository.save(client);
             }
 
-            // 2) LOCALITZACIONS
+            // 4) LOCALITZACIONS (AHORA SIEMPRE con agente)
             Localitzacio l1 = ensureLocalitzacio(localitzacioRepository,
-                    "08001", "Barcelona Centre", "Carrer Major 1", "Barcelona", 10);
+                    "08001", "Barcelona Centre", "Carrer Major 1", "Barcelona", 10, a1);
 
             Localitzacio l2 = ensureLocalitzacio(localitzacioRepository,
-                    "08901", "L'Hospitalet", "Av. del Metro 12", "L'Hospitalet de Llobregat", 8);
+                    "08901", "L'Hospitalet", "Av. del Metro 12", "L'Hospitalet de Llobregat", 8, a2);
 
             Localitzacio l3 = ensureLocalitzacio(localitzacioRepository,
-                    "08201", "Sabadell", "Plaça Nova 3", "Sabadell", 6);
+                    "08201", "Sabadell", "Plaça Nova 3", "Sabadell", 6, a3);
 
-            // 3) VEHICLES + FOTO seed (desde resources/static/img)
+            // 5) VEHICLES + FOTO seed (desde resources/static/img)
             ensureVehicle(vehicleRepository, vehicleFotoRepository, resourceLoader, "1111AAA", l1,
                     "Audi A4", TipusVehicle.TURISME, 90, "Negre",
                     BigDecimal.valueOf(35.00), 300,
@@ -168,21 +153,78 @@ public class DataInitializer {
         };
     }
 
+    private Agent ensureAgent(
+            AgentRepository agentRepository,
+            UsuariRepository usuariRepository,
+            PasswordEncoder passwordEncoder,
+            String dni,
+            String email,
+            String nom,
+            String cognom,
+            String adreca
+    ) {
+        return agentRepository.findById(dni).orElseGet(() -> {
+
+            if (usuariRepository.existsByEmail(email)) {
+                throw new IllegalStateException("Ja existeix un usuari amb email: " + email);
+            }
+
+            Agent agent = new Agent();
+            agent.setDni(dni);
+            agent.setNom(nom);
+            agent.setCognom(cognom);
+            agent.setAdreca(adreca);
+
+            agent.setEmail(email);
+            agent.setPassword(passwordEncoder.encode("agent123"));
+            agent.setRol(Usuaris.Rol.AGENT);
+            agent.setEnabled(true);
+            agent.setEstatValidacio(Usuaris.EstatValidacio.ACCEPTAT);
+
+            return agentRepository.save(agent);
+        });
+    }
+
     private Localitzacio ensureLocalitzacio(
             LocalitzacioRepository repo,
             String codiPostal,
             String nom,
             String adreca,
             String ciutat,
-            int capacitat
+            int capacitat,
+            Agent agentAssignat
     ) {
-        return repo.findById(codiPostal).orElseGet(() -> {
+        return repo.findById(codiPostal).map(loc -> {
+
+            if (loc.getAgentAssignat() == null) {
+                
+                if (agentAssignat.getLocalitzacio() != null) {
+                    System.out.println("⚠️ L'agent " + agentAssignat.getDni()
+                            + " ja té una localització. No s'assigna a " + codiPostal);
+                    return loc; // no tocamos nada
+                }
+
+                loc.setAgentAssignat(agentAssignat);
+                return repo.save(loc);
+            }
+
+            return loc;
+
+        }).orElseGet(() -> {
             Localitzacio loc = new Localitzacio();
             loc.setCodiPostal(codiPostal);
             loc.setNom(nom);
             loc.setAdreca(adreca);
             loc.setCiutat(ciutat);
             loc.setCapacitatVehicles(capacitat);
+
+            
+            if (agentAssignat.getLocalitzacio() != null) {
+                throw new IllegalStateException("L'agent " + agentAssignat.getDni()
+                        + " ja té una localització assignada");
+            }
+
+            loc.setAgentAssignat(agentAssignat);
             return repo.save(loc);
         });
     }
@@ -206,12 +248,11 @@ public class DataInitializer {
     ) {
         String mat = matricula.toUpperCase();
 
-        // 1) Crear o recuperar vehicle
         Vehicle v = vehicleRepo.findById(mat).orElseGet(() -> {
             Vehicle nv = new Vehicle();
             nv.setMatricula(mat);
-            nv.setModel(model);          //  NUEVO CAMPO MODEL
-            nv.setTipus(tipus);          //  ENUM TipusVehicle
+            nv.setModel(model);
+            nv.setTipus(tipus);
             nv.setPotencia(potencia);
             nv.setColor(color);
             nv.setPreuDia(preuDia);
@@ -224,10 +265,8 @@ public class DataInitializer {
             return vehicleRepo.save(nv);
         });
 
-        // 2) Si NO tiene foto en BD, seed desde resources
         if (fotoRepo.findFirstByVehicle_Matricula(mat).isEmpty()) {
             String classpathLocation = "classpath:static" + staticImgPath;
-            // "/img/audia4.jpg" -> "classpath:static/img/audia4.jpg"
             seedFoto(fotoRepo, resourceLoader, v, classpathLocation);
         }
 
@@ -256,7 +295,6 @@ public class DataInitializer {
                 VehicleFoto foto = new VehicleFoto();
                 foto.setVehicle(vehicle);
 
-                // contentType por extensión (simple)
                 String lower = classpathLocation.toLowerCase();
                 if (lower.endsWith(".png")) {
                     foto.setContentType("image/png");

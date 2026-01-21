@@ -5,6 +5,7 @@
 package copernic.cat.gestiovehicles.repository;
 
 import copernic.cat.gestiovehicles.model.Agent;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -15,6 +16,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface AgentRepository extends JpaRepository<Agent, String> {
 
     Optional<Agent> findByEmail(String email);
-    Optional<Agent> findByDni(String dni);
-}
 
+    Optional<Agent> findByDni(String dni);    
+
+    List<Agent> findByLocalitzacioIsNull();
+
+    boolean existsByLocalitzacio_CodiPostal(String codiPostal);
+}

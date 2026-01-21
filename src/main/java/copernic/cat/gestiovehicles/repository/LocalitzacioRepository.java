@@ -4,6 +4,7 @@
  */
 package copernic.cat.gestiovehicles.repository;
 import copernic.cat.gestiovehicles.model.Localitzacio;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 /**
  *
@@ -13,4 +14,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface LocalitzacioRepository extends JpaRepository<Localitzacio, String> {
     boolean existsByCodiPostal(String codiPostal);
+    
+    boolean existsByAgentAssignat_Dni(String dni);
+
+    Optional<Localitzacio> findByAgentAssignat_Dni(String dni);
 }

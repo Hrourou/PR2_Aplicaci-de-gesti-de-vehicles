@@ -10,8 +10,7 @@ public class Agent extends Usuaris {
     private String cognom;
     private String adreca;
 
-    @ManyToOne
-    @JoinColumn(name = "localitzacio_codi_postal", nullable = false)
+    @OneToOne(mappedBy = "agentAssignat")
     private Localitzacio localitzacio;
 
     public Agent() {
