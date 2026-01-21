@@ -17,7 +17,9 @@ import org.slf4j.LoggerFactory;
 
 import java.security.Principal;
 import java.util.List;
-import java.util.Optional;
+import copernic.cat.gestiovehicles.repository.VehicleFotoRepository;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 
 @Controller
 @RequestMapping("/incidencies")
@@ -30,15 +32,18 @@ public class IncidenciaController {
     private final VehicleRepository vehicleRepository;
     private final UsuariRepository usuariRepository;
     private final IncidenciaRepository incidenciaRepository;
+    private final VehicleFotoRepository vehicleFotoRepository;
 
     public IncidenciaController(IncidenciaService incidenciaService,
             VehicleRepository vehicleRepository,
             UsuariRepository usuariRepository,
-            IncidenciaRepository incidenciaRepository) {
+            IncidenciaRepository incidenciaRepository,
+            VehicleFotoRepository vehicleFotoRepository) { // <--- AÑADIR AL CONSTRUCTOR
         this.incidenciaService = incidenciaService;
         this.vehicleRepository = vehicleRepository;
         this.usuariRepository = usuariRepository;
         this.incidenciaRepository = incidenciaRepository;
+        this.vehicleFotoRepository = vehicleFotoRepository; // <--- ASIGNAR
     }
 
     @GetMapping("/crear")
@@ -157,6 +162,39 @@ public class IncidenciaController {
         }
 
         return "redirect:/incidencies/list";
+    }
+
+    @GetMapping("/consultar/{id}")
+    public String consultarIncidencia(@PathVariable Long id, Model model) {
+
+        // Buscamos la incidencia
+        Incidencia incidencia = incidenciaRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Incidència no trobada: " + id));
+
+        // Pasamos el objeto a la vista
+        model.addAttribute("incidencia", incidencia);
+
+        return "incidencia-consulta";
+    }
+
+    @GetMapping("/fitxer/{id}")
+    @ResponseBody
+    public ResponseEntity<byte[]> servirFitxer(@PathVariable Long id) {
+        VehicleFoto foto = vehicleFotoRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Fitxer no trobat"));
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_TYPE, foto.getContentType()) // "image/jpeg", "application/pdf", etc.
+                .body(foto.getImageData());
+    }
+
+    @PostMapping("/foto/eliminar/{fotoId}")
+    public String eliminarFoto(@PathVariable Long fotoId, @RequestParam Long incidenciaId) {
+        // Borramos la foto directamente por su ID
+        vehicleFotoRepository.deleteById(fotoId);
+
+        // Redirigimos de nuevo a la pantalla de editar la incidencia
+        return "redirect:/incidencies/editar/" + incidenciaId;
     }
 
 }
