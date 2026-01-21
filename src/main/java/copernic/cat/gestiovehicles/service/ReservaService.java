@@ -35,17 +35,36 @@ public class ReservaService {
         this.clientRepository = clientRepository;
     }
 
-    // Devuelve vehicles disponibles
-    public List<Vehicle> vehiclesDisponibles(LocalDate inici, LocalDate fi) {
+    // Devuelve vehicles disponibles + filtros
+    public List<Vehicle> vehiclesDisponibles(
+        LocalDate inici,
+        LocalDate fi,
+        String tipus,
+        String codiPostal
+) {
 
-        List<Vehicle> tots = vehicleRepository.findAll();
+    List<Vehicle> disponibles = vehicleRepository.findAll().stream()
+            .filter(v -> reservaRepository
+                    .trobarReservesSolapades(v.getMatricula(), inici, fi)
+                    .isEmpty())
+            .toList();
 
-        return tots.stream()
-                .filter(v -> reservaRepository
-                .trobarReservesSolapades(v.getMatricula(), inici, fi)
-                .isEmpty())
+    if (tipus != null && !tipus.isBlank()) {
+        disponibles = disponibles.stream()
+                .filter(v -> v.getTipus().name().equals(tipus))
                 .toList();
     }
+
+    if (codiPostal != null && !codiPostal.isBlank()) {
+        disponibles = disponibles.stream()
+                .filter(v -> v.getLocalitzacio() != null
+                        && v.getLocalitzacio().getCodiPostal().equals(codiPostal))
+                .toList();
+    }
+
+    return disponibles;
+}
+
 
     // Calcular precio de reserva
     public double calcularPreu(String matricula, LocalDate inici, LocalDate fi) {
@@ -81,6 +100,21 @@ public class ReservaService {
     public List<Reserva> reservesDelClient(String email) {
     return reservaRepository.findByClientEmail(email);
 }
+    public void anularReserva(Long reservaId, String email) {
+
+    Reserva r = reservaRepository
+            .findByIdAndClientEmail(reservaId, email)
+            .orElseThrow(() -> new RuntimeException("Reserva no trobada o no autoritzada"));
+
+    if (r.getEstat() == Reserva.EstatReserva.CANCELADA) {
+        throw new RuntimeException("Aquesta reserva ja està anul·lada");
+    }
+
+    r.setEstat(Reserva.EstatReserva.CANCELADA);
+    reservaRepository.save(r);
+}
+    
+    
 
 
 }

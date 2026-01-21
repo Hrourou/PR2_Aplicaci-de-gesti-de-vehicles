@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 /**
@@ -17,6 +18,8 @@ import org.springframework.data.repository.query.Param;
  */
 public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     List<Reserva> findByClientEmail(String email);
+    Optional<Reserva> findByIdAndClientEmail(Long id, String email);
+
     
     @Query("""
         SELECT r FROM Reserva r

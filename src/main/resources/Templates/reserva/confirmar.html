@@ -26,10 +26,14 @@
             <input type="hidden" name="dataInici" th:value="${dataInici}">
             <input type="hidden" name="dataFi" th:value="${dataFi}">
 
-            <button type="submit" class="btn btn-success w-100">
+            <button type="submit" class="btn btn-success w-100 mb-2">
                 Confirmar reserva
             </button>
         </form>
+        
+        <button type="button" class="btn btn-outline-secondary w-100" onclick="history.back()">
+            Cancel·lar
+        </button>
 
     </div>
 
