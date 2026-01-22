@@ -105,6 +105,7 @@ public class IncidenciaController {
         if (!(usuari instanceof Agent)) {
             log.error("❌ Usuari no és Agent: {}", usuari.getClass());
             model.addAttribute("vehicles", vehicleRepository.findAll());
+            model.addAttribute("error", "Només els agents poden obrir incidències.");
             return "incidencia-form";
         }
 
@@ -124,8 +125,10 @@ public class IncidenciaController {
         } catch (Exception e) {
             log.error("🔥 ERROR guardant incidència", e);
             model.addAttribute("vehicles", vehicleRepository.findAll());
+            model.addAttribute("error", e.getMessage());
             return "incidencia-form";
         }
+
         log.debug("Agent abans de guardar: {}", incidencia.getAgent());
 
         return "redirect:/incidencies/list";

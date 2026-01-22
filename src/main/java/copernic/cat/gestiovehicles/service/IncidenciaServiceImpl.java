@@ -126,6 +126,19 @@ public class IncidenciaServiceImpl implements IncidenciaService {
 
         log.debug("👤 Agent assignat a la incidència: {}", agent.getNom());
 
+        // --- NUEVA VALIDACIÓN: el agent i el vehicle han d'estar a la mateixa localitzacio
+        Localitzacio agentLoc = agent.getLocalitzacio();
+        Localitzacio vehicleLoc = vehicle.getLocalitzacio();
+
+        if (agentLoc == null || vehicleLoc == null) {
+            // Si no hi ha localitzacio definida, bloquegem l'obertura
+            throw new IllegalStateException("No pots obrir una incidència: localització no definida per a agent o vehicle.");
+        }
+
+        if (!Objects.equals(agentLoc.getCodiPostal(), vehicleLoc.getCodiPostal())) {
+            throw new IllegalStateException("No pots obrir una incidència: l'agent no està a la mateixa localització del vehicle.");
+        }
+
         if (incidencia.getClientDni() != null && !incidencia.getClientDni().isBlank()) {
             Client client = clientRepository.findById(incidencia.getClientDni())
                     .orElseThrow(() -> new IllegalArgumentException("Client no trobat per DNI: " + incidencia.getClientDni()));
