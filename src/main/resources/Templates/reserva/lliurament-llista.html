@@ -15,7 +15,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
 
             <div th:if="${#lists.isEmpty(reserves)}" class="alert alert-warning">
                 No s'han trobat reserves amb aquests filtres.
-            </div>
+            </div>                     
 
             <div th:if="${!#lists.isEmpty(reserves)}" class="card shadow">
                 <div class="card-body">
@@ -42,16 +42,21 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                                 </td>
                                 <td th:text="${r.estat}"></td>
                                 <td class="text-end">
-                                    <a class="btn btn-success btn-sm"
+                                    <!-- Lliurar SOLO si ACTIVA -->
+                                    <a th:if="${r.estat.name() == 'ACTIVA'}"
                                        th:href="@{/agents/reserves/{id}/lliurar(id=${r.id})}"
-                                       th:if="${r.estat.name() == 'ACTIVA'}">
+                                       class="btn btn-success btn-sm">
                                         Lliurar
                                     </a>
 
-                                    <span class="badge bg-secondary" th:if="${r.estat.name() != 'ACTIVA'}">
-                                        No lliurable
-                                    </span>
+                                    <!-- Retornar SOLO si LLIURADA -->
+                                    <a th:if="${r.estat.name() == 'LLIURADA'}"
+                                       th:href="@{/agents/reserves/{id}/retornar(id=${r.id})}"
+                                       class="btn btn-primary btn-sm">
+                                        Retornar
+                                    </a>
                                 </td>
+
                             </tr>
                         </tbody>
                     </table>

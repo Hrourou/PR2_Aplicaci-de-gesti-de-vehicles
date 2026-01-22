@@ -5,13 +5,20 @@
 package copernic.cat.gestiovehicles.service;
 
 import copernic.cat.gestiovehicles.dto.LliuramentReservaDto;
+import copernic.cat.gestiovehicles.dto.RetornReservaDto;
+import copernic.cat.gestiovehicles.model.Agent;
 import copernic.cat.gestiovehicles.model.Client;
+import copernic.cat.gestiovehicles.model.Incidencia;
 import copernic.cat.gestiovehicles.model.Reserva;
 import copernic.cat.gestiovehicles.model.Vehicle;
+import copernic.cat.gestiovehicles.repository.AgentRepository;
 import copernic.cat.gestiovehicles.repository.ReservaRepository;
 import copernic.cat.gestiovehicles.repository.VehicleRepository;
 import copernic.cat.gestiovehicles.repository.ClientRepository;
+import copernic.cat.gestiovehicles.repository.IncidenciaRepository;
 import jakarta.validation.Valid;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -31,17 +38,23 @@ public class ReservaService {
     private final VehicleRepository vehicleRepository;
     private final ClientRepository clientRepository;
     private final LliuramentFotoService lliuramentFotoService;
-    
+    private final IncidenciaRepository incidenciaRepository;
+    private final AgentRepository agentRepository;
+
     public ReservaService(
             ReservaRepository reservaRepository,
             VehicleRepository vehicleRepository,
             ClientRepository clientRepository,
-            LliuramentFotoService lliuramentFotoService
+            LliuramentFotoService lliuramentFotoService,
+            IncidenciaRepository incidenciaRepository,
+            AgentRepository agentRepository
     ) {
         this.reservaRepository = reservaRepository;
         this.vehicleRepository = vehicleRepository;
         this.clientRepository = clientRepository;
         this.lliuramentFotoService = lliuramentFotoService;
+        this.incidenciaRepository = incidenciaRepository;
+        this.agentRepository = agentRepository;
     }
 
     // Devuelve vehicles disponibles + filtros
@@ -193,5 +206,93 @@ public class ReservaService {
 
         reservaRepository.save(r);
     }
-}
 
+    @Transactional
+    public void retornarReserva(Long reservaId, RetornReservaDto dto) {
+
+        Reserva r = reservaRepository.findById(reservaId).orElseThrow();
+
+        if (r.getEstat() != Reserva.EstatReserva.LLIURADA) {
+            throw new IllegalStateException("Només es pot retornar una reserva en estat LLIURADA");
+        }
+
+        Vehicle v = r.getVehicle();
+
+        LocalDateTime retorn = dto.getDataHoraRetorn();
+        r.setDataHoraRetorn(retorn);
+
+        // 1) calcular retraso
+        // Si tienes dataHoraLliurament, úsala para formar la hora teórica final.
+        // Si NO la tienes, asumimos fin a las 00:00 del día dataFi (menos preciso).
+        LocalDateTime fiTeorica;
+
+        if (r.getDataHoraLliurament() != null) {
+            fiTeorica = r.getDataFi().atTime(r.getDataHoraLliurament().toLocalTime());
+        } else {
+            // fallback si por lo que sea no hay dataHoraLliurament
+            fiTeorica = r.getDataFi().atTime(0, 0);
+        }
+
+        long minuts = ChronoUnit.MINUTES.between(fiTeorica, retorn);
+        int horesRetard = 0;
+
+        if (minuts > 0) {
+            horesRetard = (int) ((minuts + 59) / 60); // ceil
+        }
+        r.setHoresRetard(horesRetard);
+
+        // 2) coste por hora = preuDia / 24
+        BigDecimal preuDia = v.getPreuDia(); // BigDecimal
+        BigDecimal preuHora = preuDia.divide(BigDecimal.valueOf(24), 2, RoundingMode.HALF_UP);
+
+        BigDecimal costRetard = preuHora.multiply(BigDecimal.valueOf(horesRetard)).setScale(2, RoundingMode.HALF_UP);
+
+        // 3) aplicar fiança
+        BigDecimal fiansa = v.getFiansaStandard().setScale(2, RoundingMode.HALF_UP);
+
+        BigDecimal retengut = BigDecimal.ZERO;
+
+        // si hay retraso, se retiene del depósito
+        retengut = retengut.add(costRetard);
+
+        // 4) si hay desperfectos => crear incidencia y decidir fianza
+        if (dto.isTeDesperfectes()) {
+            // Aquí hay que conseguir el Agent.
+            // Opción rápida (demo): agent fijo
+            Agent agent = agentRepository.findByEmail("agent@test.com").orElseThrow();
+
+            Incidencia inc = new Incidencia();
+            inc.setVehicle(v);
+            inc.setAgent(agent);
+            inc.setDescripcio(dto.getDescripcioDesperfectes());
+            inc.setDataInici(LocalDateTime.now());
+            inc.setImputableClient(dto.isImputableClient());
+            inc.setReserva(r); // si añadiste relación
+
+            incidenciaRepository.save(inc);
+
+            if (dto.isImputableClient()) {
+                // retener toda la fianza (como dice el enunciado)
+                retengut = fiansa;
+            }
+        }
+
+        // 5) calcular importes anotados (no paga el sistema, solo lo registra)
+        if (retengut.compareTo(fiansa) > 0) {
+            retengut = fiansa; // nunca más de la fianza
+        }
+        BigDecimal retornat = fiansa.subtract(retengut).max(BigDecimal.ZERO);
+
+        r.setImportRetengut(retengut);
+        r.setImportRetornat(retornat);
+
+        // 6) cerrar reserva
+        r.setEstat(Reserva.EstatReserva.RETORNADA);
+
+        // 7) marcar vehículo disponible otra vez
+        v.setDisponible(true);
+
+        reservaRepository.save(r);
+        vehicleRepository.save(v);
+    }
+}

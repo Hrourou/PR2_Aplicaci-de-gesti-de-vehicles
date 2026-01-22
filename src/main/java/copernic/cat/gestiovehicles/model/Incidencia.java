@@ -44,6 +44,12 @@ public class Incidencia {
 
     @OneToMany(mappedBy = "incidencia", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<VehicleFoto> fotos = new ArrayList<>();
+    @ManyToOne
+    @JoinColumn(name = "reserva_id")
+    private Reserva reserva;
+
+    @Column(nullable = false)
+    private boolean imputableClient;
 
     public Incidencia() {
     }
@@ -124,7 +130,6 @@ public class Incidencia {
         this.dataFi = dataFi;
     }
 
-
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -150,4 +155,21 @@ public class Incidencia {
         fotos.remove(foto);
         foto.setIncidencia(null);
     }
+
+    public Reserva getReserva() {
+        return reserva;
+    }
+
+    public void setReserva(Reserva reserva) {
+        this.reserva = reserva;
+    }
+
+    public boolean isImputableClient() {
+        return imputableClient;
+    }
+
+    public void setImputableClient(boolean imputableClient) {
+        this.imputableClient = imputableClient;
+    }
+    
 }

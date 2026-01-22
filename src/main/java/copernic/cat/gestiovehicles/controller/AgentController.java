@@ -1,6 +1,7 @@
 package copernic.cat.gestiovehicles.controller;
 
 import copernic.cat.gestiovehicles.dto.LliuramentReservaDto;
+import copernic.cat.gestiovehicles.dto.RetornReservaDto;
 import copernic.cat.gestiovehicles.model.Agent;
 import copernic.cat.gestiovehicles.model.Localitzacio;
 import copernic.cat.gestiovehicles.model.Reserva;
@@ -34,6 +35,7 @@ public class AgentController {
         this.localitzacioRepository = localitzacioRepository;
         this.reservaRepository = reservaRepository;
         this.reservaService = reservaService;
+
     }
 
     // ====== ALTA ======
@@ -215,4 +217,92 @@ public class AgentController {
 
         return "redirect:/agents/lliurament?ok";
     }
+
+    @GetMapping("/retorn")
+    public String pantallaCercaRetorn() {
+        return "reserva/retorn-buscar";
+    }
+
+    @GetMapping("/retorn/resultats")
+    public String resultatsRetorn(
+            @RequestParam(required = false) Long id,
+            @RequestParam(required = false) String email,
+            @RequestParam(required = false) String matricula,
+            Model model
+    ) {
+        List<Reserva> reserves;
+
+        if (id != null) {
+            reserves = reservaRepository.findById(id).map(List::of).orElse(List.of());
+        } else if (email != null && !email.isBlank()) {
+            reserves = reservaRepository.findByClient_EmailIgnoreCase(email.trim());
+        } else if (matricula != null && !matricula.isBlank()) {
+            reserves = reservaRepository.findByVehicle_MatriculaIgnoreCase(matricula.trim().toUpperCase());
+        } else {
+            reserves = List.of();
+        }
+
+        model.addAttribute("reserves", reserves);
+        model.addAttribute("id", id);
+        model.addAttribute("email", email);
+        model.addAttribute("matricula", matricula);
+
+        return "reserva/retorn-llista";
+    }
+
+    @GetMapping("/reserves/{id}/retornar")
+    public String formRetornar(@PathVariable Long id, Model model) {
+        Reserva r = reservaRepository.findById(id).orElseThrow();
+
+        if (r.getEstat() != Reserva.EstatReserva.LLIURADA) {
+            // si quieres, manda a lista con error
+            return "redirect:/agents/retorn?error=estat";
+        }
+
+        RetornReservaDto dto = new RetornReservaDto();
+        dto.setDataHoraRetorn(java.time.LocalDateTime.now());
+
+        model.addAttribute("reserva", r);
+        model.addAttribute("dto", dto);
+        model.addAttribute("minDataHora", java.time.LocalDateTime.now());
+        model.addAttribute("maxDataHora", java.time.LocalDateTime.of(2060, 12, 31, 23, 59));
+        return "reserva/retorn-form";
+    }
+
+    @PostMapping("/reserves/{id}/retornar")
+    public String guardarRetornar(
+            @PathVariable Long id,
+            @Valid @ModelAttribute("dto") RetornReservaDto dto,
+            BindingResult result,
+            Model model
+    ) {
+        Reserva r = reservaRepository.findById(id).orElseThrow();
+
+        // validación extra: no > 2060
+        if (dto.getDataHoraRetorn() != null && dto.getDataHoraRetorn().getYear() > 2060) {
+            result.rejectValue("dataHoraRetorn", "invalid", "La data no pot ser superior a l'any 2060");
+        }
+
+        // validación extra: no pasado
+        if (dto.getDataHoraRetorn() != null && dto.getDataHoraRetorn().isBefore(java.time.LocalDateTime.now())) {
+            result.rejectValue("dataHoraRetorn", "invalid", "La data/hora no pot ser en el passat");
+        }
+
+        // si hay desperfectos, la descripción debe venir
+        if (dto.isTeDesperfectes() && (dto.getDescripcioDesperfectes() == null || dto.getDescripcioDesperfectes().isBlank())) {
+            result.rejectValue("descripcioDesperfectes", "invalid", "Has d'indicar la descripció dels desperfectes");
+        }
+
+        if (result.hasErrors()) {
+            model.addAttribute("reserva", r);
+            model.addAttribute("minDataHora", java.time.LocalDateTime.now());
+            model.addAttribute("maxDataHora", java.time.LocalDateTime.of(2060, 12, 31, 23, 59));
+            return "reserva/retorn-form";
+        }
+
+        reservaService.retornarReserva(id, dto);
+
+        return "redirect:/agents/retorn?ok";
+    }
+
 }
