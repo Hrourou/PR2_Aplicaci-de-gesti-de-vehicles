@@ -20,6 +20,11 @@
                   enctype="multipart/form-data"
                   class="card p-4 shadow">
 
+                <div th:if="${error}" class="alert alert-danger">
+                    <span th:text="${error}"></span>
+                </div>
+
+
                 <!-- VEHICLE -->
                 <div class="mb-3">
                     <label class="form-label">Vehicle</label>
@@ -115,6 +120,8 @@
                         Cancel·lar
                     </a>
                 </div>
+
+
 
             </form>
         </div>
