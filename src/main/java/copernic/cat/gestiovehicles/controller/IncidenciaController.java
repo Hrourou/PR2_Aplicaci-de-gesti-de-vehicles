@@ -20,7 +20,6 @@ import java.util.List;
 import copernic.cat.gestiovehicles.repository.VehicleFotoRepository;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.annotation.Transactional;
 
 @Controller
 @RequestMapping("/incidencies")
@@ -38,20 +37,20 @@ public class IncidenciaController {
     private final LocalitzacioRepository localitzacioRepository;
 
     public IncidenciaController(IncidenciaService incidenciaService,
-        VehicleRepository vehicleRepository,
-        UsuariRepository usuariRepository,
-        IncidenciaRepository incidenciaRepository,
-        VehicleFotoRepository vehicleFotoRepository,
-        ClientRepository clientRepository,
-        LocalitzacioRepository localitzacioRepository) {
-    this.incidenciaService = incidenciaService;
-    this.vehicleRepository = vehicleRepository;
-    this.usuariRepository = usuariRepository;
-    this.incidenciaRepository = incidenciaRepository;
-    this.vehicleFotoRepository = vehicleFotoRepository;
-    this.clientRepository = clientRepository;
-    this.localitzacioRepository = localitzacioRepository;
-}
+            VehicleRepository vehicleRepository,
+            UsuariRepository usuariRepository,
+            IncidenciaRepository incidenciaRepository,
+            VehicleFotoRepository vehicleFotoRepository,
+            ClientRepository clientRepository,
+            LocalitzacioRepository localitzacioRepository) {
+        this.incidenciaService = incidenciaService;
+        this.vehicleRepository = vehicleRepository;
+        this.usuariRepository = usuariRepository;
+        this.incidenciaRepository = incidenciaRepository;
+        this.vehicleFotoRepository = vehicleFotoRepository;
+        this.clientRepository = clientRepository;
+        this.localitzacioRepository = localitzacioRepository;
+    }
 
     @GetMapping("/crear")
     public String mostrarFormCrear(@RequestParam(value = "vehicleMatricula", required = false) String vehicleMatricula, Model model) {
@@ -59,15 +58,15 @@ public class IncidenciaController {
         if (vehicleMatricula != null) {
             vehicleRepository.findById(vehicleMatricula).ifPresent(incidencia::setVehicle);
         }
-         try {
-                if (incidencia.getLocalitzacio() != null) {
-                    incidencia.setLocalitzacio(incidencia.getLocalitzacio());
-                    incidencia.setLocalitzacioCodiPostal(incidencia.getLocalitzacio().getCodiPostal());
-                }
-            } catch (Exception ex) {
-                // evitar fallos si Vehicle no tiene ese getter o está null
-                log.debug("Vehicle no té localitzacio: {}", ex.getMessage());
+        try {
+            if (incidencia.getLocalitzacio() != null) {
+                incidencia.setLocalitzacio(incidencia.getLocalitzacio());
+                incidencia.setLocalitzacioCodiPostal(incidencia.getLocalitzacio().getCodiPostal());
             }
+        } catch (Exception ex) {
+            // evitar fallos si Vehicle no tiene ese getter o está null
+            log.debug("Vehicle no té localitzacio: {}", ex.getMessage());
+        }
         model.addAttribute("incidencia", incidencia);
         model.addAttribute("vehicles", vehicleRepository.findAll());
         model.addAttribute("localitzacions", localitzacioRepository.findAll());
@@ -133,12 +132,29 @@ public class IncidenciaController {
     }
 
     @GetMapping("/list")
-    public String llistarIncidencies(Model model) {
-        List<Incidencia> llista = incidenciaRepository.findAll();
-        llista.forEach(i
-                -> log.debug("Incidencia {} agent={}", i.getId(), i.getAgent())
-        );
+    public String llistarIncidencies(
+            @RequestParam(value = "matricula", required = false) String matricula,
+            @RequestParam(value = "localitzacio", required = false) String localitzacioCodiPostal,
+            @RequestParam(value = "dni", required = false) String dniClient,
+            @RequestParam(value = "estat", required = false) EstatIncidencia estat,
+            Model model) {
+
+        List<Incidencia> llista;
+        if (matricula == null && localitzacioCodiPostal == null && dniClient == null && estat == null) {
+            llista = incidenciaRepository.findAll();
+        } else {
+            llista = incidenciaService.filtrarIncidencies(matricula, localitzacioCodiPostal, dniClient, estat);
+        }
+
         model.addAttribute("incidencies", llista);
+        // Para mantener los valores en la vista (form)
+        model.addAttribute("filterMatricula", matricula);
+        model.addAttribute("filterLocalitzacio", localitzacioCodiPostal);
+        model.addAttribute("filterDni", dniClient);
+        model.addAttribute("filterEstat", estat);
+
+        // Necesitarás las localitzacions para el select
+        model.addAttribute("localitzacions", localitzacioRepository.findAll());
         return "incidencia-list";
     }
 

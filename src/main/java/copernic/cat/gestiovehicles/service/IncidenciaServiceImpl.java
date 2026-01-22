@@ -305,5 +305,21 @@ public class IncidenciaServiceImpl implements IncidenciaService {
         incidenciaRepository.save(inc);
         log.debug("✅ Incidència {} guardada després d'eliminar la foto", incidenciaId);
     }
+    
+    @Override
+@Transactional(readOnly = true)
+public List<Incidencia> filtrarIncidencies(String matricula, String localitzacioCodiPostal, String dniClient, EstatIncidencia estat) {
+    log.debug("➡️ filtrarIncidencies(matricula={}, localitzacio={}, dni={}, estat={})",
+            matricula, localitzacioCodiPostal, dniClient, estat);
+
+    // Normalizar inputs: convertir "" a null para que la query funcione con los :param IS NULL
+    if (matricula != null && matricula.isBlank()) matricula = null;
+    if (localitzacioCodiPostal != null && localitzacioCodiPostal.isBlank()) localitzacioCodiPostal = null;
+    if (dniClient != null && dniClient.isBlank()) dniClient = null;
+
+    List<Incidencia> result = incidenciaRepository.filtrar(matricula, localitzacioCodiPostal, dniClient, estat);
+    log.debug("🔎 Resultat filtrat: {} incidències", result.size());
+    return result;
+}
 
 }
