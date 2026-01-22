@@ -25,7 +25,6 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +37,8 @@ public class ReservaService {
     private final VehicleRepository vehicleRepository;
     private final ClientRepository clientRepository;
     private final LliuramentFotoService lliuramentFotoService;
+
+    // Para retorn/incidencias
     private final IncidenciaRepository incidenciaRepository;
     private final AgentRepository agentRepository;
 
@@ -57,23 +58,13 @@ public class ReservaService {
         this.agentRepository = agentRepository;
     }
 
-    // Devuelve vehicles disponibles + filtros
-    public List<Vehicle> vehiclesDisponibles(
-            LocalDate inici,
-            LocalDate fi,
-            String tipus,
-            String codiPostal
-    ) {
+    // ===== VEHICLES DISPONIBLES =====
+    public List<Vehicle> vehiclesDisponibles(LocalDate inici, LocalDate fi, String tipus, String codiPostal) {
 
         List<Vehicle> disponibles = vehicleRepository.findAll().stream()
-                // NO mostrar vehicles desactivats
                 .filter(Vehicle::isActiu)
-                // () si també vols que només surtin els "disponible=true"
                 .filter(Vehicle::isDisponible)
-                // només els que NO tenen reserves solapades
-                .filter(v -> reservaRepository
-                .trobarReservesSolapades(v.getMatricula(), inici, fi)
-                .isEmpty())
+                .filter(v -> reservaRepository.trobarReservesSolapades(v.getMatricula(), inici, fi).isEmpty())
                 .toList();
 
         if (tipus != null && !tipus.isBlank()) {
@@ -92,13 +83,14 @@ public class ReservaService {
         return disponibles;
     }
 
-    // Calcular precio de reserva
+    // ===== CALCULAR PREU =====
     public double calcularPreu(String matricula, LocalDate inici, LocalDate fi) {
         Vehicle v = vehicleRepository.findById(matricula).orElseThrow();
         long dies = ChronoUnit.DAYS.between(inici, fi) + 1;
         return dies * v.getPreuDia().doubleValue();
     }
 
+    // ===== CREAR RESERVA =====
     public void crearReserva(String matricula, LocalDate inici, LocalDate fi) {
 
         Vehicle v = vehicleRepository.findById(matricula).orElseThrow();
@@ -108,10 +100,7 @@ public class ReservaService {
             throw new IllegalStateException("Aquest vehicle està desactivat");
         }
 
-        boolean ocupat = !reservaRepository
-                .trobarReservesSolapades(matricula, inici, fi)
-                .isEmpty();
-
+        boolean ocupat = !reservaRepository.trobarReservesSolapades(matricula, inici, fi).isEmpty();
         if (ocupat) {
             throw new RuntimeException("Aquest vehicle ja està reservat en aquestes dates");
         }
@@ -126,7 +115,7 @@ public class ReservaService {
 
         reservaRepository.save(r);
 
-        //YA NO DISPONIBLE
+        // Ya no disponible
         v.setDisponible(false);
         vehicleRepository.save(v);
     }
@@ -136,7 +125,6 @@ public class ReservaService {
     }
 
     public void anularReserva(Long reservaId, String email) {
-
         Reserva r = reservaRepository
                 .findByIdAndClient_EmailIgnoreCase(reservaId, email)
                 .orElseThrow(() -> new RuntimeException("Reserva no trobada o no autoritzada"));
@@ -149,33 +137,22 @@ public class ReservaService {
         reservaRepository.save(r);
     }
 
-    // per agent
-    public List<Reserva> buscarReservesAgent(
-            Long id,
-            String email,
-            String matricula
-    ) {
+    // ===== BUSCAR RESERVES (AGENT) =====
+    public List<Reserva> buscarReservesAgent(Long id, String email, String matricula) {
         return reservaRepository.buscarReservesAgent(
                 id,
-                (email == null || email.isBlank()) ? null : email,
-                (matricula == null || matricula.isBlank()) ? null : matricula
+                (email == null || email.isBlank()) ? null : email.trim(),
+                (matricula == null || matricula.isBlank()) ? null : matricula.trim().toUpperCase()
         );
     }
 
-    public void anularReservaAgent(
-            Long id,
-            String motiu,
-            Double percentatgeRetorn
-    ) {
+    public void anularReservaAgent(Long id, String motiu, Double percentatgeRetorn) {
         Reserva r = reservaRepository.findById(id).orElseThrow();
         r.setEstat(Reserva.EstatReserva.CANCELADA);
-
-        // 
-        // r.setMotiuAnulacio(motiu);
-        // r.setPercentatgeRetorn(percentatgeRetorn);
         reservaRepository.save(r);
     }
 
+    // ===== LLIURAR =====
     @Transactional
     public void lliurarReserva(Long reservaId, @Valid LliuramentReservaDto dto, MultipartFile[] fotos) {
 
@@ -186,14 +163,12 @@ public class ReservaService {
             throw new IllegalStateException("Només es pot lliurar una reserva ACTIVA");
         }
 
-        // Si no te pasan fecha/hora, usamos ahora
         LocalDateTime dataHora = (dto.getDataHora() != null) ? dto.getDataHora() : LocalDateTime.now();
 
         r.setDataHoraLliurament(dataHora);
         r.setEstatLliuramentDescripcio(dto.getDescripcio());
         r.setEstat(Reserva.EstatReserva.LLIURADA);
 
-        // Fotos opcionales
         List<String> ids = new ArrayList<>();
         if (fotos != null) {
             for (MultipartFile f : fotos) {
@@ -207,6 +182,7 @@ public class ReservaService {
         reservaRepository.save(r);
     }
 
+    // ===== RETORNAR =====
     @Transactional
     public void retornarReserva(Long reservaId, RetornReservaDto dto) {
 
@@ -221,44 +197,26 @@ public class ReservaService {
         LocalDateTime retorn = dto.getDataHoraRetorn();
         r.setDataHoraRetorn(retorn);
 
-        // 1) calcular retraso
-        // Si tienes dataHoraLliurament, úsala para formar la hora teórica final.
-        // Si NO la tienes, asumimos fin a las 00:00 del día dataFi (menos preciso).
+        // Hora teòrica fi
         LocalDateTime fiTeorica;
-
         if (r.getDataHoraLliurament() != null) {
             fiTeorica = r.getDataFi().atTime(r.getDataHoraLliurament().toLocalTime());
         } else {
-            // fallback si por lo que sea no hay dataHoraLliurament
             fiTeorica = r.getDataFi().atTime(0, 0);
         }
 
         long minuts = ChronoUnit.MINUTES.between(fiTeorica, retorn);
-        int horesRetard = 0;
-
-        if (minuts > 0) {
-            horesRetard = (int) ((minuts + 59) / 60); // ceil
-        }
+        int horesRetard = (minuts > 0) ? (int) ((minuts + 59) / 60) : 0; // ceil
         r.setHoresRetard(horesRetard);
 
-        // 2) coste por hora = preuDia / 24
-        BigDecimal preuDia = v.getPreuDia(); // BigDecimal
+        BigDecimal preuDia = v.getPreuDia();
         BigDecimal preuHora = preuDia.divide(BigDecimal.valueOf(24), 2, RoundingMode.HALF_UP);
-
         BigDecimal costRetard = preuHora.multiply(BigDecimal.valueOf(horesRetard)).setScale(2, RoundingMode.HALF_UP);
 
-        // 3) aplicar fiança
         BigDecimal fiansa = v.getFiansaStandard().setScale(2, RoundingMode.HALF_UP);
+        BigDecimal retengut = costRetard;
 
-        BigDecimal retengut = BigDecimal.ZERO;
-
-        // si hay retraso, se retiene del depósito
-        retengut = retengut.add(costRetard);
-
-        // 4) si hay desperfectos => crear incidencia y decidir fianza
         if (dto.isTeDesperfectes()) {
-            // Aquí hay que conseguir el Agent.
-            // Opción rápida (demo): agent fijo
             Agent agent = agentRepository.findByEmail("agent@test.com").orElseThrow();
 
             Incidencia inc = new Incidencia();
@@ -267,29 +225,24 @@ public class ReservaService {
             inc.setDescripcio(dto.getDescripcioDesperfectes());
             inc.setDataInici(LocalDateTime.now());
             inc.setImputableClient(dto.isImputableClient());
-            inc.setReserva(r); // si añadiste relación
+            inc.setReserva(r);
 
             incidenciaRepository.save(inc);
 
             if (dto.isImputableClient()) {
-                // retener toda la fianza (como dice el enunciado)
-                retengut = fiansa;
+                retengut = fiansa; // retener toda la fiança
             }
         }
 
-        // 5) calcular importes anotados (no paga el sistema, solo lo registra)
         if (retengut.compareTo(fiansa) > 0) {
-            retengut = fiansa; // nunca más de la fianza
+            retengut = fiansa;
         }
         BigDecimal retornat = fiansa.subtract(retengut).max(BigDecimal.ZERO);
 
         r.setImportRetengut(retengut);
         r.setImportRetornat(retornat);
 
-        // 6) cerrar reserva
         r.setEstat(Reserva.EstatReserva.RETORNADA);
-
-        // 7) marcar vehículo disponible otra vez
         v.setDisponible(true);
 
         reservaRepository.save(r);

@@ -19,6 +19,19 @@
             <form th:object="${incidencia}"
                   class="card p-4 shadow">
 
+                <div class="mb-3">
+                    <label class="form-label">DNI Client</label>
+                    <input type="text" class="form-control" th:value="${incidencia.clientDni}" readonly disabled />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Localització</label>
+                    <input type="text" class="form-control"
+                           th:value="${incidencia.localitzacio != null ? incidencia.localitzacio.nom + ' (' + incidencia.localitzacio.codiPostal + ')' : '—'}"
+                           readonly disabled />
+                </div>
+
+
                 <!-- DESCRIPCIÓN -->
                 <div class="mb-3">
                     <label class="form-label">Descripció</label>
@@ -50,44 +63,44 @@
                                th:field="*{dataInici}"
                                readonly
                                disabled>
-               
-                </div>
 
-
-
-                <div class="mb-4">
-                    <label class="form-label fw-bold">Fitxers adjunts</label>
-
-                    <div th:if="${!incidencia.fotos.isEmpty()}">
-                        <ul class="list-group">
-                            <li class="list-group-item d-flex justify-content-between align-items-center" 
-                                th:each="foto : ${incidencia.fotos}">
-
-                                <span>
-                                    <strong>Fitxer ID:</strong> <span th:text="${foto.id}"></span>
-                                    <span class="text-muted ms-2" th:text="'(' + ${foto.contentType} + ')'"></span>
-                                </span>
-
-                                <a th:href="@{/incidencies/fitxer/{id}(id=${foto.id})}" 
-                                   class="btn btn-sm btn-outline-primary" 
-                                   target="_blank">
-                                    ⬇️ Descarregar / Veure
-                                </a>
-                            </li>
-                        </ul>
                     </div>
 
-                    <p class="text-muted" th:if="${incidencia.fotos.isEmpty()}">
-                        No hi ha fitxers adjunts.
-                    </p>
-                </div>
-                <!-- BOTONES: no hay botón de submit, sólo volver a la lista -->
-                <div class="mt-4">
-                    <a th:href="@{/incidencies/list}"
-                       class="btn btn-secondary">
-                        Tornar
-                    </a>
-                </div>
+
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Fitxers adjunts</label>
+
+                        <div th:if="${!incidencia.fotos.isEmpty()}">
+                            <ul class="list-group">
+                                <li class="list-group-item d-flex justify-content-between align-items-center" 
+                                    th:each="foto : ${incidencia.fotos}">
+
+                                    <span>
+                                        <strong>Fitxer ID:</strong> <span th:text="${foto.id}"></span>
+                                        <span class="text-muted ms-2" th:text="'(' + ${foto.contentType} + ')'"></span>
+                                    </span>
+
+                                    <a th:href="@{/incidencies/fitxer/{id}(id=${foto.id})}" 
+                                       class="btn btn-sm btn-outline-primary" 
+                                       target="_blank">
+                                        ⬇️ Descarregar / Veure
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <p class="text-muted" th:if="${incidencia.fotos.isEmpty()}">
+                            No hi ha fitxers adjunts.
+                        </p>
+                    </div>
+                    <!-- BOTONES: no hay botón de submit, sólo volver a la lista -->
+                    <div class="mt-4">
+                        <a th:href="@{/incidencies/list}"
+                           class="btn btn-secondary">
+                            Tornar
+                        </a>
+                    </div>
 
             </form>
         </div>

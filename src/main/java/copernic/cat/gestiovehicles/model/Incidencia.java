@@ -51,6 +51,26 @@ public class Incidencia {
     @Column(nullable = false)
     private boolean imputableClient;
 
+    // ----------------------- NUEVOS CAMPOS -----------------------
+    // Snapshot del DNI del client (persistente)
+    @Column(name = "client_dni", length = 9)
+    private String clientDni;
+
+    // Relación con Client (opcional)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "client_dni_fk", referencedColumnName = "dni")
+    private Client client;
+
+    // Relación con Localitzacio (opcional)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "localitzacio_codi_postal", referencedColumnName = "codi_postal")
+    private Localitzacio localitzacio;
+
+    // Campo transitorio para binding en formularios (select)
+    @Transient
+    private String localitzacioCodiPostal;
+    // ------------------------------------------------------------
+
     public Incidencia() {
     }
 
@@ -156,6 +176,44 @@ public class Incidencia {
         foto.setIncidencia(null);
     }
 
+    // ------------------- GETTERS / SETTERS NUEVOS -------------------
+    public String getClientDni() {
+        return clientDni;
+    }
+
+    public void setClientDni(String clientDni) {
+        this.clientDni = clientDni;
+    }
+
+    public Client getClient() {
+        return client;
+    }
+
+    public void setClient(Client client) {
+        this.client = client;
+        if (client != null) {
+            this.clientDni = client.getDni();
+        }
+    }
+
+    public Localitzacio getLocalitzacio() {
+        return localitzacio;
+    }
+
+    public void setLocalitzacio(Localitzacio localitzacio) {
+        this.localitzacio = localitzacio;
+    }
+
+    public String getLocalitzacioCodiPostal() {
+        return localitzacioCodiPostal;
+    }
+
+    public void setLocalitzacioCodiPostal(String localitzacioCodiPostal) {
+        this.localitzacioCodiPostal = localitzacioCodiPostal;
+    }
+    
+    // ---------------------------------------------------------------
+
     public Reserva getReserva() {
         return reserva;
     }
@@ -171,5 +229,5 @@ public class Incidencia {
     public void setImputableClient(boolean imputableClient) {
         this.imputableClient = imputableClient;
     }
-    
 }
+

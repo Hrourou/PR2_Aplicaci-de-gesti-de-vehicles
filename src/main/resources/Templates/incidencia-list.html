@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org">
     <head>
         <meta charset="UTF-8">
         <title>Llistat d'Incidències</title>
@@ -21,6 +21,46 @@
                 </a>
             </div>
 
+            <form th:action="@{/incidencies/list}" method="get" class="row g-2 mb-3">
+                <div class="col-md-3">
+                    <input class="form-control" type="text" name="matricula" placeholder="Matrícula"
+                           th:value="${filterMatricula}">
+                </div>
+
+                <div class="col-md-3">
+                    <select class="form-select" name="localitzacio">
+                        <!-- valor vacío con atributo HTML normal -->
+                        <option value="">-- Localització --</option>
+                        <option th:each="loc : ${localitzacions}"
+                                th:value="${loc.codiPostal}"
+                                th:text="${loc.nom + ' (' + loc.codiPostal + ')'}"
+                                th:selected="${filterLocalitzacio == loc.codiPostal}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <input class="form-control" type="text" name="dni" placeholder="DNI client" th:value="${filterDni}">
+                </div>
+
+                <div class="col-md-2">
+                    <select class="form-select" name="estat">
+                        <!-- valor vacío con atributo HTML normal -->
+                        <option value="">-- Estat --</option>
+                        <option th:each="e : ${T(copernic.cat.gestiovehicles.model.EstatIncidencia).values()}"
+                                th:value="${e}"
+                                th:text="${e}"
+                                th:selected="${filterEstat != null and filterEstat == e}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <button class="btn btn-primary w-100" type="submit">Filtrar</button>
+                </div>
+            </form>
+
+
             <!-- TABLA -->
             <div class="card shadow-sm">
                 <div class="card-body p-0">
@@ -31,7 +71,8 @@
                                 <th>ID</th>
                                 <th>Vehicle</th>
                                 <th>Agent</th>
-                                <th>Descripció</th>
+                                <th>Client DNI</th>
+                                <th>Localització</th>
                                 <th>Estat</th>
                                 <th>Data inici</th>
                                 <th>Data fi</th>
@@ -51,20 +92,17 @@
                                     Agent
                                 </td>
 
-                                <td th:text="${inc.descripcio != null && inc.descripcio.length() > 100 
-                                    ? inc.descripcio.substring(0,100) + '...' 
-                                    : inc.descripcio}">
-                                    Descripció...
-                                </td>
+                                <td th:text="${inc.clientDni != null ? inc.clientDni : '—'}"></td>
+                                <td th:text="${inc.localitzacio != null ? inc.localitzacio.nom : '—'}"></td>
 
                                 <td>
                                     <span class="badge bg-warning text-dark"
-                                          th:if="${inc.estat.name() == 'OBERTA'}">
+                                          th:if="${inc.estat != null and inc.estat.name() == 'OBERTA'}">
                                         OBERTA
                                     </span>
 
                                     <span class="badge bg-success"
-                                          th:if="${inc.estat.name() == 'TANCADA'}">
+                                          th:if="${inc.estat != null and inc.estat.name() == 'TANCADA'}">
                                         TANCADA
                                     </span>
                                 </td>
@@ -87,7 +125,7 @@
                                     </a>
 
                                     <!-- EDITAR (RF62) -->
-                                    <a th:if="${inc.estat.name() == 'OBERTA'}"
+                                    <a th:if="${inc.estat != null and inc.estat.name() == 'OBERTA'}"
                                        th:href="@{/incidencies/editar/{id}(id=${inc.id})}"
                                        class="btn btn-sm btn-outline-primary me-1">
                                         Editar
@@ -96,7 +134,7 @@
                                     <!-- TANCAR (RF61) -->
                                     <form th:action="@{/incidencies/tancar/{id}(id=${inc.id})}"
                                           method="post"
-                                          th:if="${inc.estat.name() == 'OBERTA'}"
+                                          th:if="${inc.estat != null and inc.estat.name() == 'OBERTA'}"
                                           style="display:inline">
 
                                         <button type="submit"
@@ -111,7 +149,7 @@
 
                             <!-- SIN DATOS -->
                             <tr th:if="${#lists.isEmpty(incidencies)}">
-                                <td colspan="8" class="text-center text-muted py-4">
+                                <td colspan="9" class="text-center text-muted py-4">
                                     No hi ha incidències registrades
                                 </td>
                             </tr>
@@ -125,5 +163,6 @@
 
     </body>
 </html>
+
 
 
