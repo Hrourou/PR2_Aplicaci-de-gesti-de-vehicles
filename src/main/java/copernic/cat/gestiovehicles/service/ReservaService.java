@@ -127,5 +127,35 @@ public class ReservaService {
         r.setEstat(Reserva.EstatReserva.CANCELADA);
         reservaRepository.save(r);
     }
+    // per agent
+    public List<Reserva> buscarReservesAgent(
+        Long id,
+        String email,
+        String matricula
+) {
+    return reservaRepository.buscarReservesAgent(
+            id,
+            (email == null || email.isBlank()) ? null : email,
+            (matricula == null || matricula.isBlank()) ? null : matricula
+    );
+}
+
+public void anularReservaAgent(
+        Long id,
+        String motiu,
+        Double percentatgeRetorn
+) {
+    Reserva r = reservaRepository.findById(id).orElseThrow();
+    r.setEstat(Reserva.EstatReserva.CANCELADA);
+
+    // 
+    // r.setMotiuAnulacio(motiu);
+    // r.setPercentatgeRetorn(percentatgeRetorn);
+
+    reservaRepository.save(r);
+}
+
+
+
 
 }

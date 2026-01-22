@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestió Reserves (Agent)</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+
+    <!-- Título y botón en misma línea -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Gestió de Reserves</h2>
+        <a th:href="@{/agent}" class="btn btn-outline-secondary">
+            ← Dashboard
+        </a>
+    </div>
+
+    <!-- FILTROS -->
+    <form method="get" class="card p-3 mb-4">
+        <div class="row g-2">
+            <div class="col-md-3">
+                <input type="number" name="id" class="form-control"
+                       placeholder="Codi reserva">
+            </div>
+            <div class="col-md-3">
+                <input type="email" name="email" class="form-control"
+                       placeholder="Email client">
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="matricula" class="form-control"
+                       placeholder="Matrícula">
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-primary w-100">
+                    Cercar
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <!-- TABLA -->
+    <table class="table table-striped shadow">
+        <thead class="table-dark">
+            <tr>
+                <th>Codi</th>
+                <th>Client</th>
+                <th>Vehicle</th>
+                <th>Dates</th>
+                <th>Preu</th>
+                <th>Anul·lar</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="r : ${reserves}">
+                <td th:text="${r.id}"></td>
+                <td th:text="${r.client.email}"></td>
+                <td th:text="${r.vehicle.matricula}"></td>
+                <td th:text="${r.dataInici + ' → ' + r.dataFi}"></td>
+                <td th:text="${r.preuFinal} + ' €'"></td>
+                <td>
+                    <form th:action="@{/reserves/agent/anular}" method="post"
+                          class="d-flex gap-2">
+                        <input type="hidden" name="id" th:value="${r.id}">
+                        <input type="text" name="motiu"
+                               class="form-control form-control-sm"
+                               placeholder="Motiu" required>
+                        <input type="number" name="percentatge"
+                               class="form-control form-control-sm"
+                               placeholder="% retorn"
+                               min="0" max="100" step="1" required>
+                        <button class="btn btn-danger btn-sm">
+                            Anul·lar
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+</div>
+
+</body>
+</html>
