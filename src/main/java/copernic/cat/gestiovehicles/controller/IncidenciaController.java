@@ -59,6 +59,15 @@ public class IncidenciaController {
         if (vehicleMatricula != null) {
             vehicleRepository.findById(vehicleMatricula).ifPresent(incidencia::setVehicle);
         }
+         try {
+                if (incidencia.getLocalitzacio() != null) {
+                    incidencia.setLocalitzacio(incidencia.getLocalitzacio());
+                    incidencia.setLocalitzacioCodiPostal(incidencia.getLocalitzacio().getCodiPostal());
+                }
+            } catch (Exception ex) {
+                // evitar fallos si Vehicle no tiene ese getter o está null
+                log.debug("Vehicle no té localitzacio: {}", ex.getMessage());
+            }
         model.addAttribute("incidencia", incidencia);
         model.addAttribute("vehicles", vehicleRepository.findAll());
         model.addAttribute("localitzacions", localitzacioRepository.findAll());

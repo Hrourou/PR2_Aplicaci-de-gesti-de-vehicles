@@ -21,21 +21,25 @@
                       method="post"
                       enctype="multipart/form-data">
 
+                    <!-- DNI CLIENT (NO EDITABLE) -->
                     <div class="mb-3">
                         <label class="form-label">DNI Client</label>
-                        <input type="text" class="form-control" th:field="*{clientDni}" />
+                        <!-- mostramos el DNI, pero disabled para que no pueda editarse -->
+                        <input type="text"
+                               class="form-control"
+                               th:value="${incidencia.clientDni}"
+                               readonly
+                               disabled />
                     </div>
 
+                    <!-- LOCALITZACIÓ (NO EDITABLE) -->
                     <div class="mb-3">
                         <label class="form-label">Localització</label>
-                        <select class="form-select" th:field="*{localitzacioCodiPostal}">
-                            <option value="">-- Selecciona --</option>
-                            <option th:each="loc : ${localitzacions}"
-                                    th:value="${loc.codiPostal}"
-                                    th:text="${loc.nom + ' — ' + loc.codiPostal}"
-                                    th:selected="${incidencia.localitzacio != null and incidencia.localitzacio.codiPostal == loc.codiPostal}">
-                            </option>
-                        </select>
+                        <input type="text"
+                               class="form-control"
+                               th:value="${incidencia.localitzacio != null ? incidencia.localitzacio.nom + ' — ' + incidencia.localitzacio.codiPostal : ''}"
+                               readonly
+                               disabled />
                     </div>
 
 

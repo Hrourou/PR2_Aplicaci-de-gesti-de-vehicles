@@ -33,7 +33,6 @@
                                 <th>Agent</th>
                                 <th>Client DNI</th>
                                 <th>Localització</th>
-                                <th>Descripció</th>
                                 <th>Estat</th>
                                 <th>Data inici</th>
                                 <th>Data fi</th>
@@ -56,11 +55,6 @@
                                 <td th:text="${inc.clientDni != null ? inc.clientDni : '—'}"></td>
                                 <td th:text="${inc.localitzacio != null ? inc.localitzacio.nom : '—'}"></td>
 
-                                <td th:text="${inc.descripcio != null && inc.descripcio.length() > 100 
-                                    ? inc.descripcio.substring(0,100) + '...' 
-                                    : inc.descripcio}">
-                                    Descripció...
-                                </td>
 
                                 <td>
                                     <span class="badge bg-warning text-dark"
@@ -116,7 +110,7 @@
 
                             <!-- SIN DATOS -->
                             <tr th:if="${#lists.isEmpty(incidencies)}">
-                                <td colspan="8" class="text-center text-muted py-4">
+                                <td colspan="9" class="text-center text-muted py-4">
                                     No hi ha incidències registrades
                                 </td>
                             </tr>
