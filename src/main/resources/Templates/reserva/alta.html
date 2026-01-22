@@ -12,23 +12,24 @@
 
 <div class="container mt-5">
     <a th:href="@{/vehicles}" class="btn btn-outline-secondary">
-            ← Tornar
+        ← Tornar
     </a>
     <h2 class="text-center mb-4">Crear reserva</h2>
     
     <div class="card shadow-sm">
         <div class="card-body">
-
             
-            <form th:action="@{/reserves/vehicles}" method="get">
+            <form th:action="@{/reserves/vehicles}" method="get" id="reservaForm">
 
                 <!-- Data inici -->
                 <div class="mb-3">
-                    <label class="form-label">Data d’inici</label>
+                    <label class="form-label">Data d'inici</label>
                     <input type="date"
                            name="dataInici"
+                           id="dataInici"
                            class="form-control"
                            required>
+                    <div class="invalid-feedback" id="errorInici"></div>
                 </div>
 
                 <!-- Data fi -->
@@ -36,8 +37,10 @@
                     <label class="form-label">Data final</label>
                     <input type="date"
                            name="dataFi"
+                           id="dataFi"
                            class="form-control"
                            required>
+                    <div class="invalid-feedback" id="errorFi"></div>
                 </div>
 
                 <!-- button -->
@@ -54,6 +57,133 @@
 
 </div>
 
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const dataIniciInput = document.getElementById('dataInici');
+    const dataFiInput = document.getElementById('dataFi');
+    const form = document.getElementById('reservaForm');
+    
+    // Obtener fecha de hoy
+    const hoy = new Date();
+    const hoyString = hoy.toISOString().split('T')[0];
+    
+    // Configurar fechas mínimas y máximas (40 años máximo)
+    const anyoMaximo = new Date();
+    anyoMaximo.setFullYear(hoy.getFullYear() + 40);
+    const fechaMaxima = anyoMaximo.toISOString().split('T')[0];
+    
+    // Establecer valores mínimos y máximos
+    dataIniciInput.min = hoyString;
+    dataIniciInput.max = fechaMaxima;
+    dataFiInput.min = hoyString; // Fecha final NO puede ser antes de hoy
+    dataFiInput.max = fechaMaxima;
+    
+    // Evento para cambiar la fecha final mínima
+    dataIniciInput.addEventListener('change', function() {
+        // La fecha final mínima será la MAYOR entre hoy y la fecha inicio
+        const fechaMinimaFinal = this.value > hoyString ? this.value : hoyString;
+        dataFiInput.min = fechaMinimaFinal;
+        
+        // Si la fecha final es anterior a la nueva fecha mínima, resetearla
+        if (dataFiInput.value && dataFiInput.value < fechaMinimaFinal) {
+            dataFiInput.value = fechaMinimaFinal;
+        }
+    });
+    
+    // También actualizar cuando se carga la página
+    if (dataIniciInput.value) {
+        const fechaMinimaFinal = dataIniciInput.value > hoyString ? dataIniciInput.value : hoyString;
+        dataFiInput.min = fechaMinimaFinal;
+    }
+    
+    // Validación del formulario
+    form.addEventListener('submit', function(e) {
+        let valido = true;
+        
+        // Resetear errores
+        dataIniciInput.classList.remove('is-invalid');
+        dataFiInput.classList.remove('is-invalid');
+        document.getElementById('errorInici').textContent = '';
+        document.getElementById('errorFi').textContent = '';
+        
+        // Validar fecha inicio
+        if (!dataIniciInput.value) {
+            dataIniciInput.classList.add('is-invalid');
+            document.getElementById('errorInici').textContent = 'Selecciona una data d\'inici';
+            valido = false;
+        } else {
+            const dataInici = new Date(dataIniciInput.value);
+            const anyoInici = dataInici.getFullYear();
+            
+            // Verificar que no sea antes de hoy
+            if (dataIniciInput.value < hoyString) {
+                dataIniciInput.classList.add('is-invalid');
+                document.getElementById('errorInici').textContent = 'La data d\'inici no pot ser anterior a avui';
+                valido = false;
+            }
+            // Verificar rango de años
+            else if (anyoInici < 2024 || anyoInici > 2064) {
+                dataIniciInput.classList.add('is-invalid');
+                document.getElementById('errorInici').textContent = 'Any vàlid: 2024 - 2064';
+                valido = false;
+            }
+        }
+        
+        // Validar fecha fin
+        if (!dataFiInput.value) {
+            dataFiInput.classList.add('is-invalid');
+            document.getElementById('errorFi').textContent = 'Selecciona una data final';
+            valido = false;
+        } else {
+            const dataFi = new Date(dataFiInput.value);
+            const anyoFi = dataFi.getFullYear();
+            
+            // Verificar que no sea antes de hoy
+            if (dataFiInput.value < hoyString) {
+                dataFiInput.classList.add('is-invalid');
+                document.getElementById('errorFi').textContent = 'La data final no pot ser anterior a avui';
+                valido = false;
+            }
+            // Verificar que no sea antes de fecha inicio
+            else if (dataIniciInput.value && dataFiInput.value < dataIniciInput.value) {
+                dataFiInput.classList.add('is-invalid');
+                document.getElementById('errorFi').textContent = 'La data final no pot ser anterior a la data d\'inici';
+                valido = false;
+            }
+            // Verificar rango de años
+            else if (anyoFi < 2024 || anyoFi > 2064) {
+                dataFiInput.classList.add('is-invalid');
+                document.getElementById('errorFi').textContent = 'Any vàlid: 2024 - 2064';
+                valido = false;
+            }
+        }
+        
+        if (!valido) {
+            e.preventDefault();
+        }
+    });
+    
+    // Validación en tiempo real para el año (4 dígitos)
+    function validarAnyo(input) {
+        if (input.value) {
+            const anyo = input.value.split('-')[0];
+            if (anyo.length !== 4 || isNaN(anyo) || anyo < 2024 || anyo > 2064) {
+                input.classList.add('is-invalid');
+            } else {
+                input.classList.remove('is-invalid');
+            }
+        }
+    }
+    
+    dataIniciInput.addEventListener('blur', function() {
+        validarAnyo(this);
+    });
+    
+    dataFiInput.addEventListener('blur', function() {
+        validarAnyo(this);
+    });
+});
+</script>
+
 </body>
 </html>
-
