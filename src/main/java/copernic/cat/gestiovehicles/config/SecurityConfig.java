@@ -31,9 +31,21 @@ public class SecurityConfig {
                         "/img/**",
                         "/registre"
                 ).permitAll()
+                .requestMatchers(
+                        "/admin",
+                        "/localitzacions/**",
+                        "/admin/validacions/pendents"
+                ).hasRole("ADMIN")
+                .requestMatchers(
+                        "/agent",
+                        "/agents",
+                        "/incidencies/**",
+                        "/admin/validacions/usuaris",
+                        "/admin/clients/**"
+                ).hasAnyRole("ADMIN", "AGENT")
                 .anyRequest().authenticated()
-            )
-            .formLogin(form -> form
+                )
+                .formLogin(form -> form
                 .loginPage("/vehicles/login")
                 .loginProcessingUrl("/vehicles/login")
                 .usernameParameter("email")
@@ -62,12 +74,12 @@ public class SecurityConfig {
                     });
                 })
                 .permitAll()
-            )
-            .logout(logout -> logout
+                )
+                .logout(logout -> logout
                 .logoutUrl("/vehicles/logout")
                 .logoutSuccessUrl("/vehicles")
                 .permitAll()
-            );
+                );
 
         return http.build();
     }

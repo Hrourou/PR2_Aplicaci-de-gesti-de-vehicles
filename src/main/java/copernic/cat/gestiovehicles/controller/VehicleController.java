@@ -1,14 +1,21 @@
 package copernic.cat.gestiovehicles.controller;
 
+import copernic.cat.gestiovehicles.model.Agent;
 import copernic.cat.gestiovehicles.model.Localitzacio;
 import copernic.cat.gestiovehicles.model.TipusVehicle;
+import copernic.cat.gestiovehicles.model.Usuaris;
 import copernic.cat.gestiovehicles.model.Vehicle;
 import copernic.cat.gestiovehicles.model.VehicleFoto;
 import copernic.cat.gestiovehicles.repository.LocalitzacioRepository;
+import copernic.cat.gestiovehicles.repository.UsuariRepository;
 import copernic.cat.gestiovehicles.repository.VehicleFotoRepository;
 import copernic.cat.gestiovehicles.repository.VehicleRepository;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -22,21 +29,40 @@ public class VehicleController {
     private final VehicleFotoRepository vehicleFotoRepository;
     private final VehicleRepository vehicleRepository;
     private final LocalitzacioRepository localitzacioRepository;
+    private final UsuariRepository usuariRepository;
 
     public VehicleController(
             VehicleFotoRepository vehicleFotoRepository,
             VehicleRepository vehicleRepository,
-            LocalitzacioRepository localitzacioRepository
+            LocalitzacioRepository localitzacioRepository,
+            UsuariRepository usuariRepository
     ) {
         this.vehicleFotoRepository = vehicleFotoRepository;
         this.vehicleRepository = vehicleRepository;
         this.localitzacioRepository = localitzacioRepository;
+        this.usuariRepository = usuariRepository;
     }
 
     // LISTA
     @GetMapping
     public String llistarVehicles(Model model) {
         model.addAttribute("vehicles", vehicleRepository.findAll());
+
+        // Obtener localitzacio del agent autenticado (si existe)
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken)) {
+            String username = auth.getName(); // suele ser el email
+            Usuaris usuari = usuariRepository.findByEmail(username);
+            if (usuari instanceof Agent) {
+                Agent agent = (Agent) usuari;
+                Localitzacio loc = agent.getLocalitzacio();
+                if (loc != null) {
+                    // usamos codiPostal como id de la localitzacio (String)
+                    model.addAttribute("agentLocalitzacioId", loc.getCodiPostal());
+                }
+            }
+        }
+
         return "vehicle-list";
     }
 
@@ -243,6 +269,8 @@ public class VehicleController {
         return "redirect:/vehicles";
     }
 
+    // DESACTIVAR con seguridad en método
+    @PreAuthorize("hasRole('ADMIN') or @vehicleSecurity.esDeLaSevaLocalitzacio(authentication, #matricula)")
     @PostMapping("/{matricula}/desactivar")
     public String desactivarVehicle(@PathVariable String matricula) {
 
@@ -255,6 +283,8 @@ public class VehicleController {
         return "redirect:/vehicles"; // lista
     }
 
+    // ACTIVAR con seguridad en método
+    @PreAuthorize("hasRole('ADMIN') or @vehicleSecurity.esDeLaSevaLocalitzacio(authentication, #matricula)")
     @PostMapping("/{matricula}/activar")
     public String activarVehicle(@PathVariable String matricula) {
 
@@ -267,3 +297,4 @@ public class VehicleController {
         return "redirect:/vehicles";
     }
 }
+
