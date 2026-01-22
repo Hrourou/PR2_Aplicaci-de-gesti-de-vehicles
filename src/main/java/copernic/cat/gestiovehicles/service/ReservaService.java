@@ -162,7 +162,7 @@ public class ReservaService {
         // r.setPercentatgeRetorn(percentatgeRetorn);
         reservaRepository.save(r);
     }
-
+    
     @Transactional
     public void lliurarReserva(Long reservaId, @Valid LliuramentReservaDto dto, MultipartFile[] fotos) {
 
