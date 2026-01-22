@@ -12,13 +12,16 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+
 /**
  *
  * @author HAMZA
  */
 public interface ReservaRepository extends JpaRepository<Reserva, Long> {
-    List<Reserva> findByClientEmail(String email);
-    Optional<Reserva> findByIdAndClientEmail(Long id, String email);
+
+    List<Reserva> findByClient_EmailIgnoreCase(String email);
+
+    Optional<Reserva> findByIdAndClient_EmailIgnoreCase(Long id, String email);
 
     @Query("""
     SELECT r FROM Reserva r
@@ -27,13 +30,12 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
       AND (:matricula IS NULL OR r.vehicle.matricula LIKE %:matricula%)
       AND r.estat = 'ACTIVA'
 """)
-List<Reserva> buscarReservesAgent(
-        @Param("id") Long id,
-        @Param("email") String email,
-        @Param("matricula") String matricula
-);
+    List<Reserva> buscarReservesAgent(
+            @Param("id") Long id,
+            @Param("email") String email,
+            @Param("matricula") String matricula
+    );
 
-    
     @Query("""
         SELECT r FROM Reserva r
         WHERE r.vehicle.matricula = :matricula
