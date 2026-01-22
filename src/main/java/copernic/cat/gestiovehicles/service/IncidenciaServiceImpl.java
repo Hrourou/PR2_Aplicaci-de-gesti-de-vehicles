@@ -21,7 +21,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
+import copernic.cat.gestiovehicles.repository.ClientRepository;
+import copernic.cat.gestiovehicles.repository.LocalitzacioRepository;
+import copernic.cat.gestiovehicles.model.Client;
+import copernic.cat.gestiovehicles.model.Localitzacio;
+import java.util.Objects;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -41,15 +45,21 @@ public class IncidenciaServiceImpl implements IncidenciaService {
     private final VehicleRepository vehicleRepository;
     private final VehicleFotoRepository vehicleFotoRepository;
     private final AgentRepository agentRepository;
+    private final ClientRepository clientRepository;
+    private final LocalitzacioRepository localitzacioRepository;
 
     public IncidenciaServiceImpl(IncidenciaRepository incidenciaRepository,
             VehicleRepository vehicleRepository,
             VehicleFotoRepository vehicleFotoRepository,
-            AgentRepository agentRepository) {
+            AgentRepository agentRepository,
+            ClientRepository clientRepository,
+            LocalitzacioRepository localitzacioRepository) {
         this.incidenciaRepository = incidenciaRepository;
         this.vehicleRepository = vehicleRepository;
         this.vehicleFotoRepository = vehicleFotoRepository;
         this.agentRepository = agentRepository;
+        this.clientRepository = clientRepository;
+        this.localitzacioRepository = localitzacioRepository;
     }
 
     /**
@@ -115,6 +125,21 @@ public class IncidenciaServiceImpl implements IncidenciaService {
         incidencia.setAgent(agent);
 
         log.debug("👤 Agent assignat a la incidència: {}", agent.getNom());
+
+        if (incidencia.getClientDni() != null && !incidencia.getClientDni().isBlank()) {
+            Client client = clientRepository.findById(incidencia.getClientDni())
+                    .orElseThrow(() -> new IllegalArgumentException("Client no trobat per DNI: " + incidencia.getClientDni()));
+            incidencia.setClient(client); // también actualiza clientDni via setClient
+            log.debug("Client assignat a la incidència: {}", client.getNom());
+        }
+
+// ---------------- manejar LOCALITZACIO (si viene del form via localitzacioCodiPostal) ----------------
+        if (incidencia.getLocalitzacioCodiPostal() != null && !incidencia.getLocalitzacioCodiPostal().isBlank()) {
+            Localitzacio loc = localitzacioRepository.findById(incidencia.getLocalitzacioCodiPostal())
+                    .orElseThrow(() -> new IllegalArgumentException("Localitzacio no trobada: " + incidencia.getLocalitzacioCodiPostal()));
+            incidencia.setLocalitzacio(loc);
+            log.debug("Localitzacio assignada: {}", loc.getNom());
+        }
 
         // Guardem la incidència abans d'afegir fotos (necessitem l'ID per la relació)
         Incidencia guardada = incidenciaRepository.save(incidencia);
@@ -230,6 +255,20 @@ public class IncidenciaServiceImpl implements IncidenciaService {
                 existent.addFoto(foto);
             }
         }
+        if (dadesNovas.getClientDni() != null && !dadesNovas.getClientDni().isBlank()) {
+            if (!Objects.equals(existent.getClientDni(), dadesNovas.getClientDni())) {
+                Client client = clientRepository.findById(dadesNovas.getClientDni())
+                        .orElseThrow(() -> new IllegalArgumentException("Client no trobat per DNI: " + dadesNovas.getClientDni()));
+                existent.setClient(client);
+            }
+        }
+
+// Permitir cambiar localitzacio si se envía localitzacioCodiPostal
+        if (dadesNovas.getLocalitzacioCodiPostal() != null && !dadesNovas.getLocalitzacioCodiPostal().isBlank()) {
+            Localitzacio loc = localitzacioRepository.findById(dadesNovas.getLocalitzacioCodiPostal())
+                    .orElseThrow(() -> new IllegalArgumentException("Localitzacio no trobada: " + dadesNovas.getLocalitzacioCodiPostal()));
+            existent.setLocalitzacio(loc);
+        }
 
         log.debug("✅ Incidència {} modificada correctament", existent.getId());
         return incidenciaRepository.save(existent);
@@ -266,5 +305,21 @@ public class IncidenciaServiceImpl implements IncidenciaService {
         incidenciaRepository.save(inc);
         log.debug("✅ Incidència {} guardada després d'eliminar la foto", incidenciaId);
     }
+    
+    @Override
+@Transactional(readOnly = true)
+public List<Incidencia> filtrarIncidencies(String matricula, String localitzacioCodiPostal, String dniClient, EstatIncidencia estat) {
+    log.debug("➡️ filtrarIncidencies(matricula={}, localitzacio={}, dni={}, estat={})",
+            matricula, localitzacioCodiPostal, dniClient, estat);
+
+    // Normalizar inputs: convertir "" a null para que la query funcione con los :param IS NULL
+    if (matricula != null && matricula.isBlank()) matricula = null;
+    if (localitzacioCodiPostal != null && localitzacioCodiPostal.isBlank()) localitzacioCodiPostal = null;
+    if (dniClient != null && dniClient.isBlank()) dniClient = null;
+
+    List<Incidencia> result = incidenciaRepository.filtrar(matricula, localitzacioCodiPostal, dniClient, estat);
+    log.debug("🔎 Resultat filtrat: {} incidències", result.size());
+    return result;
+}
 
 }
