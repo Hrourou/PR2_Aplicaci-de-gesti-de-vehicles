@@ -69,28 +69,7 @@ public class Incidencia {
     // Campo transitorio para binding en formularios (select)
     @Transient
     private String localitzacioCodiPostal;
-    // ------------------------------------------------------------
-
-    // ----------------------- NUEVOS CAMPOS -----------------------
-    // Snapshot del DNI del client (persistente)
-    @Column(name = "client_dni", length = 9)
-    private String clientDni;
-
-    // Relación con Client (opcional)
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "client_dni_fk", referencedColumnName = "dni")
-    private Client client;
-
-    // Relación con Localitzacio (opcional)
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "localitzacio_codi_postal", referencedColumnName = "codi_postal")
-    private Localitzacio localitzacio;
-
-    // Campo transitorio para binding en formularios (select)
-    @Transient
-    private String localitzacioCodiPostal;
-    // ------------------------------------------------------------
-
+    
     public Incidencia() {
     }
 
