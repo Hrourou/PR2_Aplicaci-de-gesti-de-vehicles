@@ -134,28 +134,28 @@ public class ReservaController {
         return "redirect:/reserves/consultar";
     }
     // 
-@GetMapping("/agent")
-public String pantallaAgent(
-        @RequestParam(required = false) Long id,
-        @RequestParam(required = false) String email,
-        @RequestParam(required = false) String matricula,
-        Model model
-) {
-    model.addAttribute("reserves",
-            reservaService.buscarReservesAgent(id, email, matricula));
 
-    return "reserva/agent";
-}
+    @GetMapping("/agent")
+    public String pantallaAgent(
+            @RequestParam(required = false) Long id,
+            @RequestParam(required = false) String email,
+            @RequestParam(required = false) String matricula,
+            Model model
+    ) {
+        model.addAttribute("reserves",
+                reservaService.buscarReservesAgent(id, email, matricula));
 
-@PostMapping("/agent/anular")
-public String anularAgent(
-        @RequestParam Long id,
-        @RequestParam String motiu,
-        @RequestParam Double percentatge
-) {
-    reservaService.anularReservaAgent(id, motiu, percentatge);
-    return "redirect:/reserves/agent";
-}
+        return "reserva/agent";
+    }
 
+    @PostMapping("/agent/anular")
+    public String anularAgent(
+            @RequestParam Long id,
+            @RequestParam String motiu,
+            @RequestParam Double percentatge
+    ) {
+        reservaService.anularReservaAgent(id, motiu, percentatge);
+        return "redirect:/reserves/agent";
+    }
 
 }

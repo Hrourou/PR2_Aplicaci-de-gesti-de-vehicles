@@ -2,6 +2,8 @@ package copernic.cat.gestiovehicles.model;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "reserves")
@@ -31,10 +33,24 @@ public class Reserva {
     @ManyToOne
     @JoinColumn(name = "client_id", nullable = false)
     private Client client;
-    
+
+    private java.time.LocalDateTime dataHoraLliurament;
+
+    @Column(length = 500)
+    private String estatLliuramentDescripcio;
+
+    @ElementCollection
+    @CollectionTable(
+        name = "reserva_fotos_lliurament",
+        joinColumns = @JoinColumn(name = "reserva_id")
+    )
+    @Column(name = "foto_id", length = 64) // GridFS suele usar id tipo string/hex
+    private java.util.List<String> fotosLliuramentIds = new java.util.ArrayList<>();
+
     public enum EstatReserva {
         ACTIVA,
-        CANCELADA
+        CANCELADA,
+        LLIURADA
     }
 
     public Reserva() {}
@@ -92,4 +108,29 @@ public class Reserva {
     public void setClient(Client client) {
         this.client = client;
     }
+
+    public LocalDateTime getDataHoraLliurament() {
+        return dataHoraLliurament;
+    }
+
+    public void setDataHoraLliurament(LocalDateTime dataHoraLliurament) {
+        this.dataHoraLliurament = dataHoraLliurament;
+    }
+
+    public String getEstatLliuramentDescripcio() {
+        return estatLliuramentDescripcio;
+    }
+
+    public void setEstatLliuramentDescripcio(String estatLliuramentDescripcio) {
+        this.estatLliuramentDescripcio = estatLliuramentDescripcio;
+    }
+
+    public List<String> getFotosLliuramentIds() {
+        return fotosLliuramentIds;
+    }
+
+    public void setFotosLliuramentIds(List<String> fotosLliuramentIds) {
+        this.fotosLliuramentIds = fotosLliuramentIds;
+    }
+    
 }
