@@ -34,18 +34,24 @@ public class IncidenciaController {
     private final UsuariRepository usuariRepository;
     private final IncidenciaRepository incidenciaRepository;
     private final VehicleFotoRepository vehicleFotoRepository;
+    private final ClientRepository clientRepository;
+    private final LocalitzacioRepository localitzacioRepository;
 
     public IncidenciaController(IncidenciaService incidenciaService,
-            VehicleRepository vehicleRepository,
-            UsuariRepository usuariRepository,
-            IncidenciaRepository incidenciaRepository,
-            VehicleFotoRepository vehicleFotoRepository) { // <--- AÑADIR AL CONSTRUCTOR
-        this.incidenciaService = incidenciaService;
-        this.vehicleRepository = vehicleRepository;
-        this.usuariRepository = usuariRepository;
-        this.incidenciaRepository = incidenciaRepository;
-        this.vehicleFotoRepository = vehicleFotoRepository; // <--- ASIGNAR
-    }
+        VehicleRepository vehicleRepository,
+        UsuariRepository usuariRepository,
+        IncidenciaRepository incidenciaRepository,
+        VehicleFotoRepository vehicleFotoRepository,
+        ClientRepository clientRepository,
+        LocalitzacioRepository localitzacioRepository) {
+    this.incidenciaService = incidenciaService;
+    this.vehicleRepository = vehicleRepository;
+    this.usuariRepository = usuariRepository;
+    this.incidenciaRepository = incidenciaRepository;
+    this.vehicleFotoRepository = vehicleFotoRepository;
+    this.clientRepository = clientRepository;
+    this.localitzacioRepository = localitzacioRepository;
+}
 
     @GetMapping("/crear")
     public String mostrarFormCrear(@RequestParam(value = "vehicleMatricula", required = false) String vehicleMatricula, Model model) {
@@ -55,6 +61,7 @@ public class IncidenciaController {
         }
         model.addAttribute("incidencia", incidencia);
         model.addAttribute("vehicles", vehicleRepository.findAll());
+        model.addAttribute("localitzacions", localitzacioRepository.findAll());
         return "incidencia-form";
     }
 
@@ -137,12 +144,13 @@ public class IncidenciaController {
 
         Incidencia incidencia = incidenciaRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Incidència no trobada"));
-                incidencia.getFotos().size(); 
+        incidencia.getFotos().size();
         if (incidencia.getEstat() == EstatIncidencia.TANCADA) {
             return "redirect:/incidencies/list";
         }
 
         model.addAttribute("incidencia", incidencia);
+        model.addAttribute("localitzacions", localitzacioRepository.findAll());
         return "incidencia-edit";
     }
 
@@ -174,6 +182,7 @@ public class IncidenciaController {
 
         // Pasamos el objeto a la vista
         model.addAttribute("incidencia", incidencia);
+        model.addAttribute("localitzacions", localitzacioRepository.findAll());
 
         return "incidencia-consulta";
     }
@@ -190,15 +199,14 @@ public class IncidenciaController {
     }
 
     @PostMapping("/foto/eliminar/{fotoId}")
-public String eliminarFoto(@PathVariable Long fotoId, @RequestParam Long incidenciaId) {
-    try {
-        incidenciaService.eliminarFotoDeIncidencia(incidenciaId, fotoId);
-    } catch (Exception e) {
-        log.error("Error eliminant foto {} de incidència {}", fotoId, incidenciaId, e);
-        // Opcional: añadir flashMessage (RedirectAttributes) para mostrar error
+    public String eliminarFoto(@PathVariable Long fotoId, @RequestParam Long incidenciaId) {
+        try {
+            incidenciaService.eliminarFotoDeIncidencia(incidenciaId, fotoId);
+        } catch (Exception e) {
+            log.error("Error eliminant foto {} de incidència {}", fotoId, incidenciaId, e);
+            // Opcional: añadir flashMessage (RedirectAttributes) para mostrar error
+        }
+        return "redirect:/incidencies/editar/" + incidenciaId;
     }
-    return "redirect:/incidencies/editar/" + incidenciaId;
-}
-
 
 }

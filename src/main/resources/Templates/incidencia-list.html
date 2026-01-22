@@ -31,6 +31,8 @@
                                 <th>ID</th>
                                 <th>Vehicle</th>
                                 <th>Agent</th>
+                                <th>Client DNI</th>
+                                <th>Localització</th>
                                 <th>Descripció</th>
                                 <th>Estat</th>
                                 <th>Data inici</th>
@@ -50,6 +52,9 @@
                                 <td th:text="${inc.agent != null ? inc.agent.nom : '—'}">
                                     Agent
                                 </td>
+
+                                <td th:text="${inc.clientDni != null ? inc.clientDni : '—'}"></td>
+                                <td th:text="${inc.localitzacio != null ? inc.localitzacio.nom : '—'}"></td>
 
                                 <td th:text="${inc.descripcio != null && inc.descripcio.length() > 100 
                                     ? inc.descripcio.substring(0,100) + '...' 
