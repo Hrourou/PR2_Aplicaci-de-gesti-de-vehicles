@@ -5,20 +5,26 @@
 package copernic.cat.gestiovehicles.service;
 
 import copernic.cat.gestiovehicles.dto.LliuramentReservaDto;
+import copernic.cat.gestiovehicles.dto.RetornReservaDto;
+import copernic.cat.gestiovehicles.model.Agent;
 import copernic.cat.gestiovehicles.model.Client;
+import copernic.cat.gestiovehicles.model.Incidencia;
 import copernic.cat.gestiovehicles.model.Reserva;
 import copernic.cat.gestiovehicles.model.Vehicle;
+import copernic.cat.gestiovehicles.repository.AgentRepository;
 import copernic.cat.gestiovehicles.repository.ReservaRepository;
 import copernic.cat.gestiovehicles.repository.VehicleRepository;
 import copernic.cat.gestiovehicles.repository.ClientRepository;
+import copernic.cat.gestiovehicles.repository.IncidenciaRepository;
 import jakarta.validation.Valid;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,36 +37,34 @@ public class ReservaService {
     private final VehicleRepository vehicleRepository;
     private final ClientRepository clientRepository;
     private final LliuramentFotoService lliuramentFotoService;
-    
+
+    // Para retorn/incidencias
+    private final IncidenciaRepository incidenciaRepository;
+    private final AgentRepository agentRepository;
+
     public ReservaService(
             ReservaRepository reservaRepository,
             VehicleRepository vehicleRepository,
             ClientRepository clientRepository,
-            LliuramentFotoService lliuramentFotoService
+            LliuramentFotoService lliuramentFotoService,
+            IncidenciaRepository incidenciaRepository,
+            AgentRepository agentRepository
     ) {
         this.reservaRepository = reservaRepository;
         this.vehicleRepository = vehicleRepository;
         this.clientRepository = clientRepository;
         this.lliuramentFotoService = lliuramentFotoService;
+        this.incidenciaRepository = incidenciaRepository;
+        this.agentRepository = agentRepository;
     }
 
-    // Devuelve vehicles disponibles + filtros
-    public List<Vehicle> vehiclesDisponibles(
-            LocalDate inici,
-            LocalDate fi,
-            String tipus,
-            String codiPostal
-    ) {
+    // ===== VEHICLES DISPONIBLES =====
+    public List<Vehicle> vehiclesDisponibles(LocalDate inici, LocalDate fi, String tipus, String codiPostal) {
 
         List<Vehicle> disponibles = vehicleRepository.findAll().stream()
-                // NO mostrar vehicles desactivats
                 .filter(Vehicle::isActiu)
-                // () si també vols que només surtin els "disponible=true"
                 .filter(Vehicle::isDisponible)
-                // només els que NO tenen reserves solapades
-                .filter(v -> reservaRepository
-                .trobarReservesSolapades(v.getMatricula(), inici, fi)
-                .isEmpty())
+                .filter(v -> reservaRepository.trobarReservesSolapades(v.getMatricula(), inici, fi).isEmpty())
                 .toList();
 
         if (tipus != null && !tipus.isBlank()) {
@@ -79,13 +83,14 @@ public class ReservaService {
         return disponibles;
     }
 
-    // Calcular precio de reserva
+    // ===== CALCULAR PREU =====
     public double calcularPreu(String matricula, LocalDate inici, LocalDate fi) {
         Vehicle v = vehicleRepository.findById(matricula).orElseThrow();
         long dies = ChronoUnit.DAYS.between(inici, fi) + 1;
         return dies * v.getPreuDia().doubleValue();
     }
 
+    // ===== CREAR RESERVA =====
     public void crearReserva(String matricula, LocalDate inici, LocalDate fi) {
 
         Vehicle v = vehicleRepository.findById(matricula).orElseThrow();
@@ -95,10 +100,7 @@ public class ReservaService {
             throw new IllegalStateException("Aquest vehicle està desactivat");
         }
 
-        boolean ocupat = !reservaRepository
-                .trobarReservesSolapades(matricula, inici, fi)
-                .isEmpty();
-
+        boolean ocupat = !reservaRepository.trobarReservesSolapades(matricula, inici, fi).isEmpty();
         if (ocupat) {
             throw new RuntimeException("Aquest vehicle ja està reservat en aquestes dates");
         }
@@ -113,7 +115,7 @@ public class ReservaService {
 
         reservaRepository.save(r);
 
-        //YA NO DISPONIBLE
+        // Ya no disponible
         v.setDisponible(false);
         vehicleRepository.save(v);
     }
@@ -123,7 +125,6 @@ public class ReservaService {
     }
 
     public void anularReserva(Long reservaId, String email) {
-
         Reserva r = reservaRepository
                 .findByIdAndClient_EmailIgnoreCase(reservaId, email)
                 .orElseThrow(() -> new RuntimeException("Reserva no trobada o no autoritzada"));
@@ -136,33 +137,22 @@ public class ReservaService {
         reservaRepository.save(r);
     }
 
-    // per agent
-    public List<Reserva> buscarReservesAgent(
-            Long id,
-            String email,
-            String matricula
-    ) {
+    // ===== BUSCAR RESERVES (AGENT) =====
+    public List<Reserva> buscarReservesAgent(Long id, String email, String matricula) {
         return reservaRepository.buscarReservesAgent(
                 id,
-                (email == null || email.isBlank()) ? null : email,
-                (matricula == null || matricula.isBlank()) ? null : matricula
+                (email == null || email.isBlank()) ? null : email.trim(),
+                (matricula == null || matricula.isBlank()) ? null : matricula.trim().toUpperCase()
         );
     }
 
-    public void anularReservaAgent(
-            Long id,
-            String motiu,
-            Double percentatgeRetorn
-    ) {
+    public void anularReservaAgent(Long id, String motiu, Double percentatgeRetorn) {
         Reserva r = reservaRepository.findById(id).orElseThrow();
         r.setEstat(Reserva.EstatReserva.CANCELADA);
-
-        // 
-        // r.setMotiuAnulacio(motiu);
-        // r.setPercentatgeRetorn(percentatgeRetorn);
         reservaRepository.save(r);
     }
 
+    // ===== LLIURAR =====
     @Transactional
     public void lliurarReserva(Long reservaId, @Valid LliuramentReservaDto dto, MultipartFile[] fotos) {
 
@@ -173,14 +163,12 @@ public class ReservaService {
             throw new IllegalStateException("Només es pot lliurar una reserva ACTIVA");
         }
 
-        // Si no te pasan fecha/hora, usamos ahora
         LocalDateTime dataHora = (dto.getDataHora() != null) ? dto.getDataHora() : LocalDateTime.now();
 
         r.setDataHoraLliurament(dataHora);
         r.setEstatLliuramentDescripcio(dto.getDescripcio());
         r.setEstat(Reserva.EstatReserva.LLIURADA);
 
-        // Fotos opcionales
         List<String> ids = new ArrayList<>();
         if (fotos != null) {
             for (MultipartFile f : fotos) {
@@ -193,5 +181,71 @@ public class ReservaService {
 
         reservaRepository.save(r);
     }
-}
 
+    // ===== RETORNAR =====
+    @Transactional
+    public void retornarReserva(Long reservaId, RetornReservaDto dto) {
+
+        Reserva r = reservaRepository.findById(reservaId).orElseThrow();
+
+        if (r.getEstat() != Reserva.EstatReserva.LLIURADA) {
+            throw new IllegalStateException("Només es pot retornar una reserva en estat LLIURADA");
+        }
+
+        Vehicle v = r.getVehicle();
+
+        LocalDateTime retorn = dto.getDataHoraRetorn();
+        r.setDataHoraRetorn(retorn);
+
+        // Hora teòrica fi
+        LocalDateTime fiTeorica;
+        if (r.getDataHoraLliurament() != null) {
+            fiTeorica = r.getDataFi().atTime(r.getDataHoraLliurament().toLocalTime());
+        } else {
+            fiTeorica = r.getDataFi().atTime(0, 0);
+        }
+
+        long minuts = ChronoUnit.MINUTES.between(fiTeorica, retorn);
+        int horesRetard = (minuts > 0) ? (int) ((minuts + 59) / 60) : 0; // ceil
+        r.setHoresRetard(horesRetard);
+
+        BigDecimal preuDia = v.getPreuDia();
+        BigDecimal preuHora = preuDia.divide(BigDecimal.valueOf(24), 2, RoundingMode.HALF_UP);
+        BigDecimal costRetard = preuHora.multiply(BigDecimal.valueOf(horesRetard)).setScale(2, RoundingMode.HALF_UP);
+
+        BigDecimal fiansa = v.getFiansaStandard().setScale(2, RoundingMode.HALF_UP);
+        BigDecimal retengut = costRetard;
+
+        if (dto.isTeDesperfectes()) {
+            Agent agent = agentRepository.findByEmail("agent@test.com").orElseThrow();
+
+            Incidencia inc = new Incidencia();
+            inc.setVehicle(v);
+            inc.setAgent(agent);
+            inc.setDescripcio(dto.getDescripcioDesperfectes());
+            inc.setDataInici(LocalDateTime.now());
+            inc.setImputableClient(dto.isImputableClient());
+            inc.setReserva(r);
+
+            incidenciaRepository.save(inc);
+
+            if (dto.isImputableClient()) {
+                retengut = fiansa; // retener toda la fiança
+            }
+        }
+
+        if (retengut.compareTo(fiansa) > 0) {
+            retengut = fiansa;
+        }
+        BigDecimal retornat = fiansa.subtract(retengut).max(BigDecimal.ZERO);
+
+        r.setImportRetengut(retengut);
+        r.setImportRetornat(retornat);
+
+        r.setEstat(Reserva.EstatReserva.RETORNADA);
+        v.setDisponible(true);
+
+        reservaRepository.save(r);
+        vehicleRepository.save(v);
+    }
+}

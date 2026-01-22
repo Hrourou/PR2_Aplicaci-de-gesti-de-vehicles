@@ -1,9 +1,11 @@
 package copernic.cat.gestiovehicles.model;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import org.springframework.format.annotation.DateTimeFormat;
 
 @Entity
 @Table(name = "reserves")
@@ -41,8 +43,8 @@ public class Reserva {
 
     @ElementCollection
     @CollectionTable(
-        name = "reserva_fotos_lliurament",
-        joinColumns = @JoinColumn(name = "reserva_id")
+            name = "reserva_fotos_lliurament",
+            joinColumns = @JoinColumn(name = "reserva_id")
     )
     @Column(name = "foto_id", length = 64) // GridFS suele usar id tipo string/hex
     private java.util.List<String> fotosLliuramentIds = new java.util.ArrayList<>();
@@ -50,13 +52,24 @@ public class Reserva {
     public enum EstatReserva {
         ACTIVA,
         CANCELADA,
-        LLIURADA
+        LLIURADA,
+        RETORNADA
+    }
+    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
+    private LocalDateTime dataHoraRetorn;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal importRetengut;   // retenido (fiança o parte)
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal importRetornat;   // devuelto al cliente
+
+    private Integer horesRetard;
+
+    public Reserva() {
     }
 
-    public Reserva() {}
-
     // GETTERS & SETTERS
-
     public Long getId() {
         return id;
     }
@@ -132,5 +145,39 @@ public class Reserva {
     public void setFotosLliuramentIds(List<String> fotosLliuramentIds) {
         this.fotosLliuramentIds = fotosLliuramentIds;
     }
+
+    public LocalDateTime getDataHoraRetorn() {
+        return dataHoraRetorn;
+    }
+
+    public void setDataHoraRetorn(LocalDateTime dataHoraRetorn) {
+        this.dataHoraRetorn = dataHoraRetorn;
+    }
+
+    public BigDecimal getImportRetornat() {
+        return importRetornat;
+    }
+
+    public void setImportRetornat(BigDecimal importRetornat) {
+        this.importRetornat = importRetornat;
+    }
+
+    public BigDecimal getImportRetengut() {
+        return importRetengut;
+    }
+
+    public void setImportRetengut(BigDecimal importRetengut) {
+        this.importRetengut = importRetengut;
+    }
+
+    public Integer getHoresRetard() {
+        return horesRetard;
+    }
+
+    public void setHoresRetard(Integer horesRetard) {
+        this.horesRetard = horesRetard;
+    }
+
     
+
 }

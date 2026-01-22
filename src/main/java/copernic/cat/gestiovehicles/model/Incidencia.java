@@ -14,7 +14,7 @@ public class Incidencia {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // <-- Atención: el join usa vehicle_matricula (tu Vehicle tiene PK String matricula)
+    
     @ManyToOne(optional = false)
     @JoinColumn(name = "vehicle_matricula", referencedColumnName = "matricula")
     private Vehicle vehicle;
@@ -44,6 +44,12 @@ public class Incidencia {
 
     @OneToMany(mappedBy = "incidencia", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<VehicleFoto> fotos = new ArrayList<>();
+    @ManyToOne
+    @JoinColumn(name = "reserva_id")
+    private Reserva reserva;
+
+    @Column(nullable = false)
+    private boolean imputableClient;
 
     // ----------------------- NUEVOS CAMPOS -----------------------
     // Snapshot del DNI del client (persistente)
@@ -63,8 +69,7 @@ public class Incidencia {
     // Campo transitorio para binding en formularios (select)
     @Transient
     private String localitzacioCodiPostal;
-    // ------------------------------------------------------------
-
+    
     public Incidencia() {
     }
 
@@ -170,7 +175,6 @@ public class Incidencia {
         foto.setIncidencia(null);
     }
 
-    // ------------------- GETTERS / SETTERS NUEVOS -------------------
     public String getClientDni() {
         return clientDni;
     }
@@ -205,6 +209,25 @@ public class Incidencia {
     public void setLocalitzacioCodiPostal(String localitzacioCodiPostal) {
         this.localitzacioCodiPostal = localitzacioCodiPostal;
     }
+
+    
     // ---------------------------------------------------------------
+
+    public Reserva getReserva() {
+        return reserva;
+    }
+
+    public void setReserva(Reserva reserva) {
+        this.reserva = reserva;
+    }
+
+    public boolean isImputableClient() {
+        return imputableClient;
+    }
+
+    public void setImputableClient(boolean imputableClient) {
+        this.imputableClient = imputableClient;
+    }
+
 }
 
