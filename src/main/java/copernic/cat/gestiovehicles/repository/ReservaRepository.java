@@ -23,6 +23,8 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     Optional<Reserva> findByIdAndClient_EmailIgnoreCase(Long id, String email);
 
+    List<Reserva> findByVehicle_MatriculaIgnoreCase(String matricula);
+
     @Query("""
     SELECT r FROM Reserva r
     WHERE (:id IS NULL OR r.id = :id)
