@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <title>Retornar vehicle</title>
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    </head>
+    <body class="bg-light">
+
+        <div class="container mt-5" style="max-width: 900px;">
+            <h2 class="mb-4">Retornar vehicle</h2>
+
+            <div class="card shadow mb-3">
+                <div class="card-body">
+                    <p class="mb-1"><strong>Reserva:</strong> <span th:text="${reserva.id}"></span></p>
+                    <p class="mb-1"><strong>Client:</strong> <span th:text="${reserva.client.email}"></span></p>
+                    <p class="mb-1"><strong>Vehicle:</strong> <span th:text="${reserva.vehicle.matricula}"></span></p>
+                    <p class="mb-0">
+                        <strong>Dates:</strong>
+                        <span th:text="${reserva.dataInici}"></span> → <span th:text="${reserva.dataFi}"></span>
+                    </p>
+                </div>
+            </div>
+
+            <form class="card shadow p-4"
+                  th:action="@{/agents/reserves/{id}/retornar(id=${reserva.id})}"
+                  th:object="${dto}"
+                  method="post">
+
+                <!-- Data/Hora retorn -->
+                <div class="mb-3">
+                    <label class="form-label">Data i hora de retorn</label>
+                    <input type="datetime-local"
+                           class="form-control"
+                           th:field="*{dataHoraRetorn}"
+                           th:attr="
+                           min=${#temporals.format(minDataHora, 'yyyy-MM-dd''T''HH:mm')},
+                           max=${#temporals.format(maxDataHora, 'yyyy-MM-dd''T''HH:mm')}
+                           "
+                           required>
+
+                    <div class="text-danger"
+                         th:if="${#fields.hasErrors('dataHoraRetorn')}"
+                         th:errors="*{dataHoraRetorn}">
+                    </div>
+                </div>
+
+                <!-- Desperfectes -->
+                <div class="form-check mb-3">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           id="teDesperfectes"
+                           th:field="*{teDesperfectes}">
+                    <label class="form-check-label" for="teDesperfectes">
+                        El vehicle té desperfectes
+                    </label>
+                </div>
+
+                <div class="mb-3" id="blocDesperfectes" style="display:none;">
+                    <label class="form-label">Descripció dels desperfectes</label>
+                    <textarea class="form-control"
+                              rows="4"
+                              maxlength="250"
+                              th:field="*{descripcioDesperfectes}"
+                              placeholder="Màxim 250 caràcters"></textarea>
+
+                    <div class="text-danger"
+                         th:if="${#fields.hasErrors('descripcioDesperfectes')}"
+                         th:errors="*{descripcioDesperfectes}">
+                    </div>
+
+                    <div class="form-check mt-2">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               id="imputableClient"
+                               th:field="*{imputableClient}">
+                        <label class="form-check-label" for="imputableClient">
+                            Desperfectes imputables al client (es reté la fiança)
+                        </label>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-3">
+                    <button class="btn btn-success" type="submit"
+                            onclick="return confirm('Confirmes el retorn del vehicle?');">
+                        Confirmar retorn
+                    </button>
+
+                    <a class="btn btn-secondary"
+                       th:href="@{/agents/retorn}">
+                        Cancelar
+                    </a>
+                </div>
+
+            </form>
+        </div>
+
+        <script>
+            function toggleDesperfectes() {
+            const chk = document.getElementById('teDesperfectes');
+            const bloc = document.getElementById('blocDesperfectes');
+            bloc.style.display = chk.checked ? 'block' : 'none';
+            }
+
+            document.getElementById('teDesperfectes').addEventListener('change', toggleDesperfectes);
+            toggleDesperfectes();
+        </script>
+
+    </body>
+</html>
