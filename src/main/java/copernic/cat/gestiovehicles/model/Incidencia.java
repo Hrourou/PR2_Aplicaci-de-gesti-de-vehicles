@@ -14,7 +14,7 @@ public class Incidencia {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // <-- Atención: el join usa vehicle_matricula (tu Vehicle tiene PK String matricula)
+    
     @ManyToOne(optional = false)
     @JoinColumn(name = "vehicle_matricula", referencedColumnName = "matricula")
     private Vehicle vehicle;
@@ -50,6 +50,26 @@ public class Incidencia {
 
     @Column(nullable = false)
     private boolean imputableClient;
+
+    // ----------------------- NUEVOS CAMPOS -----------------------
+    // Snapshot del DNI del client (persistente)
+    @Column(name = "client_dni", length = 9)
+    private String clientDni;
+
+    // Relación con Client (opcional)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "client_dni_fk", referencedColumnName = "dni")
+    private Client client;
+
+    // Relación con Localitzacio (opcional)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "localitzacio_codi_postal", referencedColumnName = "codi_postal")
+    private Localitzacio localitzacio;
+
+    // Campo transitorio para binding en formularios (select)
+    @Transient
+    private String localitzacioCodiPostal;
+    // ------------------------------------------------------------
 
     // ----------------------- NUEVOS CAMPOS -----------------------
     // Snapshot del DNI del client (persistente)
@@ -176,7 +196,6 @@ public class Incidencia {
         foto.setIncidencia(null);
     }
 
-    // ------------------- GETTERS / SETTERS NUEVOS -------------------
     public String getClientDni() {
         return clientDni;
     }
@@ -211,6 +230,7 @@ public class Incidencia {
     public void setLocalitzacioCodiPostal(String localitzacioCodiPostal) {
         this.localitzacioCodiPostal = localitzacioCodiPostal;
     }
+
     
     // ---------------------------------------------------------------
 
@@ -229,5 +249,6 @@ public class Incidencia {
     public void setImputableClient(boolean imputableClient) {
         this.imputableClient = imputableClient;
     }
+
 }
 
