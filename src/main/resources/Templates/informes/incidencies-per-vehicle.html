@@ -30,10 +30,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                                th:value="${matricula}">
                     </div>
                     <div class="col-md-3">
-                        <button class="btn btn-primary w-100">Filtrar</button>
-                        <p th:if="${cercat and #lists.isEmpty(incidencies)}" class="text-danger">
-                            No s'han trobat incidències amb aquests filtres.
-                        </p>
+                        <button class="btn btn-primary w-100">Filtrar</button>                        
                     </div>
                     <div class="col-md-3">
                         <a th:href="@{/informes/incidencies}" class="btn btn-outline-secondary w-100">
@@ -41,7 +38,9 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                         </a>
                     </div>
 
-
+                    <p th:if="${cercat and #lists.isEmpty(incidencies)}" class="text-danger">
+                        No s'han trobat incidències amb aquests filtres.
+                    </p>
                 </div>
             </form>
 
