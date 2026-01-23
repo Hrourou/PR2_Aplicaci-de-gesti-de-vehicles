@@ -141,9 +141,8 @@ public class Localitzacio {
 
     public void setAgentAssignat(Agent agent) {
         this.agentAssignat = agent;
-        if (agent != null && agent.getLocalitzacio() != this) {
-            agent.setLocalitzacio(this);
-        }
+        
+        
     }
 
 }

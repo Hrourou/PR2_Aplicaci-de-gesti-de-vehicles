@@ -54,12 +54,10 @@ public class LocalitzacioController {
             @RequestParam("agentDni") String agentDni,
             Model model
     ) {
-        // ✅ validar selección de agente
         if (agentDni == null || agentDni.isBlank()) {
             result.rejectValue("agentAssignat", "NotNull", "Has de seleccionar un agent");
         }
 
-        // ✅ si hay errores, repintar combo + mantener seleccionado
         if (result.hasErrors()) {
             model.addAttribute("mode", "create");
             model.addAttribute("agentsDisponibles", agentRepository.findByLocalitzacioIsNull());
@@ -67,9 +65,12 @@ public class LocalitzacioController {
             return "localitzacio-form";
         }
 
-        Agent agent = agentRepository.findById(agentDni).orElseThrow();
+        // evita binding estrany
+        localitzacio.setAgentAssignat(null);
 
-        // ✅ seguridad: evitar asignar un agente que ya tiene localización
+        Agent agent = agentRepository.findById(agentDni)
+                .orElseThrow(() -> new IllegalArgumentException("Agent no trobat: " + agentDni));
+
         if (agent.getLocalitzacio() != null) {
             model.addAttribute("mode", "create");
             model.addAttribute("agentsDisponibles", agentRepository.findByLocalitzacioIsNull());
@@ -78,9 +79,12 @@ public class LocalitzacioController {
             return "localitzacio-form";
         }
 
-        //asignar FK (la FK vive en Localitzacio)
         localitzacio.setAgentAssignat(agent);
-        localitzacioRepository.save(localitzacio);
+
+        Localitzacio guardada = localitzacioRepository.save(localitzacio);
+
+        // opcional
+        agent.setLocalitzacio(guardada);
 
         return "redirect:/localitzacions";
     }
