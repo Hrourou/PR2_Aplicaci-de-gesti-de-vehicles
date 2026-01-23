@@ -122,7 +122,7 @@
 
                 <!-- ADMIN + AGENT -->
                 <a sec:authorize="hasAnyRole('ADMIN','AGENT')"
-                   th:href="@{/admin/validacions/pendents}"
+                   th:href="@{/admin/validacions/usuaris}"
                    class="btn btn-warning">
                     Usuaris
                 </a>
@@ -158,8 +158,7 @@
                             </a>
 
                             <!-- Reservar SOLO CLIENT y SOLO si está activo -->
-                            <a sec:authorize="hasRole('CLIENT')"
-                               th:if="${vehicle.actiu}"
+                            <a th:if="${vehicle.actiu}"
                                th:href="@{/reserves/alta}"
                                class="btn btn-outline-success btn-sm">
                                 Fer una reserva
@@ -170,7 +169,7 @@
                                 Vehicle desactivat
                             </span>
 
-                            <!-- ACTIVAR / DESACTIVAR SOLO ADMIN -->
+                            <!-- ACTIVAR / DESACTIVAR -->
                             <div class="d-flex gap-2 justify-content-center mt-2"
                                  sec:authorize="hasAnyRole('ADMIN','AGENT')"
                                  th:if="${#authorization.expression('hasRole(''ADMIN'')') or (agentLocalitzacioId != null and agentLocalitzacioId == vehicle.localitzacio.codiPostal)}">

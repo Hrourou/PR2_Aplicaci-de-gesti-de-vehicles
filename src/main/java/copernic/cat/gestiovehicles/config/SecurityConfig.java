@@ -38,7 +38,8 @@ public class SecurityConfig {
                 ).hasRole("ADMIN")
                 .requestMatchers(
                         "/agent",
-                        "/agents",
+                        "/agents/**",
+                        "/reserves/agent",
                         "/incidencies/**",
                         "/admin/validacions/usuaris",
                         "/admin/clients/**"

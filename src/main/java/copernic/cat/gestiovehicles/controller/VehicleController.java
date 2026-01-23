@@ -11,6 +11,7 @@ import copernic.cat.gestiovehicles.repository.UsuariRepository;
 import copernic.cat.gestiovehicles.repository.VehicleFotoRepository;
 import copernic.cat.gestiovehicles.repository.VehicleRepository;
 import jakarta.validation.Valid;
+import java.util.Collections;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -43,6 +44,24 @@ public class VehicleController {
         this.usuariRepository = usuariRepository;
     }
 
+    // --- MÉTODOS AUXILIARES PRIVADOS ---
+    private Agent getAgentAutenticat() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken)) {
+            Usuaris usuari = usuariRepository.findByEmail(auth.getName());
+            if (usuari instanceof Agent) {
+                return (Agent) usuari;
+            }
+        }
+        return null;
+    }
+
+    private boolean esAdmin() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    }
+
     // LISTA
     @GetMapping
     public String llistarVehicles(Model model) {
@@ -73,7 +92,18 @@ public class VehicleController {
         model.addAttribute("tipusVehicles", TipusVehicle.values());
 
         model.addAttribute("mode", "create");
-        model.addAttribute("localitzacions", localitzacioRepository.findAll());
+
+        Agent agent = getAgentAutenticat();
+        if (agent != null && agent.getLocalitzacio() != null) {
+            // Si es agente, solo le pasamos su localización
+            model.addAttribute("localitzacions", Collections.singletonList(agent.getLocalitzacio()));
+            // Pasamos un flag para bloquear el select en la vista si queremos
+            model.addAttribute("isAgent", true);
+        } else {
+            // Si es admin, todas
+            model.addAttribute("localitzacions", localitzacioRepository.findAll());
+            model.addAttribute("isAgent", false);
+        }
         return "vehicle-form";
     }
 
@@ -86,13 +116,23 @@ public class VehicleController {
             @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
             Model model
     ) {
+        Agent agent = getAgentAutenticat();
+        if (agent != null) {
+            localitzacioCodiPostal = agent.getLocalitzacio().getCodiPostal();
+        }
+
         if (localitzacioCodiPostal == null || localitzacioCodiPostal.isBlank()) {
             result.rejectValue("localitzacio", "NotNull", "La localització és obligatòria");
         }
 
         if (result.hasErrors()) {
             model.addAttribute("mode", "create");
-            model.addAttribute("localitzacions", localitzacioRepository.findAll());
+            model.addAttribute("tipusVehicles", TipusVehicle.values());
+            if (agent != null) {
+                model.addAttribute("localitzacions", Collections.singletonList(agent.getLocalitzacio()));
+            } else {
+                model.addAttribute("localitzacions", localitzacioRepository.findAll());
+            }
             return "vehicle-form";
         }
 
@@ -146,6 +186,19 @@ public class VehicleController {
         Vehicle vehicle = vehicleRepository.findById(matricula.toUpperCase())
                 .orElseThrow(() -> new IllegalArgumentException("Vehicle no trobat"));
         model.addAttribute("vehicle", vehicle);
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken)) {
+            String username = auth.getName();
+            Usuaris usuari = usuariRepository.findByEmail(username);
+            if (usuari instanceof Agent) {
+                Agent agent = (Agent) usuari;
+                if (agent.getLocalitzacio() != null) {
+                    model.addAttribute("agentLocalitzacioId", agent.getLocalitzacio().getCodiPostal());
+                }
+            }
+        }
+
         return "vehicle-detail";
     }
 
@@ -166,6 +219,7 @@ public class VehicleController {
     }
 
     // FORM EDITAR
+    @PreAuthorize("hasRole('ADMIN') or @vehicleSecurity.esDeLaSevaLocalitzacio(authentication, #matricula)")
     @GetMapping("/{matricula}/editar")
     public String editarVehicle(@PathVariable String matricula, Model model) {
         Vehicle vehicle = vehicleRepository.findById(matricula.toUpperCase())
@@ -175,10 +229,21 @@ public class VehicleController {
         model.addAttribute("mode", "edit");
         model.addAttribute("localitzacions", localitzacioRepository.findAll());
         model.addAttribute("tipusVehicles", TipusVehicle.values());
+
+        Agent agent = getAgentAutenticat();
+        if (agent != null) {
+            // El agente solo ve su localización en la lista (no puede mover el vehículo a otro sitio)
+            model.addAttribute("localitzacions", Collections.singletonList(agent.getLocalitzacio()));
+            model.addAttribute("isAgent", true);
+        } else {
+            model.addAttribute("localitzacions", localitzacioRepository.findAll());
+            model.addAttribute("isAgent", false);
+        }
         return "vehicle-form";
     }
 
     // GUARDAR EDICIÓN
+    @PreAuthorize("hasRole('ADMIN') or @vehicleSecurity.esDeLaSevaLocalitzacio(authentication, #matricula)")
     @PostMapping("/{matricula}/editar")
     public String guardarEdicio(
             @PathVariable String matricula,
@@ -188,6 +253,11 @@ public class VehicleController {
             @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
             Model model
     ) {
+        Agent agent = getAgentAutenticat();
+        if (agent != null) {
+            localitzacioCodiPostal = agent.getLocalitzacio().getCodiPostal();
+        }
+
         if (localitzacioCodiPostal == null || localitzacioCodiPostal.isBlank()) {
             result.rejectValue("localitzacio", "NotNull", "La localització és obligatòria");
         }
@@ -263,6 +333,7 @@ public class VehicleController {
     }
 
     // ELIMINAR
+    @PreAuthorize("hasRole('ADMIN') or @vehicleSecurity.esDeLaSevaLocalitzacio(authentication, #matricula)")
     @PostMapping("/{matricula}/eliminar")
     public String eliminarVehicle(@PathVariable String matricula) {
         vehicleRepository.deleteById(matricula.toUpperCase());
@@ -297,4 +368,3 @@ public class VehicleController {
         return "redirect:/vehicles";
     }
 }
-
