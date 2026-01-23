@@ -153,8 +153,7 @@
                             </a>
 
                             <!-- Reservar SOLO CLIENT y SOLO si está activo -->
-                            <a sec:authorize="hasRole('CLIENT')"
-                               th:if="${vehicle.actiu}"
+                            <a th:if="${vehicle.actiu}"
                                th:href="@{/reserves/alta}"
                                class="btn btn-outline-success btn-sm">
                                 Fer una reserva

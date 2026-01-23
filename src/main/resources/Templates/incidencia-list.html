@@ -118,41 +118,41 @@
                                 </td>
 
                                 <td class="text-center">
-
                                     <a th:href="@{/incidencies/consultar/{id}(id=${inc.id})}"
                                        class="btn btn-sm btn-outline-info me-1">
                                         Consultar
                                     </a>
 
-                                    <!-- EDITAR (RF62) -->
-                                    <a th:if="${inc.estat != null and inc.estat.name() == 'OBERTA'}"
-                                       th:href="@{/incidencies/editar/{id}(id=${inc.id})}"
-                                       class="btn btn-sm btn-outline-primary me-1">
-                                        Editar
-                                    </a>
+                        <th:block th:if="${#authorization.expression('hasRole(''ADMIN'')') or 
+                                  (agentLocalitzacioId != null and inc.vehicle != null and 
+                                  agentLocalitzacioId == inc.vehicle.localitzacio.codiPostal)}">
 
-                                    <!-- TANCAR (RF61) -->
-                                    <form th:action="@{/incidencies/tancar/{id}(id=${inc.id})}"
-                                          method="post"
-                                          th:if="${inc.estat != null and inc.estat.name() == 'OBERTA'}"
-                                          style="display:inline">
+                            <a th:if="${inc.estat.name() == 'OBERTA'}"
+                               th:href="@{/incidencies/editar/{id}(id=${inc.id})}"
+                               class="btn btn-sm btn-outline-primary me-1">
+                                Editar
+                            </a>
 
-                                        <button type="submit"
-                                                class="btn btn-sm btn-outline-danger">
-                                            Tancar
-                                        </button>
-                                    </form>
+                            <form th:action="@{/incidencies/tancar/{id}(id=${inc.id})}"
+                                  method="post"
+                                  th:if="${inc.estat.name() == 'OBERTA'}"
+                                  style="display:inline"
+                                  onsubmit="return confirm('Segur que vols tancar aquesta incidència?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    Tancar
+                                </button>
+                            </form>
+                        </th:block>
+                        </td>
 
-                                </td>
+                        </tr>
 
-                            </tr>
-
-                            <!-- SIN DATOS -->
-                            <tr th:if="${#lists.isEmpty(incidencies)}">
-                                <td colspan="9" class="text-center text-muted py-4">
-                                    No hi ha incidències registrades
-                                </td>
-                            </tr>
+                        <!-- SIN DATOS -->
+                        <tr th:if="${#lists.isEmpty(incidencies)}">
+                            <td colspan="9" class="text-center text-muted py-4">
+                                No hi ha incidències registrades
+                            </td>
+                        </tr>
                         </tbody>
                     </table>
 
