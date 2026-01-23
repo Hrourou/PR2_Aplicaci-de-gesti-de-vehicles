@@ -110,21 +110,57 @@ public class IncidenciaServiceImpl implements IncidenciaService {
         }
         incidencia.setEstat(EstatIncidencia.OBERTA);
         incidencia.setVehicle(vehicle);
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+// >>> Reemplazar desde "Authentication auth = SecurityContextHolder.getContext().getAuthentication();"
+//     hasta "incidencia.setAgent(agent);" por este bloque:
 
-        if (auth == null || !auth.isAuthenticated()) {
-            throw new IllegalStateException("Usuari no autenticat");
-        }
+Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
-        String email = auth.getName(); // username / email del login
+if (auth == null || !auth.isAuthenticated()) {
+    throw new IllegalStateException("Usuari no autenticat");
+}
 
-        Agent agent = agentRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalStateException(
-                "No existeix cap agent amb email: " + email));
+// Primero: si el controlador ya ha asignado un agent a la incidencia, respetarlo.
+Agent agent = incidencia.getAgent();
 
+if (agent == null) {
+    // No venía el agent desde el form -> intentamos obtenerlo desde el usuari autenticat (si es agent)
+    String email = auth.getName(); // username / email del login
+
+    // Intentamos buscar un agent con el email autenticado
+    Optional<Agent> optAgent = agentRepository.findByEmail(email);
+    if (optAgent.isPresent()) {
+        agent = optAgent.get();
         incidencia.setAgent(agent);
+    } else {
+        // No hay agent con ese email: puede que el usuari sigui ADMIN
+        boolean isAdmin = auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
 
-        log.debug("👤 Agent assignat a la incidència: {}", agent.getNom());
+        if (isAdmin) {
+            // Si es admin, intentamos asignar el agent de la localitzacio del vehicle
+            if (vehicle.getLocalitzacio() != null) {
+                agent = vehicle.getLocalitzacio().getAgentAssignat();
+            }
+
+            if (agent == null) {
+                throw new IllegalStateException(
+                    "No existeix cap agent associat per l'usuari (ADMIN) ni a la localització del vehicle. " +
+                    "Assegura't que la localització té un agent assignat o indica l'agent des del formulari.");
+            }
+            incidencia.setAgent(agent);
+        } else {
+            // No és admin i tampoc hi ha agent amb el seu email -> error aclaratorio
+            throw new IllegalStateException("No existeix cap agent amb email: " + email);
+        }
+    }
+}
+
+// Ahora 'agent' está asignado (venga del form, del usuari agent, o de la localitzacio si admin)
+// Log informativo
+log.debug("👤 Agent assignat a la incidència: {} (dni={})",
+        agent != null ? agent.getNom() : "null",
+        agent != null ? agent.getDni() : "null");
+
 
         // --- NUEVA VALIDACIÓN: el agent i el vehicle han d'estar a la mateixa localitzacio
         Localitzacio agentLoc = agent.getLocalitzacio();

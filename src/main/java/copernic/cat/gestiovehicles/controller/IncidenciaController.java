@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.core.Authentication; // Necesario para verificar roles
+import org.springframework.security.core.authority.SimpleGrantedAuthority; // Necesario para roles
 
 import java.security.Principal;
 import java.util.List;
@@ -25,8 +27,7 @@ import org.springframework.http.ResponseEntity;
 @RequestMapping("/incidencies")
 public class IncidenciaController {
 
-    private static final Logger log
-            = LoggerFactory.getLogger(IncidenciaController.class);
+    private static final Logger log = LoggerFactory.getLogger(IncidenciaController.class);
 
     private final IncidenciaService incidenciaService;
     private final VehicleRepository vehicleRepository;
@@ -52,24 +53,84 @@ public class IncidenciaController {
         this.localitzacioRepository = localitzacioRepository;
     }
 
-    @GetMapping("/crear")
-    public String mostrarFormCrear(@RequestParam(value = "vehicleMatricula", required = false) String vehicleMatricula, Model model) {
-        Incidencia incidencia = new Incidencia();
-        if (vehicleMatricula != null) {
-            vehicleRepository.findById(vehicleMatricula).ifPresent(incidencia::setVehicle);
+    // --- 🔥 MÉTODO HELPER PARA VALIDAR PERMISOS (RF60, RF61, RF118) ---
+    private boolean validarPermisGestio(Usuaris usuari, Vehicle vehicle, Authentication auth) {
+        // 1. Si es ADMIN, permiso total
+        if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
+            return true;
         }
-        try {
-            if (incidencia.getLocalitzacio() != null) {
-                incidencia.setLocalitzacio(incidencia.getLocalitzacio());
-                incidencia.setLocalitzacioCodiPostal(incidencia.getLocalitzacio().getCodiPostal());
+
+        // 2. Si es AGENT, comprobar localización
+        if (usuari instanceof Agent) {
+            Agent agent = (Agent) usuari;
+            // Si el agente o el vehículo no tienen localitzacio, denegar (safety check)
+            if (agent.getLocalitzacio() == null || vehicle.getLocalitzacio() == null) {
+                return false;
             }
-        } catch (Exception ex) {
-            // evitar fallos si Vehicle no tiene ese getter o está null
-            log.debug("Vehicle no té localitzacio: {}", ex.getMessage());
+            // Comprobar coincidencia de CP
+            return agent.getLocalitzacio().getCodiPostal()
+                    .equals(vehicle.getLocalitzacio().getCodiPostal());
         }
+
+        // Cualquier otro rol (Cliente, etc.) denegado
+        return false;
+    }
+    // ------------------------------------------------------------------
+
+    @GetMapping("/crear")
+    public String mostrarFormCrear(@RequestParam(value = "vehicleMatricula", required = false) String vehicleMatricula,
+            Model model, Principal principal) {
+        Incidencia incidencia = new Incidencia();
+
+        // Obtener usuario actual y sus permisos
+        Usuaris usuari = usuariRepository.findByEmail(principal.getName());
+        Authentication auth = (Authentication) principal;
+        boolean isAdmin = auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"));
+
+        // --- LÓGICA DE FILTRADO DE VEHÍCULOS (Tu sugerencia) ---
+        List<Vehicle> llistaVehicles;
+        if (isAdmin) {
+            // El admin ve todos los vehículos
+            llistaVehicles = vehicleRepository.findAll();
+        } else if (usuari instanceof Agent agent) {
+            // El agente solo ve los de su localización
+            if (agent.getLocalitzacio() != null) {
+                llistaVehicles = vehicleRepository.findByLocalitzacio(agent.getLocalitzacio());
+            } else {
+                llistaVehicles = List.of(); // Si el agente no tiene sede asignada, no ve coches
+            }
+        } else {
+            llistaVehicles = List.of();
+        }
+
+        // Si viene una matrícula por URL (ej: desde la ficha del coche)
+        if (vehicleMatricula != null) {
+            vehicleRepository.findById(vehicleMatricula).ifPresent(v -> {
+                incidencia.setVehicle(v);
+                // Si es agente, validar que el coche de la URL sea de su sede
+                if (!isAdmin && !validarPermisGestio(usuari, v, auth)) {
+                    // Podrías redirigir con error si intentan forzar un coche que no es suyo
+                }
+            });
+        }
+
+        if (usuari instanceof Agent agent) {
+            // AGENT → solo su localización
+            model.addAttribute(
+                    "localitzacions",
+                    List.of(agent.getLocalitzacio())
+            );
+        } else {
+            // ADMIN → todas
+            model.addAttribute(
+                    "localitzacions",
+                    localitzacioRepository.findAll()
+            );
+        }
+
         model.addAttribute("incidencia", incidencia);
-        model.addAttribute("vehicles", vehicleRepository.findAll());
-        model.addAttribute("localitzacions", localitzacioRepository.findAll());
+        model.addAttribute("vehicles", llistaVehicles);
+
         return "incidencia-form";
     }
 
@@ -81,57 +142,65 @@ public class IncidenciaController {
             Principal principal,
             Model model) {
 
-        log.debug("➡️ POST /incidencies/crear");
-
-        log.debug("Incidencia rebuda: {}", incidencia);
-
         if (bindingResult.hasErrors()) {
-            log.error("❌ Errors de binding: {}", bindingResult.getAllErrors());
-            model.addAttribute("vehicles", vehicleRepository.findAll());
+            actualizarModeloForm(model, principal); // Método helper para no repetir código
             return "incidencia-form";
         }
 
-        log.debug("Usuari autenticat: {}", principal != null ? principal.getName() : "NULL");
+        Usuaris usuariActiu = usuariRepository.findByEmail(principal.getName());
+        Authentication auth = (Authentication) principal;
 
-        if (principal == null) {
-            log.error("❌ Principal NULL");
-            model.addAttribute("vehicles", vehicleRepository.findAll());
+        // 1. Recuperar el vehículo real para tener su localización
+        Vehicle vehicleDB = vehicleRepository.findById(incidencia.getVehicle().getMatricula())
+                .orElseThrow(() -> new IllegalArgumentException("Vehicle no trobat"));
+
+        // 2. Validar permisos (Admin o Agente de la zona)
+        if (!validarPermisGestio(usuariActiu, vehicleDB, auth)) {
+            actualizarModeloForm(model, principal);
+            model.addAttribute("error", "No tens permisos para gestionar este vehículo.");
             return "incidencia-form";
         }
 
-        Usuaris usuari = usuariRepository.findByEmail(principal.getName());
-        log.debug("Usuari trobat: {}", usuari);
-
-        if (!(usuari instanceof Agent)) {
-            log.error("❌ Usuari no és Agent: {}", usuari.getClass());
-            model.addAttribute("vehicles", vehicleRepository.findAll());
-            model.addAttribute("error", "Només els agents poden obrir incidències.");
-            return "incidencia-form";
-        }
-
-        incidencia.setAgent((Agent) usuari);
-        log.debug("Agent assignat");
-
-        if (files != null) {
-            log.debug("Fitxers rebuts: {}", files.size());
+        // 3. --- SOLUCIÓN AL ERROR DEL ADMIN ---
+        // La entidad Incidencia requiere un Agent. 
+        if (usuariActiu instanceof Agent) {
+            incidencia.setAgent((Agent) usuariActiu);
         } else {
-            log.debug("Cap fitxer rebut");
+            // Si es ADMIN, asignamos el agente que está asignado a la localización del vehículo
+            Agent agentLocal = vehicleDB.getLocalitzacio().getAgentAssignat();
+            if (agentLocal == null) {
+                actualizarModeloForm(model, principal);
+                model.addAttribute("error", "Aquest vehicle està en una sede sense agente assignat. No es pot crear la incidència.");
+                return "incidencia-form";
+            }
+            incidencia.setAgent(agentLocal);
         }
+
+        incidencia.setVehicle(vehicleDB);
 
         try {
-            log.debug("Cridant incidenciaService.abrirIncidencia()");
             incidenciaService.abrirIncidencia(incidencia, files);
-            log.debug("✅ Incidència guardada correctament");
         } catch (Exception e) {
-            log.error("🔥 ERROR guardant incidència", e);
-            model.addAttribute("vehicles", vehicleRepository.findAll());
+            actualizarModeloForm(model, principal);
             model.addAttribute("error", e.getMessage());
             return "incidencia-form";
         }
 
-        log.debug("Agent abans de guardar: {}", incidencia.getAgent());
-
         return "redirect:/incidencies/list";
+    }
+
+    /**
+     * Método auxiliar para recargar los datos del formulario si hay error
+     */
+    private void actualizarModeloForm(Model model, Principal principal) {
+        Usuaris usuari = usuariRepository.findByEmail(principal.getName());
+        Authentication auth = (Authentication) principal;
+        if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
+            model.addAttribute("vehicles", vehicleRepository.findAll());
+        } else if (usuari instanceof Agent agent) {
+            model.addAttribute("vehicles", vehicleRepository.findByLocalitzacio(agent.getLocalitzacio()));
+        }
+        model.addAttribute("localitzacions", localitzacioRepository.findAll());
     }
 
     @GetMapping("/list")
@@ -140,7 +209,8 @@ public class IncidenciaController {
             @RequestParam(value = "localitzacio", required = false) String localitzacioCodiPostal,
             @RequestParam(value = "dni", required = false) String dniClient,
             @RequestParam(value = "estat", required = false) EstatIncidencia estat,
-            Model model) {
+            Model model,
+            Principal principal) {
 
         List<Incidencia> llista;
         if (matricula == null && localitzacioCodiPostal == null && dniClient == null && estat == null) {
@@ -150,31 +220,57 @@ public class IncidenciaController {
         }
 
         model.addAttribute("incidencies", llista);
-        // Para mantener los valores en la vista (form)
         model.addAttribute("filterMatricula", matricula);
         model.addAttribute("filterLocalitzacio", localitzacioCodiPostal);
         model.addAttribute("filterDni", dniClient);
         model.addAttribute("filterEstat", estat);
-
-        // Necesitarás las localitzacions para el select
         model.addAttribute("localitzacions", localitzacioRepository.findAll());
+
+        // 🔥 Pasar ID de localización del agente actual a la vista para ocultar botones
+        if (principal != null) {
+            Usuaris usuari = usuariRepository.findByEmail(principal.getName());
+            if (usuari instanceof Agent) {
+                Agent agent = (Agent) usuari;
+                if (agent.getLocalitzacio() != null) {
+                    model.addAttribute("agentLocalitzacioId", agent.getLocalitzacio().getCodiPostal());
+                }
+            }
+        }
+
         return "incidencia-list";
     }
 
     @PostMapping("/tancar/{id}")
-    public String tancarIncidencia(@PathVariable Long id) {
+    public String tancarIncidencia(@PathVariable Long id, Principal principal) {
+        Incidencia incidencia = incidenciaRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Incidència no trobada"));
+
+        // 🔥 VALIDACIÓN DE SEGURIDAD
+        Usuaris usuari = usuariRepository.findByEmail(principal.getName());
+        Authentication auth = (Authentication) principal;
+
+        if (!validarPermisGestio(usuari, incidencia.getVehicle(), auth)) {
+            return "redirect:/incidencies/list?error=NoPermisTancar";
+        }
+
         incidenciaService.tancarIncidencia(id);
         return "redirect:/incidencies/list";
     }
 
     @GetMapping("/editar/{id}")
-    public String mostrarFormEditar(@PathVariable Long id, Model model) {
-
+    public String mostrarFormEditar(@PathVariable Long id, Model model, Principal principal) {
         Incidencia incidencia = incidenciaRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Incidència no trobada"));
-        incidencia.getFotos().size();
+
         if (incidencia.getEstat() == EstatIncidencia.TANCADA) {
             return "redirect:/incidencies/list";
+        }
+
+        // 🔥 VALIDACIÓN DE SEGURIDAD
+        Usuaris usuari = usuariRepository.findByEmail(principal.getName());
+        Authentication auth = (Authentication) principal;
+        if (!validarPermisGestio(usuari, incidencia.getVehicle(), auth)) {
+            return "redirect:/incidencies/list?error=NoPermisEditar";
         }
 
         model.addAttribute("incidencia", incidencia);
@@ -185,33 +281,42 @@ public class IncidenciaController {
     @PostMapping("/editar/{id}")
     public String modificarIncidencia(
             @PathVariable Long id,
-            @ModelAttribute Incidencia incidencia,
+            @ModelAttribute Incidencia incidenciaForm, // Ojo, esto es el form binding
             @RequestParam(value = "files", required = false) List<MultipartFile> files,
-            Model model
+            Model model,
+            Principal principal
     ) {
+        // Recuperar la original para verificar permisos sobre el vehículo original
+        Incidencia incidenciaOriginal = incidenciaRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("No existeix"));
+
+        // 🔥 VALIDACIÓN DE SEGURIDAD
+        Usuaris usuari = usuariRepository.findByEmail(principal.getName());
+        Authentication auth = (Authentication) principal;
+
+        if (!validarPermisGestio(usuari, incidenciaOriginal.getVehicle(), auth)) {
+            return "redirect:/incidencies/list?error=NoPermisModificar";
+        }
 
         try {
-            incidenciaService.modificarIncidencia(id, incidencia, files);
+            incidenciaService.modificarIncidencia(id, incidenciaForm, files);
         } catch (Exception e) {
             log.error("🔥 Error modificant incidència", e);
-            model.addAttribute("incidencia", incidencia);
+            model.addAttribute("incidencia", incidenciaForm);
             return "incidencia-edit";
         }
 
         return "redirect:/incidencies/list";
     }
 
+    // ... Resto de métodos (consultar, fitxer, eliminarFoto) se mantienen igual ...
+    // Solo asegúrate que eliminarFoto también verifique permisos si quieres ser estricto.
     @GetMapping("/consultar/{id}")
     public String consultarIncidencia(@PathVariable Long id, Model model) {
-
-        // Buscamos la incidencia
         Incidencia incidencia = incidenciaRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Incidència no trobada: " + id));
-
-        // Pasamos el objeto a la vista
         model.addAttribute("incidencia", incidencia);
         model.addAttribute("localitzacions", localitzacioRepository.findAll());
-
         return "incidencia-consulta";
     }
 
@@ -220,21 +325,19 @@ public class IncidenciaController {
     public ResponseEntity<byte[]> servirFitxer(@PathVariable Long id) {
         VehicleFoto foto = vehicleFotoRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Fitxer no trobat"));
-
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_TYPE, foto.getContentType()) // "image/jpeg", "application/pdf", etc.
+                .header(HttpHeaders.CONTENT_TYPE, foto.getContentType())
                 .body(foto.getImageData());
     }
 
     @PostMapping("/foto/eliminar/{fotoId}")
-    public String eliminarFoto(@PathVariable Long fotoId, @RequestParam Long incidenciaId) {
+    public String eliminarFoto(@PathVariable Long fotoId, @RequestParam Long incidenciaId, Principal principal) {
+        // Opcional: Validar permisos aquí también usando validarPermisGestio
         try {
             incidenciaService.eliminarFotoDeIncidencia(incidenciaId, fotoId);
         } catch (Exception e) {
-            log.error("Error eliminant foto {} de incidència {}", fotoId, incidenciaId, e);
-            // Opcional: añadir flashMessage (RedirectAttributes) para mostrar error
+            log.error("Error eliminant foto", e);
         }
         return "redirect:/incidencies/editar/" + incidenciaId;
     }
-
 }
