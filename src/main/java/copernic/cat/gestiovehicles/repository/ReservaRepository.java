@@ -23,15 +23,16 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     Optional<Reserva> findByIdAndClient_EmailIgnoreCase(Long id, String email);
 
+
     List<Reserva> findByVehicle_MatriculaIgnoreCase(String matricula);
 
     @Query("""
-    SELECT r FROM Reserva r
-    WHERE (:id IS NULL OR r.id = :id)
-      AND (:email IS NULL OR r.client.email LIKE %:email%)
-      AND (:matricula IS NULL OR r.vehicle.matricula LIKE %:matricula%)
-      AND r.estat = 'ACTIVA'
-""")
+        select r from Reserva r
+        where
+            (:id is null or r.id = :id)
+        and (:email is null or lower(r.client.email) like lower(concat('%', :email, '%')))
+        and (:matricula is null or upper(r.vehicle.matricula) like upper(concat('%', :matricula, '%')))
+    """)
     List<Reserva> buscarReservesAgent(
             @Param("id") Long id,
             @Param("email") String email,
@@ -39,15 +40,16 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     );
 
     @Query("""
-        SELECT r FROM Reserva r
-        WHERE r.vehicle.matricula = :matricula
-        AND r.estat = 'ACTIVA'
-        AND r.dataInici <= :dataFi
-        AND r.dataFi >= :dataInici
-    """)
-    List<Reserva> trobarReservesSolapades(
-            @Param("matricula") String matricula,
-            @Param("dataInici") LocalDate dataInici,
-            @Param("dataFi") LocalDate dataFi
-    );
+    select r from Reserva r
+    where
+        r.vehicle.matricula = :matricula
+    and r.estat <> copernic.cat.gestiovehicles.model.Reserva$EstatReserva.CANCELADA
+    and not (r.dataFi < :inici or r.dataInici > :fi)
+""")
+List<Reserva> trobarReservesSolapades(
+        @Param("matricula") String matricula,
+        @Param("inici") LocalDate inici,
+        @Param("fi") LocalDate fi
+);
+
 }
