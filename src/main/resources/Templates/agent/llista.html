@@ -47,7 +47,7 @@
                         <td th:text="${agent.dni}"></td>
                         <td th:text="${agent.nom}"></td>
                         <td th:text="${agent.email}"></td>
-                        <td th:text="${agent.localitzacio.nom}"></td>                        
+                        <td th:text="${agent.localitzacio != null ? agent.localitzacio.nom : '-'}"></td>                 
                         <td class="acciones">
                             <a th:href="@{/agents/modificar/{dni}(dni=${agent.dni})}"
                                class="btn-modificar">
