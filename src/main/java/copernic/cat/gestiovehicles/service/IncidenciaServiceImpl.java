@@ -25,8 +25,11 @@ import copernic.cat.gestiovehicles.repository.ClientRepository;
 import copernic.cat.gestiovehicles.repository.LocalitzacioRepository;
 import copernic.cat.gestiovehicles.model.Client;
 import copernic.cat.gestiovehicles.model.Localitzacio;
+import copernic.cat.gestiovehicles.mongo.HistoricIncidencia;
+import copernic.cat.gestiovehicles.repository.HistoricIncidenciaRepository;
 import java.util.Objects;
 import java.io.IOException;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -47,19 +50,22 @@ public class IncidenciaServiceImpl implements IncidenciaService {
     private final AgentRepository agentRepository;
     private final ClientRepository clientRepository;
     private final LocalitzacioRepository localitzacioRepository;
+    private final HistoricIncidenciaRepository historicRepo;
 
     public IncidenciaServiceImpl(IncidenciaRepository incidenciaRepository,
             VehicleRepository vehicleRepository,
             VehicleFotoRepository vehicleFotoRepository,
             AgentRepository agentRepository,
             ClientRepository clientRepository,
-            LocalitzacioRepository localitzacioRepository) {
+            LocalitzacioRepository localitzacioRepository,
+            HistoricIncidenciaRepository historicRepo) {
         this.incidenciaRepository = incidenciaRepository;
         this.vehicleRepository = vehicleRepository;
         this.vehicleFotoRepository = vehicleFotoRepository;
         this.agentRepository = agentRepository;
         this.clientRepository = clientRepository;
         this.localitzacioRepository = localitzacioRepository;
+        this.historicRepo = historicRepo;
     }
 
     /**
@@ -234,20 +240,49 @@ log.debug("👤 Agent assignat a la incidència: {} (dni={})",
      */
     @Override
     @Transactional
-    public Incidencia tancarIncidencia(Long incidenciaId) {
-        Incidencia inc = incidenciaRepository.findById(incidenciaId)
-                .orElseThrow(() -> new IllegalArgumentException("Incidència no trobada amb id: " + incidenciaId));
+    public Incidencia tancarIncidencia(Long idIncidencia, Double costFinal) {
 
+        Incidencia inc = incidenciaRepository.findById(idIncidencia)
+                .orElseThrow(() -> new IllegalArgumentException("Incidència no trobada amb id: " + idIncidencia));
+
+        // 1) cerrar en SQL
         inc.setEstat(EstatIncidencia.TANCADA);
-        inc.setDataFi(LocalDateTime.now());
+        inc.setCost(costFinal);
+        if (inc.getDataFi() == null) {
+            inc.setDataFi(LocalDateTime.now());
+        }
 
+        // 2) marcar vehicle disponible
         Vehicle vehicle = inc.getVehicle();
         if (vehicle != null) {
             vehicle.setDisponible(true);
             vehicleRepository.save(vehicle);
         }
 
-        return incidenciaRepository.save(inc);
+        Incidencia guardada = incidenciaRepository.save(inc);
+
+        // 3) copiar a Mongo (histórico)
+        HistoricIncidencia h = new HistoricIncidencia();
+        h.setIdIncidencia(guardada.getId());
+        h.setMatricula(guardada.getVehicle().getMatricula());
+        h.setDescripcio(guardada.getDescripcio());
+        h.setCost(guardada.getCost());
+        h.setDataInici(guardada.getDataInici());
+        h.setDataFi(guardada.getDataFi());
+        h.setImputableClient(guardada.isImputableClient());
+
+        long hores = Duration.between(
+                guardada.getDataInici(),
+                guardada.getDataFi() != null ? guardada.getDataFi() : LocalDateTime.now()
+        ).toHours();
+        h.setHoresDurada(hores);
+
+        // dataHora para ordenar por “más reciente”
+        h.setDataHora(guardada.getDataFi());
+
+        historicRepo.save(h);
+
+        return guardada;
     }
 
     @Override
@@ -354,21 +389,27 @@ log.debug("👤 Agent assignat a la incidència: {} (dni={})",
         incidenciaRepository.save(inc);
         log.debug("✅ Incidència {} guardada després d'eliminar la foto", incidenciaId);
     }
-    
+
     @Override
-@Transactional(readOnly = true)
-public List<Incidencia> filtrarIncidencies(String matricula, String localitzacioCodiPostal, String dniClient, EstatIncidencia estat) {
-    log.debug("➡️ filtrarIncidencies(matricula={}, localitzacio={}, dni={}, estat={})",
-            matricula, localitzacioCodiPostal, dniClient, estat);
+    @Transactional(readOnly = true)
+    public List<Incidencia> filtrarIncidencies(String matricula, String localitzacioCodiPostal, String dniClient, EstatIncidencia estat) {
+        log.debug("➡️ filtrarIncidencies(matricula={}, localitzacio={}, dni={}, estat={})",
+                matricula, localitzacioCodiPostal, dniClient, estat);
 
-    // Normalizar inputs: convertir "" a null para que la query funcione con los :param IS NULL
-    if (matricula != null && matricula.isBlank()) matricula = null;
-    if (localitzacioCodiPostal != null && localitzacioCodiPostal.isBlank()) localitzacioCodiPostal = null;
-    if (dniClient != null && dniClient.isBlank()) dniClient = null;
+        // Normalizar inputs: convertir "" a null para que la query funcione con los :param IS NULL
+        if (matricula != null && matricula.isBlank()) {
+            matricula = null;
+        }
+        if (localitzacioCodiPostal != null && localitzacioCodiPostal.isBlank()) {
+            localitzacioCodiPostal = null;
+        }
+        if (dniClient != null && dniClient.isBlank()) {
+            dniClient = null;
+        }
 
-    List<Incidencia> result = incidenciaRepository.filtrar(matricula, localitzacioCodiPostal, dniClient, estat);
-    log.debug("🔎 Resultat filtrat: {} incidències", result.size());
-    return result;
-}
+        List<Incidencia> result = incidenciaRepository.filtrar(matricula, localitzacioCodiPostal, dniClient, estat);
+        log.debug("🔎 Resultat filtrat: {} incidències", result.size());
+        return result;
+    }
 
 }

@@ -22,6 +22,7 @@ import java.util.List;
 import copernic.cat.gestiovehicles.repository.VehicleFotoRepository;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 @Controller
 @RequestMapping("/incidencies")
@@ -241,19 +242,38 @@ public class IncidenciaController {
     }
 
     @PostMapping("/tancar/{id}")
-    public String tancarIncidencia(@PathVariable Long id, Principal principal) {
+    public String tancarIncidencia(
+            @PathVariable Long id,
+            @RequestParam(value = "costFinal", required = false) Double costFinal,
+            Principal principal
+    ) {
         Incidencia incidencia = incidenciaRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Incidència no trobada"));
 
-        // 🔥 VALIDACIÓN DE SEGURIDAD
-        Usuaris usuari = usuariRepository.findByEmail(principal.getName());
-        Authentication auth = (Authentication) principal;
+        // Principal puede ser null en algunos flujos (por seguridad)
+        if (principal == null) {
+            return "redirect:/incidencies/list?error=NoAuth";
+        }
 
+        Usuaris usuari = usuariRepository.findByEmail(principal.getName());
+        if (usuari == null) {
+            return "redirect:/incidencies/list?error=NoUser";
+        }
+
+        // Authentication se obtiene del SecurityContext, no casteando Principal
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) {
+            return "redirect:/incidencies/list?error=NoAuth";
+        }
+
+        // Validación de permisos
         if (!validarPermisGestio(usuari, incidencia.getVehicle(), auth)) {
             return "redirect:/incidencies/list?error=NoPermisTancar";
         }
 
-        incidenciaService.tancarIncidencia(id);
+        // ✅ Llamar a la versión correcta del service (la que copia a Mongo)
+        incidenciaService.tancarIncidencia(id, costFinal);
+
         return "redirect:/incidencies/list";
     }
 
