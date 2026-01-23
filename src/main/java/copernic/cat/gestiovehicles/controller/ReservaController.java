@@ -92,7 +92,11 @@ public class ReservaController {
             Model model
     ) {
         try {
-            reservaService.crearReserva(matricula, dataInici, dataFi);
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            String email = auth.getName(); // 🔥 QUIÉN HACE LA RESERVA
+
+            reservaService.crearReserva(matricula, dataInici, dataFi, email);
+
             return "reserva/correcte";
         } catch (RuntimeException e) {
 
@@ -110,29 +114,29 @@ public class ReservaController {
             return "reserva/confirmar";
         }
     }
-
     @GetMapping("/consultar")
-    public String consultarReserves(Model model) {
+public String consultarReserves(Model model) {
 
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String email = auth.getName();
+    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+    String email = auth.getName();
 
-        model.addAttribute("reserves",
-                reservaService.reservesDelClient(email));
+    model.addAttribute("reserves",
+            reservaService.reservesDelClient(email));
 
-        return "reserva/consultar";
-    }
+    return "reserva/consultar";
+}
 
-    @PostMapping("/anular")
-    public String anular(@RequestParam Long id) {
+@PostMapping("/anular")
+public String anular(@RequestParam Long id) {
 
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String email = auth.getName();
+    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+    String email = auth.getName();
 
-        reservaService.anularReserva(id, email);
+    reservaService.anularReserva(id, email);
 
-        return "redirect:/reserves/consultar";
-    }
+    return "redirect:/reserves/consultar";
+}
+
     // 
 
     @GetMapping("/agent")

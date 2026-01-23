@@ -6,6 +6,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
+import copernic.cat.gestiovehicles.model.Usuaris;
+import copernic.cat.gestiovehicles.model.Client;
+
 
 @Entity
 @Table(name = "reserves")
@@ -32,19 +35,30 @@ public class Reserva {
     @JoinColumn(name = "vehicle_matricula", nullable = false)
     private Vehicle vehicle;
 
+    //
     @ManyToOne
     @JoinColumn(name = "client_id", nullable = false)
-    private Client client;
+    private Usuaris client;
 
-    private java.time.LocalDateTime dataHoraLliurament;
+
+    public Usuaris getClient() {
+        return client;
+    }
+
+    public void setClient(Usuaris client) {
+        this.client = client;
+    }
+
+
+    private LocalDateTime dataHoraLliurament;
 
     @Column(length = 500)
     private String estatLliuramentDescripcio;
 
     @ElementCollection
     @CollectionTable(
-            name = "reserva_fotos_lliurament",
-            joinColumns = @JoinColumn(name = "reserva_id")
+        name = "reserva_fotos_lliurament",
+        joinColumns = @JoinColumn(name = "reserva_id")
     )
     @Column(name = "foto_id", length = 64) // GridFS suele usar id tipo string/hex
     private java.util.List<String> fotosLliuramentIds = new java.util.ArrayList<>();
@@ -114,9 +128,7 @@ public class Reserva {
         this.vehicle = vehicle;
     }
 
-    public Client getClient() {
-        return client;
-    }
+   
 
     public void setClient(Client client) {
         this.client = client;
