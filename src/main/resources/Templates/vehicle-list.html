@@ -96,6 +96,11 @@
             <div class="d-flex gap-2">
                 <!-- SOLO ADMIN -->
                 <a sec:authorize="hasRole('ADMIN')"
+                   th:href="@{/informes/incidencies}"
+                   class="btn btn-outline-primary">
+                    Informes
+                </a>
+                <a sec:authorize="hasRole('ADMIN')"
                    th:href="@{/localitzacions}"
                    class="btn btn-outline-primary">
                     Llista localitzacions

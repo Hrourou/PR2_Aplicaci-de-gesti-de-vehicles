@@ -162,8 +162,11 @@ public class IncidenciaController {
     }
 
     @PostMapping("/tancar/{id}")
-    public String tancarIncidencia(@PathVariable Long id) {
-        incidenciaService.tancarIncidencia(id);
+    public String tancarIncidencia(
+            @PathVariable Long id,
+            @RequestParam(name = "costFinal", required = false) Double costFinal
+    ) {
+        incidenciaService.tancarIncidencia(id, costFinal);
         return "redirect:/incidencies/list";
     }
 

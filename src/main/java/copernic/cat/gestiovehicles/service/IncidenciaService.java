@@ -13,7 +13,8 @@ public interface IncidenciaService {
 
     Incidencia abrirIncidencia(Incidencia incidencia, List<MultipartFile> files) throws Exception;
 
-    Incidencia tancarIncidencia(Long incidenciaId);
+    Incidencia tancarIncidencia(Long idIncidencia, Double costFinal);
+
 
     Incidencia modificarIncidencia(Long incidenciaId, Incidencia dadesNovas, List<MultipartFile> files) throws Exception;
 // en IncidenciaService.java
