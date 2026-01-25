@@ -5,7 +5,9 @@
 package copernic.cat.gestiovehicles.controller;
 
 import copernic.cat.gestiovehicles.mongo.HistoricIncidencia;
+import copernic.cat.gestiovehicles.repository.ClientRepository;
 import copernic.cat.gestiovehicles.repository.HistoricIncidenciaRepository;
+import copernic.cat.gestiovehicles.service.InformeReservesService;
 import java.util.List;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -22,9 +24,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class InformeController {
 
     private final HistoricIncidenciaRepository historicRepo;
+    private final InformeReservesService informeReservesService;
+    private final ClientRepository clientRepository;
 
-    public InformeController(HistoricIncidenciaRepository historicRepo) {
+    public InformeController(HistoricIncidenciaRepository historicRepo, InformeReservesService informeReservesService, ClientRepository clientRepository) {
         this.historicRepo = historicRepo;
+        this.informeReservesService = informeReservesService;
+        this.clientRepository = clientRepository;
     }
 
     @GetMapping("/incidencies")
@@ -50,6 +56,24 @@ public class InformeController {
         model.addAttribute("cercat", cercat);
 
         return "informes/incidencies-per-vehicle";
+    }
+
+    @GetMapping("/reserves-per-client")
+    public String informeReservesPerClient(
+            @RequestParam(value = "clientDni", required = false) String clientDni,
+            Model model
+    ) {
+        var resultat = informeReservesService.obtenirInforme(clientDni);
+
+        model.addAttribute("clients", clientRepository.findAllByOrderByNomAsc());
+        model.addAttribute("clientSeleccionat", clientDni == null ? "" : clientDni);
+
+        model.addAttribute("files", resultat.files());
+        model.addAttribute("totalReserves", resultat.totalReserves());
+        model.addAttribute("totalImport", resultat.totalImport());
+        model.addAttribute("cercat", clientDni != null && !clientDni.isBlank());
+
+        return "informes/reserves-per-client";
     }
 
 }

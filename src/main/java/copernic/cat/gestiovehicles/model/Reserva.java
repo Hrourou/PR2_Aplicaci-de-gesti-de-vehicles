@@ -6,8 +6,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
-import copernic.cat.gestiovehicles.model.Usuaris;
-import copernic.cat.gestiovehicles.model.Client;
+
 
 
 @Entity
@@ -25,7 +24,7 @@ public class Reserva {
     private LocalDate dataFi;
 
     @Column(nullable = false)
-    private double preuFinal;
+    private BigDecimal preuFinal;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -84,8 +83,13 @@ public class Reserva {
     }
 
     // GETTERS & SETTERS
+
     public Long getId() {
         return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public LocalDate getDataInici() {
@@ -104,13 +108,15 @@ public class Reserva {
         this.dataFi = dataFi;
     }
 
-    public double getPreuFinal() {
+    public BigDecimal getPreuFinal() {
         return preuFinal;
     }
 
-    public void setPreuFinal(double preuFinal) {
+    public void setPreuFinal(BigDecimal preuFinal) {
         this.preuFinal = preuFinal;
     }
+
+    
 
     public EstatReserva getEstat() {
         return estat;
@@ -126,12 +132,6 @@ public class Reserva {
 
     public void setVehicle(Vehicle vehicle) {
         this.vehicle = vehicle;
-    }
-
-   
-
-    public void setClient(Client client) {
-        this.client = client;
     }
 
     public LocalDateTime getDataHoraLliurament() {
@@ -166,20 +166,20 @@ public class Reserva {
         this.dataHoraRetorn = dataHoraRetorn;
     }
 
-    public BigDecimal getImportRetornat() {
-        return importRetornat;
-    }
-
-    public void setImportRetornat(BigDecimal importRetornat) {
-        this.importRetornat = importRetornat;
-    }
-
     public BigDecimal getImportRetengut() {
         return importRetengut;
     }
 
     public void setImportRetengut(BigDecimal importRetengut) {
         this.importRetengut = importRetengut;
+    }
+
+    public BigDecimal getImportRetornat() {
+        return importRetornat;
+    }
+
+    public void setImportRetornat(BigDecimal importRetornat) {
+        this.importRetornat = importRetornat;
     }
 
     public Integer getHoresRetard() {
@@ -189,6 +189,7 @@ public class Reserva {
     public void setHoresRetard(Integer horesRetard) {
         this.horesRetard = horesRetard;
     }
+    
 
     
 

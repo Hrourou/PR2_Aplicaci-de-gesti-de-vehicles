@@ -4,6 +4,7 @@
  */
 package copernic.cat.gestiovehicles.repository;
 
+import copernic.cat.gestiovehicles.dto.ReservaInformeDto;
 import copernic.cat.gestiovehicles.model.Reserva;
 import java.time.LocalDate;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -22,7 +23,6 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     List<Reserva> findByClient_EmailIgnoreCase(String email);
 
     Optional<Reserva> findByIdAndClient_EmailIgnoreCase(Long id, String email);
-
 
     List<Reserva> findByVehicle_MatriculaIgnoreCase(String matricula);
 
@@ -46,10 +46,24 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     and r.estat <> copernic.cat.gestiovehicles.model.Reserva$EstatReserva.CANCELADA
     and not (r.dataFi < :inici or r.dataInici > :fi)
 """)
-List<Reserva> trobarReservesSolapades(
-        @Param("matricula") String matricula,
-        @Param("inici") LocalDate inici,
-        @Param("fi") LocalDate fi
-);
+    List<Reserva> trobarReservesSolapades(
+            @Param("matricula") String matricula,
+            @Param("inici") LocalDate inici,
+            @Param("fi") LocalDate fi
+    );
 
+    @Query("""
+    select new copernic.cat.gestiovehicles.dto.ReservaInformeDto(
+        r.dataInici,
+        concat(v.matricula, ' - ', v.model),
+        concat(c.nom, ' (', c.dni, ')'),
+        r.preuFinal
+    )
+    from Reserva r
+    join r.vehicle v
+    join r.client c
+    where (:clientDni is null or c.dni = :clientDni)
+    order by c.nom asc, r.dataInici desc
+""")
+    List<ReservaInformeDto> informeReservesPerClient(@Param("clientDni") String clientDni);
 }
