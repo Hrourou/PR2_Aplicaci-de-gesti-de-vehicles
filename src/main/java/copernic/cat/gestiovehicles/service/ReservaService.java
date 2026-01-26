@@ -12,6 +12,8 @@ import copernic.cat.gestiovehicles.model.Incidencia;
 import copernic.cat.gestiovehicles.model.Reserva;
 import copernic.cat.gestiovehicles.model.Usuaris;
 import copernic.cat.gestiovehicles.model.Vehicle;
+import copernic.cat.gestiovehicles.mongo.ReservaHistoricDoc;
+import copernic.cat.gestiovehicles.mongo.ReservaHistoricMongoRepository;
 import copernic.cat.gestiovehicles.repository.AgentRepository;
 import copernic.cat.gestiovehicles.repository.ReservaRepository;
 import copernic.cat.gestiovehicles.repository.VehicleRepository;
@@ -40,6 +42,7 @@ public class ReservaService {
     private final ClientRepository clientRepository;
     private final LliuramentFotoService lliuramentFotoService;
     private final UsuariRepository usuariRepository;
+    private final ReservaHistoricMongoRepository reservaHistoricMongoRepository;
 
     // Para retorn/incidencias
     private final IncidenciaRepository incidenciaRepository;
@@ -52,7 +55,8 @@ public class ReservaService {
             UsuariRepository usuariRepository,
             LliuramentFotoService lliuramentFotoService,
             IncidenciaRepository incidenciaRepository,
-            AgentRepository agentRepository
+            AgentRepository agentRepository,
+            ReservaHistoricMongoRepository reservaHistoricMongoRepository
     ) {
         this.reservaRepository = reservaRepository;
         this.vehicleRepository = vehicleRepository;
@@ -61,6 +65,7 @@ public class ReservaService {
         this.lliuramentFotoService = lliuramentFotoService;
         this.incidenciaRepository = incidenciaRepository;
         this.agentRepository = agentRepository;
+        this.reservaHistoricMongoRepository = reservaHistoricMongoRepository;
     }
 
     // 
@@ -87,7 +92,6 @@ public class ReservaService {
 
         return disponibles;
     }
-  
 
     // 
     public void crearReserva(String matricula, LocalDate inici, LocalDate fi, String emailUsuari) {
@@ -103,10 +107,7 @@ public class ReservaService {
             throw new IllegalStateException("Aquest vehicle està desactivat");
         }
 
-        boolean ocupat = !reservaRepository
-                .trobarReservesSolapades(matricula, inici, fi)
-                .isEmpty();
-
+        boolean ocupat = !reservaRepository.trobarReservesSolapades(matricula, inici, fi).isEmpty();
         if (ocupat) {
             throw new RuntimeException("Aquest vehicle ja està reservat en aquestes dates");
         }
@@ -119,7 +120,28 @@ public class ReservaService {
         r.setEstat(Reserva.EstatReserva.ACTIVA);
         r.setClient(u);
 
-        reservaRepository.save(r);
+        // 1) Guardas en SQL
+        Reserva guardada = reservaRepository.save(r);
+
+        // 2) Guardas histórico en Mongo
+        ReservaHistoricDoc doc = new ReservaHistoricDoc();
+        doc.setReservaId(guardada.getId());
+        doc.setDataInici(guardada.getDataInici());
+        doc.setDataFi(guardada.getDataFi());
+        doc.setPreuFinal(guardada.getPreuFinal());
+        doc.setEstat(guardada.getEstat().name());
+
+        doc.setVehicleMatricula(v.getMatricula());
+        doc.setVehicleModel(v.getModel());
+
+        // Ajusta esto según tu clase Usuaris (dni/nom/email existen?)
+        doc.setClientDni(u.getDni());
+        doc.setClientNom(u.getNom());
+        doc.setClientEmail(u.getEmail());
+
+        doc.setCreatedAt(java.time.LocalDateTime.now());
+
+        reservaHistoricMongoRepository.save(doc);
     }
 
     //  BUSCAR RESERVES (AGENT)

@@ -63,15 +63,19 @@ public class InformeController {
             @RequestParam(value = "clientDni", required = false) String clientDni,
             Model model
     ) {
-        var resultat = informeReservesService.obtenirInforme(clientDni);
+        String dni = (clientDni == null) ? "" : clientDni.trim();
+
+        var resultat = informeReservesService.obtenirInforme(dni.isBlank() ? null : dni);
 
         model.addAttribute("clients", clientRepository.findAllByOrderByNomAsc());
-        model.addAttribute("clientSeleccionat", clientDni == null ? "" : clientDni);
+        model.addAttribute("clientSeleccionat", dni);
 
         model.addAttribute("files", resultat.files());
         model.addAttribute("totalReserves", resultat.totalReserves());
         model.addAttribute("totalImport", resultat.totalImport());
-        model.addAttribute("cercat", clientDni != null && !clientDni.isBlank());
+
+       
+        model.addAttribute("cercat", !dni.isBlank());
 
         return "informes/reserves-per-client";
     }
