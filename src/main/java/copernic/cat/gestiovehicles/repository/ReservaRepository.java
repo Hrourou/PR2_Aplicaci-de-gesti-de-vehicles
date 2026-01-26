@@ -4,6 +4,7 @@
  */
 package copernic.cat.gestiovehicles.repository;
 
+import copernic.cat.gestiovehicles.model.EstatReserva;
 import copernic.cat.gestiovehicles.model.Reserva;
 import java.time.LocalDate;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -23,7 +24,6 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     Optional<Reserva> findByIdAndClient_EmailIgnoreCase(Long id, String email);
 
-
     List<Reserva> findByVehicle_MatriculaIgnoreCase(String matricula);
 
     @Query("""
@@ -41,15 +41,15 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     @Query("""
     select r from Reserva r
-    where
-        r.vehicle.matricula = :matricula
-    and r.estat <> copernic.cat.gestiovehicles.model.Reserva$EstatReserva.CANCELADA
-    and not (r.dataFi < :inici or r.dataInici > :fi)
+    where r.vehicle.matricula = :matricula
+      and r.estat = :estat
+      and not (r.dataFi < :inici or r.dataInici > :fi)
 """)
-List<Reserva> trobarReservesSolapades(
-        @Param("matricula") String matricula,
-        @Param("inici") LocalDate inici,
-        @Param("fi") LocalDate fi
-);
+    List<Reserva> trobarReservesSolapades(
+            @Param("matricula") String matricula,
+            @Param("inici") LocalDate inici,
+            @Param("fi") LocalDate fi,
+            @Param("estat") EstatReserva estat
+    );
 
 }
