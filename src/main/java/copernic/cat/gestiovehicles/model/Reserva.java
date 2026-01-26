@@ -9,7 +9,6 @@ import org.springframework.format.annotation.DateTimeFormat;
 import copernic.cat.gestiovehicles.model.Usuaris;
 import copernic.cat.gestiovehicles.model.Client;
 
-
 @Entity
 @Table(name = "reserves")
 public class Reserva {
@@ -40,16 +39,6 @@ public class Reserva {
     @JoinColumn(name = "client_id", nullable = false)
     private Usuaris client;
 
-
-    public Usuaris getClient() {
-        return client;
-    }
-
-    public void setClient(Usuaris client) {
-        this.client = client;
-    }
-
-
     private LocalDateTime dataHoraLliurament;
 
     @Column(length = 500)
@@ -57,18 +46,13 @@ public class Reserva {
 
     @ElementCollection
     @CollectionTable(
-        name = "reserva_fotos_lliurament",
-        joinColumns = @JoinColumn(name = "reserva_id")
+            name = "reserva_fotos_lliurament",
+            joinColumns = @JoinColumn(name = "reserva_id")
     )
     @Column(name = "foto_id", length = 64) // GridFS suele usar id tipo string/hex
     private java.util.List<String> fotosLliuramentIds = new java.util.ArrayList<>();
 
-    public enum EstatReserva {
-        ACTIVA,
-        CANCELADA,
-        LLIURADA,
-        RETORNADA
-    }
+    
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime dataHoraRetorn;
 
@@ -87,6 +71,15 @@ public class Reserva {
     public Long getId() {
         return id;
     }
+
+    public EstatReserva getEstat() {
+        return estat;
+    }
+
+    public void setEstat(EstatReserva estat) {
+        this.estat = estat;
+    }
+    
 
     public LocalDate getDataInici() {
         return dataInici;
@@ -111,14 +104,7 @@ public class Reserva {
     public void setPreuFinal(double preuFinal) {
         this.preuFinal = preuFinal;
     }
-
-    public EstatReserva getEstat() {
-        return estat;
-    }
-
-    public void setEstat(EstatReserva estat) {
-        this.estat = estat;
-    }
+    
 
     public Vehicle getVehicle() {
         return vehicle;
@@ -127,8 +113,6 @@ public class Reserva {
     public void setVehicle(Vehicle vehicle) {
         this.vehicle = vehicle;
     }
-
-   
 
     public void setClient(Client client) {
         this.client = client;
@@ -190,6 +174,12 @@ public class Reserva {
         this.horesRetard = horesRetard;
     }
 
-    
+    public Usuaris getClient() {
+        return client;
+    }
+
+    public void setClient(Usuaris client) {
+        this.client = client;
+    }
 
 }

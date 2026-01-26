@@ -3,6 +3,7 @@ package copernic.cat.gestiovehicles.controller;
 import copernic.cat.gestiovehicles.dto.LliuramentReservaDto;
 import copernic.cat.gestiovehicles.dto.RetornReservaDto;
 import copernic.cat.gestiovehicles.model.Agent;
+import copernic.cat.gestiovehicles.model.EstatReserva;
 import copernic.cat.gestiovehicles.model.Localitzacio;
 import copernic.cat.gestiovehicles.model.Reserva;
 import copernic.cat.gestiovehicles.model.Usuaris;
@@ -254,7 +255,7 @@ public class AgentController {
     public String formRetornar(@PathVariable Long id, Model model) {
         Reserva r = reservaRepository.findById(id).orElseThrow();
 
-        if (r.getEstat() != Reserva.EstatReserva.LLIURADA) {
+        if (r.getEstat() != EstatReserva.LLIURADA) {
             // si quieres, manda a lista con error
             return "redirect:/agents/retorn?error=estat";
         }
