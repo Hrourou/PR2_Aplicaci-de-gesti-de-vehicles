@@ -41,10 +41,9 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     @Query("""
     select r from Reserva r
-    where
-        r.vehicle.matricula = :matricula
-    and r.estat <> copernic.cat.gestiovehicles.model.Reserva$EstatReserva.CANCELADA
-    and not (r.dataFi < :inici or r.dataInici > :fi)
+    where r.vehicle.matricula = :matricula
+      and r.estat = :estat
+      and not (r.dataFi < :inici or r.dataInici > :fi)
 """)
     List<Reserva> trobarReservesSolapades(
             @Param("matricula") String matricula,

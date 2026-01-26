@@ -7,8 +7,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 
-
-
 @Entity
 @Table(name = "reserves")
 public class Reserva {
@@ -33,21 +31,13 @@ public class Reserva {
     @ManyToOne
     @JoinColumn(name = "vehicle_matricula", nullable = false)
     private Vehicle vehicle;
+    private String motiuCancelacio;
+    private BigDecimal percentatgeRetorn;
 
     //
     @ManyToOne
     @JoinColumn(name = "client_id", nullable = false)
     private Usuaris client;
-
-
-    public Usuaris getClient() {
-        return client;
-    }
-
-    public void setClient(Usuaris client) {
-        this.client = client;
-    }
-
 
     private LocalDateTime dataHoraLliurament;
 
@@ -56,18 +46,12 @@ public class Reserva {
 
     @ElementCollection
     @CollectionTable(
-        name = "reserva_fotos_lliurament",
-        joinColumns = @JoinColumn(name = "reserva_id")
+            name = "reserva_fotos_lliurament",
+            joinColumns = @JoinColumn(name = "reserva_id")
     )
     @Column(name = "foto_id", length = 64) // GridFS suele usar id tipo string/hex
     private java.util.List<String> fotosLliuramentIds = new java.util.ArrayList<>();
 
-    public enum EstatReserva {
-        ACTIVA,
-        CANCELADA,
-        LLIURADA,
-        RETORNADA
-    }
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime dataHoraRetorn;
 
@@ -83,7 +67,6 @@ public class Reserva {
     }
 
     // GETTERS & SETTERS
-
     public Long getId() {
         return id;
     }
@@ -116,22 +99,16 @@ public class Reserva {
         this.preuFinal = preuFinal;
     }
 
-    
-
-    public EstatReserva getEstat() {
-        return estat;
-    }
-
-    public void setEstat(EstatReserva estat) {
-        this.estat = estat;
-    }
-
     public Vehicle getVehicle() {
         return vehicle;
     }
 
     public void setVehicle(Vehicle vehicle) {
         this.vehicle = vehicle;
+    }
+
+    public void setClient(Client client) {
+        this.client = client;
     }
 
     public LocalDateTime getDataHoraLliurament() {
@@ -189,8 +166,38 @@ public class Reserva {
     public void setHoresRetard(Integer horesRetard) {
         this.horesRetard = horesRetard;
     }
-    
 
+    public Usuaris getClient() {
+        return client;
+    }
+
+    public void setClient(Usuaris client) {
+        this.client = client;
+    }
+
+    public EstatReserva getEstat() {
+        return estat;
+    }
+
+    public void setEstat(EstatReserva estat) {
+        this.estat = estat;
+    }
+
+    public String getMotiuCancelacio() {
+        return motiuCancelacio;
+    }
+
+    public void setMotiuCancelacio(String motiuCancelacio) {
+        this.motiuCancelacio = motiuCancelacio;
+    }
+
+    public BigDecimal getPercentatgeRetorn() {
+        return percentatgeRetorn;
+    }
+
+    public void setPercentatgeRetorn(BigDecimal percentatgeRetorn) {
+        this.percentatgeRetorn = percentatgeRetorn;
+    }
     
 
 }

@@ -7,7 +7,7 @@ package copernic.cat.gestiovehicles.service;
 import copernic.cat.gestiovehicles.dto.LliuramentReservaDto;
 import copernic.cat.gestiovehicles.dto.RetornReservaDto;
 import copernic.cat.gestiovehicles.model.Agent;
-import copernic.cat.gestiovehicles.model.Client;
+import copernic.cat.gestiovehicles.model.EstatReserva;
 import copernic.cat.gestiovehicles.model.Incidencia;
 import copernic.cat.gestiovehicles.model.Reserva;
 import copernic.cat.gestiovehicles.model.Usuaris;
@@ -15,10 +15,10 @@ import copernic.cat.gestiovehicles.model.Vehicle;
 import copernic.cat.gestiovehicles.mongo.ReservaHistoricDoc;
 import copernic.cat.gestiovehicles.mongo.ReservaHistoricMongoRepository;
 import copernic.cat.gestiovehicles.repository.AgentRepository;
+import copernic.cat.gestiovehicles.repository.IncidenciaRepository;
 import copernic.cat.gestiovehicles.repository.ReservaRepository;
 import copernic.cat.gestiovehicles.repository.VehicleRepository;
 import copernic.cat.gestiovehicles.repository.ClientRepository;
-import copernic.cat.gestiovehicles.repository.IncidenciaRepository;
 import copernic.cat.gestiovehicles.repository.UsuariRepository;
 import jakarta.validation.Valid;
 import java.math.BigDecimal;
@@ -40,13 +40,13 @@ public class ReservaService {
     private final ReservaRepository reservaRepository;
     private final VehicleRepository vehicleRepository;
     private final ClientRepository clientRepository;
-    private final LliuramentFotoService lliuramentFotoService;
     private final UsuariRepository usuariRepository;
-    private final ReservaHistoricMongoRepository reservaHistoricMongoRepository;
+    private final LliuramentFotoService lliuramentFotoService;
 
-    // Para retorn/incidencias
     private final IncidenciaRepository incidenciaRepository;
     private final AgentRepository agentRepository;
+
+    private final ReservaHistoricMongoRepository reservaHistoricMongoRepository;
 
     public ReservaService(
             ReservaRepository reservaRepository,
@@ -68,32 +68,31 @@ public class ReservaService {
         this.reservaHistoricMongoRepository = reservaHistoricMongoRepository;
     }
 
-    // 
     public List<Vehicle> vehiclesDisponibles(LocalDate inici, LocalDate fi, String tipus, String codiPostal) {
+        if (inici == null || fi == null) {
+            throw new IllegalArgumentException("Les dates són obligatòries");
+        }
+        if (fi.isBefore(inici)) {
+            throw new IllegalArgumentException("La data fi no pot ser anterior a la data inici");
+        }
 
-        List<Vehicle> disponibles = vehicleRepository.findAll().stream()
+        long dies = ChronoUnit.DAYS.between(inici, fi) + 1;
+
+        return vehicleRepository.findAll().stream()
                 .filter(Vehicle::isActiu)
                 .filter(Vehicle::isDisponible)
-                .filter(v -> reservaRepository.trobarReservesSolapades(v.getMatricula(), inici, fi).isEmpty())
+                .filter(v -> v.getMinDiesLloguer() != null && v.getMaxDiesLloguer() != null)
+                .filter(v -> dies >= v.getMinDiesLloguer() && dies <= v.getMaxDiesLloguer())
+                .filter(v -> reservaRepository
+                .trobarReservesSolapades(v.getMatricula(), inici, fi)
+                .isEmpty())
+                .filter(v -> tipus == null || tipus.isBlank()
+                || (v.getTipus() != null && v.getTipus().name().equalsIgnoreCase(tipus)))
+                .filter(v -> codiPostal == null || codiPostal.isBlank()
+                || (v.getLocalitzacio() != null && codiPostal.equals(v.getLocalitzacio().getCodiPostal())))
                 .toList();
-
-        if (tipus != null && !tipus.isBlank()) {
-            disponibles = disponibles.stream()
-                    .filter(v -> v.getTipus().name().equals(tipus))
-                    .toList();
-        }
-
-        if (codiPostal != null && !codiPostal.isBlank()) {
-            disponibles = disponibles.stream()
-                    .filter(v -> v.getLocalitzacio() != null
-                    && v.getLocalitzacio().getCodiPostal().equals(codiPostal))
-                    .toList();
-        }
-
-        return disponibles;
     }
 
-    // 
     public void crearReserva(String matricula, LocalDate inici, LocalDate fi, String emailUsuari) {
 
         Vehicle v = vehicleRepository.findById(matricula).orElseThrow();
@@ -107,7 +106,10 @@ public class ReservaService {
             throw new IllegalStateException("Aquest vehicle està desactivat");
         }
 
-        boolean ocupat = !reservaRepository.trobarReservesSolapades(matricula, inici, fi).isEmpty();
+        boolean ocupat = !reservaRepository
+                .trobarReservesSolapades(matricula, inici, fi)
+                .isEmpty();
+
         if (ocupat) {
             throw new RuntimeException("Aquest vehicle ja està reservat en aquestes dates");
         }
@@ -117,34 +119,31 @@ public class ReservaService {
         r.setDataInici(inici);
         r.setDataFi(fi);
         r.setPreuFinal(calcularPreu(matricula, inici, fi));
-        r.setEstat(Reserva.EstatReserva.ACTIVA);
+        r.setEstat(EstatReserva.ACTIVA);
         r.setClient(u);
 
-        // 1) Guardas en SQL
         Reserva guardada = reservaRepository.save(r);
 
-        // 2) Guardas histórico en Mongo
+        // Histórico Mongo
         ReservaHistoricDoc doc = new ReservaHistoricDoc();
         doc.setReservaId(guardada.getId());
         doc.setDataInici(guardada.getDataInici());
         doc.setDataFi(guardada.getDataFi());
         doc.setPreuFinal(guardada.getPreuFinal());
-        doc.setEstat(guardada.getEstat().name());
+        doc.setEstat(guardada.getEstat() != null ? guardada.getEstat().name() : null);
 
         doc.setVehicleMatricula(v.getMatricula());
         doc.setVehicleModel(v.getModel());
 
-        // Ajusta esto según tu clase Usuaris (dni/nom/email existen?)
         doc.setClientDni(u.getDni());
         doc.setClientNom(u.getNom());
         doc.setClientEmail(u.getEmail());
 
-        doc.setCreatedAt(java.time.LocalDateTime.now());
+        doc.setCreatedAt(LocalDateTime.now());
 
         reservaHistoricMongoRepository.save(doc);
     }
 
-    //  BUSCAR RESERVES (AGENT)
     public List<Reserva> buscarReservesAgent(Long id, String email, String matricula) {
         return reservaRepository.buscarReservesAgent(
                 id,
@@ -153,15 +152,20 @@ public class ReservaService {
         );
     }
 
-    public void anularReservaAgent(Long id, String motiu, Double percentatgeRetorn) {
+    @Transactional
+    public void anularReservaAgent(Long reservaId, String motiu, Double percentatgeRetorn) {
+        Reserva r = reservaRepository.findById(reservaId).orElseThrow();
 
-        Reserva r = reservaRepository.findById(id).orElseThrow();
-
-        if (r.getEstat() == Reserva.EstatReserva.CANCELADA) {
+        if (r.getEstat() == EstatReserva.CANCELADA) {
             throw new RuntimeException("Aquesta reserva ja està anul·lada");
         }
 
-        r.setEstat(Reserva.EstatReserva.CANCELADA);
+        r.setMotiuCancelacio(motiu);
+
+        r.setPercentatgeRetorn(
+                percentatgeRetorn == null ? null : BigDecimal.valueOf(percentatgeRetorn)
+        );
+        r.setEstat(EstatReserva.CANCELADA);
 
         reservaRepository.save(r);
     }
@@ -176,13 +180,12 @@ public class ReservaService {
                 .findByIdAndClient_EmailIgnoreCase(reservaId, email)
                 .orElseThrow(() -> new RuntimeException("Reserva no trobada o no autoritzada"));
 
-        if (r.getEstat() == Reserva.EstatReserva.CANCELADA) {
+        if (r.getEstat() == EstatReserva.CANCELADA) {
             throw new RuntimeException("Aquesta reserva ja està anul·lada");
         }
 
-        r.setEstat(Reserva.EstatReserva.CANCELADA);
+        r.setEstat(EstatReserva.CANCELADA);
         reservaRepository.save(r);
-
     }
 
     // ===== LLIURAR =====
@@ -192,7 +195,7 @@ public class ReservaService {
         Reserva r = reservaRepository.findById(reservaId)
                 .orElseThrow(() -> new IllegalArgumentException("Reserva no trobada"));
 
-        if (r.getEstat() != Reserva.EstatReserva.ACTIVA) {
+        if (r.getEstat() != EstatReserva.ACTIVA) {
             throw new IllegalStateException("Només es pot lliurar una reserva ACTIVA");
         }
 
@@ -200,7 +203,7 @@ public class ReservaService {
 
         r.setDataHoraLliurament(dataHora);
         r.setEstatLliuramentDescripcio(dto.getDescripcio());
-        r.setEstat(Reserva.EstatReserva.LLIURADA);
+        r.setEstat(EstatReserva.LLIURADA);
 
         List<String> ids = new ArrayList<>();
         if (fotos != null) {
@@ -210,27 +213,28 @@ public class ReservaService {
                 }
             }
         }
-        r.getFotosLliuramentIds().addAll(ids);
+        if (r.getFotosLliuramentIds() != null) {
+            r.getFotosLliuramentIds().addAll(ids);
+        }
 
         reservaRepository.save(r);
     }
 
-    //  RETORNAR 
+    // ===== RETORNAR =====
     @Transactional
     public void retornarReserva(Long reservaId, RetornReservaDto dto) {
 
         Reserva r = reservaRepository.findById(reservaId).orElseThrow();
 
-        if (r.getEstat() != Reserva.EstatReserva.LLIURADA) {
+        if (r.getEstat() != EstatReserva.LLIURADA) {
             throw new IllegalStateException("Només es pot retornar una reserva en estat LLIURADA");
         }
 
         Vehicle v = r.getVehicle();
 
-        LocalDateTime retorn = dto.getDataHoraRetorn();
+        LocalDateTime retorn = dto.getDataHoraRetorn() != null ? dto.getDataHoraRetorn() : LocalDateTime.now();
         r.setDataHoraRetorn(retorn);
 
-        // Hora teòrica fi
         LocalDateTime fiTeorica;
         if (r.getDataHoraLliurament() != null) {
             fiTeorica = r.getDataFi().atTime(r.getDataHoraLliurament().toLocalTime());
@@ -239,7 +243,7 @@ public class ReservaService {
         }
 
         long minuts = ChronoUnit.MINUTES.between(fiTeorica, retorn);
-        int horesRetard = (minuts > 0) ? (int) ((minuts + 59) / 60) : 0; // ceil
+        int horesRetard = (minuts > 0) ? (int) ((minuts + 59) / 60) : 0;
         r.setHoresRetard(horesRetard);
 
         BigDecimal preuDia = v.getPreuDia();
@@ -263,7 +267,7 @@ public class ReservaService {
             incidenciaRepository.save(inc);
 
             if (dto.isImputableClient()) {
-                retengut = fiansa; // retener toda la fiança
+                retengut = fiansa;
             }
         }
 
@@ -275,8 +279,7 @@ public class ReservaService {
         r.setImportRetengut(retengut);
         r.setImportRetornat(retornat);
 
-        r.setEstat(Reserva.EstatReserva.RETORNADA);
-
+        r.setEstat(EstatReserva.RETORNADA);
         reservaRepository.save(r);
     }
 
@@ -297,5 +300,4 @@ public class ReservaService {
                 .multiply(BigDecimal.valueOf(dies))
                 .setScale(2, RoundingMode.HALF_UP);
     }
-
 }
