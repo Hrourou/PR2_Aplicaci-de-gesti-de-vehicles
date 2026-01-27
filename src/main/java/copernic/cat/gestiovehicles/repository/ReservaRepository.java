@@ -4,6 +4,7 @@
  */
 package copernic.cat.gestiovehicles.repository;
 
+import copernic.cat.gestiovehicles.dto.ReservaInformeDto;
 import copernic.cat.gestiovehicles.model.EstatReserva;
 import copernic.cat.gestiovehicles.model.Reserva;
 import java.time.LocalDate;
@@ -52,4 +53,18 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
             @Param("estat") EstatReserva estat
     );
 
+    @Query("""
+    select new copernic.cat.gestiovehicles.dto.ReservaInformeDto(
+        r.dataInici,
+        concat(v.matricula, ' - ', v.model),
+        concat(c.nom, ' (', c.dni, ')'),
+        r.preuFinal
+    )
+    from Reserva r
+    join r.vehicle v
+    join r.client c
+    where (:clientDni is null or c.dni = :clientDni)
+    order by c.nom asc, r.dataInici desc
+""")
+    List<ReservaInformeDto> informeReservesPerClient(@Param("clientDni") String clientDni);
 }

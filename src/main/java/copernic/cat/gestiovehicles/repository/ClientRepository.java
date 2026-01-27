@@ -23,6 +23,8 @@ public interface ClientRepository extends JpaRepository<Client, String> {
 
     boolean existsByEmailIgnoreCase(String email);
 
+    List<Client> findAllByOrderByNomAsc();
+
     @Query("""
     select c from Client c
     where

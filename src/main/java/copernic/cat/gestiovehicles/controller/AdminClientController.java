@@ -304,4 +304,40 @@ public class AdminClientController {
 
         return "admin-usuaris-llista";
     }
+
+    @PostMapping("/{dni}/eliminar")
+    public String eliminarClient(
+            @PathVariable String dni,
+            Model model
+    ) {
+        String dniUpper = dni.toUpperCase();
+
+        Usuaris u = usuariRepository.findById(dniUpper)
+                .orElseThrow(() -> new IllegalArgumentException("Usuari no trobat"));
+
+        if (!(u instanceof Client client)) {
+            throw new IllegalArgumentException("Només es poden eliminar clients");
+        }
+
+        try {
+            // 🗑️ Eliminar imágenes de Mongo/GridFS
+            if (client.getDniImageId() != null) {
+                clientImageService.deleteById(client.getDniImageId());
+            }
+            if (client.getLlicenciaImageId() != null) {
+                clientImageService.deleteById(client.getLlicenciaImageId());
+            }
+
+            // 🗑️ Eliminar cliente (MySQL)
+            clientRepository.delete(client);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            model.addAttribute("error", "Error eliminant el client");
+            return "redirect:/admin/validacions/usuaris";
+        }
+
+        return "redirect:/admin/validacions/usuaris";
+    }
+
 }
