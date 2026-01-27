@@ -30,7 +30,7 @@
             <strong>DNI:</strong> <span th:text="${agent.dni}"></span>
         </div>
         <div class="info-row">
-            <strong>Localitzacio</strong> <span th:text="${agent.localitzacio.nom}"></span>
+            <strong>Localitzacio</strong> <span th:text="${agent.localitzacio != null ? agent.localitzacio.nom : '—'}"></span>
         </div>
         
         <div class="info-row">

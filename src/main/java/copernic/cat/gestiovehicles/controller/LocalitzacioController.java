@@ -197,19 +197,27 @@ public class LocalitzacioController {
 
     // ELIMINAR
     @PostMapping("/{codiPostal}/eliminar")
-    public String eliminar(@PathVariable String codiPostal, Model model) {
+        public String eliminar(@PathVariable String codiPostal) {
 
-        long vehiclesAssignats = vehicleRepository.countByLocalitzacio_CodiPostal(codiPostal);
+            Localitzacio loc = localitzacioRepository.findById(codiPostal)
+                    .orElseThrow();
 
-        if (vehiclesAssignats > 0) {
-            model.addAttribute("localitzacions", localitzacioRepository.findAll());
-            model.addAttribute("errorDelete",
-                    "No es pot eliminar: hi ha " + vehiclesAssignats + " vehicle(s) assignat(s). "
-                    + "Has de moure/eliminar els vehicles abans");
-            return "localitzacio-list";
+            // 🔥 romper relación con agente
+            if (loc.getAgentAssignat() != null) {
+                Agent agent = loc.getAgentAssignat();
+                agent.setLocalitzacio(null);
+                loc.setAgentAssignat(null);
+                agentRepository.save(agent);
+            }
+
+            // 🔥 comprobar vehículos
+            long vehiclesAssignats = vehicleRepository.countByLocalitzacio_CodiPostal(codiPostal);
+            if (vehiclesAssignats > 0) {
+                return "redirect:/localitzacions?error=vehicles";
+            }
+
+            localitzacioRepository.delete(loc);
+            return "redirect:/localitzacions";
         }
 
-        localitzacioRepository.deleteById(codiPostal);
-        return "redirect:/localitzacions";
-    }
 }

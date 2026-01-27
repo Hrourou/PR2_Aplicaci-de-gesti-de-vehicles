@@ -22,4 +22,9 @@ public interface AgentRepository extends JpaRepository<Agent, String> {
     List<Agent> findByLocalitzacioIsNull();
 
     boolean existsByLocalitzacio_CodiPostal(String codiPostal);
+    boolean existsByEmailIgnoreCase(String email);
+    boolean existsByEmailIgnoreCaseAndDniNot(String email, String dni);
+
+
 }
+    
