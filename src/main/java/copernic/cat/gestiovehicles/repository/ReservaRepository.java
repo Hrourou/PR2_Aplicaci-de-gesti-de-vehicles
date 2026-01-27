@@ -5,6 +5,7 @@
 package copernic.cat.gestiovehicles.repository;
 
 import copernic.cat.gestiovehicles.dto.ReservaInformeDto;
+import copernic.cat.gestiovehicles.model.EstatReserva;
 import copernic.cat.gestiovehicles.model.Reserva;
 import java.time.LocalDate;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -48,7 +49,8 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     List<Reserva> trobarReservesSolapades(
             @Param("matricula") String matricula,
             @Param("inici") LocalDate inici,
-            @Param("fi") LocalDate fi
+            @Param("fi") LocalDate fi,
+            @Param("estat") EstatReserva estat
     );
 
     @Query("""

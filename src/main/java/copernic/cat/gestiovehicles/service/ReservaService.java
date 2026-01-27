@@ -84,7 +84,7 @@ public class ReservaService {
                 .filter(v -> v.getMinDiesLloguer() != null && v.getMaxDiesLloguer() != null)
                 .filter(v -> dies >= v.getMinDiesLloguer() && dies <= v.getMaxDiesLloguer())
                 .filter(v -> reservaRepository
-                .trobarReservesSolapades(v.getMatricula(), inici, fi)
+                .trobarReservesSolapades(v.getMatricula(), inici, fi,EstatReserva.ACTIVA)
                 .isEmpty())
                 .filter(v -> tipus == null || tipus.isBlank()
                 || (v.getTipus() != null && v.getTipus().name().equalsIgnoreCase(tipus)))
@@ -107,7 +107,7 @@ public class ReservaService {
         }
 
         boolean ocupat = !reservaRepository
-                .trobarReservesSolapades(matricula, inici, fi)
+                .trobarReservesSolapades(matricula, inici, fi,EstatReserva.ACTIVA)
                 .isEmpty();
 
         if (ocupat) {
