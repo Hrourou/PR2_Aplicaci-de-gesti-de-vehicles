@@ -5,8 +5,11 @@
         <title>Consultar Incidència</title>
 
         <!-- Bootstrap -->
-        <link rel="stylesheet"
-              href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+              rel="stylesheet">
+        
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+              rel="stylesheet">
     </head>
 
     <body class="bg-light">
@@ -14,97 +17,82 @@
         <div class="container mt-5">
             <h2 class="mb-4">Consultar Incidència</h2>
 
-            <!-- El formulario sigue usando th:object para poder mostrar los valores, 
-                 pero todos los campos están deshabilitados para evitar edición -->
-            <form th:object="${incidencia}"
-                  class="card p-4 shadow">
+            <div class="card shadow">
+                <div class="card-body">
 
-                <div class="mb-3">
-                    <label class="form-label">DNI Client</label>
-                    <input type="text" class="form-control" th:value="${incidencia.clientDni}" readonly disabled />
-                </div>
+                    <p>
+                        <strong>DNI Client:</strong>
+                        <span th:text="${incidencia.clientDni}"></span>
+                    </p>
 
-                <div class="mb-3">
-                    <label class="form-label">Localització</label>
-                    <input type="text" class="form-control"
-                           th:value="${incidencia.localitzacio != null ? incidencia.localitzacio.nom + ' (' + incidencia.localitzacio.codiPostal + ')' : '—'}"
-                           readonly disabled />
-                </div>
+                    <p>
+                        <strong>Localització:</strong>
+                        <span th:text="${incidencia.localitzacio != null 
+                            ? incidencia.localitzacio.nom + ' (' + incidencia.localitzacio.codiPostal + ')' 
+                            : '—'}"></span>
+                    </p>
 
+                    <hr>
 
-                <!-- DESCRIPCIÓN -->
-                <div class="mb-3">
-                    <label class="form-label">Descripció</label>
-                    <textarea class="form-control"
-                              th:field="*{descripcio}"
-                              rows="4"
-                              readonly
-                              disabled></textarea>
-                </div>
+                    <p>
+                        <strong>Descripció:</strong><br>
+                        <span th:text="${incidencia.descripcio}"></span>
+                    </p>
 
-                <!-- COSTE -->
-                <div class="mb-3">
-                    <label class="form-label">Cost (€)</label>
-                    <input type="number"
-                           class="form-control"
-                           step="0.01"
-                           min="0"
-                           th:field="*{cost}"
-                           readonly
-                           disabled>
-                </div>
+                    <p>
+                        <strong>Cost (€):</strong>
+                        <span th:text="${incidencia.cost}"></span>
+                    </p>
 
-                <!-- FECHAS -->
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label class="form-label">Data Inici</label>
-                        <input type="datetime-local"
-                               class="form-control"
-                               th:field="*{dataInici}"
-                               readonly
-                               disabled>
+                    <p>
+                        <strong>Data Inici:</strong>
+                        <span th:text="${incidencia.dataInici != null 
+                            ? #temporals.format(incidencia.dataInici, 'dd/MM/yyyy HH:mm') 
+                            : '—'}"></span>
+                    </p>
 
+                    <hr>
+
+                    <h5>Fitxers adjunts</h5>
+
+                    <div th:if="${!incidencia.fotos.isEmpty()}">
+                        <ul class="list-group mb-3">
+                            <li class="list-group-item d-flex justify-content-between align-items-center"
+                                th:each="foto : ${incidencia.fotos}">
+
+                                <span>
+                                    <strong>Fitxer ID:</strong>
+                                    <span th:text="${foto.id}"></span>
+                                    <span class="text-muted ms-2"
+                                          th:text="'(' + ${foto.contentType} + ')'"></span>
+                                </span>
+
+                                <a th:href="@{/incidencies/fitxer/{id}(id=${foto.id})}"
+                                   class="btn btn-sm btn-outline-primary"
+                                   target="_blank">
+                                      <i class="bi bi-eye"></i>
+                                    Veure / Descarregar
+                                </a>
+                            </li>
+                        </ul>
                     </div>
 
+                    <p class="text-muted" th:if="${incidencia.fotos.isEmpty()}">
+                        No hi ha fitxers adjunts.
+                    </p>
 
+                    <hr>
 
-                    <div class="mb-4">
-                        <label class="form-label fw-bold">Fitxers adjunts</label>
+                    <a th:href="@{/incidencies/list}"
+                       class="btn btn-outline-secondary">
+                        Tornar
+                    </a>
 
-                        <div th:if="${!incidencia.fotos.isEmpty()}">
-                            <ul class="list-group">
-                                <li class="list-group-item d-flex justify-content-between align-items-center" 
-                                    th:each="foto : ${incidencia.fotos}">
-
-                                    <span>
-                                        <strong>Fitxer ID:</strong> <span th:text="${foto.id}"></span>
-                                        <span class="text-muted ms-2" th:text="'(' + ${foto.contentType} + ')'"></span>
-                                    </span>
-
-                                    <a th:href="@{/incidencies/fitxer/{id}(id=${foto.id})}" 
-                                       class="btn btn-sm btn-outline-primary" 
-                                       target="_blank">
-                                        ⬇️ Descarregar / Veure
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-
-                        <p class="text-muted" th:if="${incidencia.fotos.isEmpty()}">
-                            No hi ha fitxers adjunts.
-                        </p>
-                    </div>
-                    <!-- BOTONES: no hay botón de submit, sólo volver a la lista -->
-                    <div class="mt-4">
-                        <a th:href="@{/incidencies/list}"
-                           class="btn btn-secondary">
-                            Tornar
-                        </a>
-                    </div>
-
-            </form>
+                </div>
+            </div>
         </div>
 
     </body>
 </html>
+
 

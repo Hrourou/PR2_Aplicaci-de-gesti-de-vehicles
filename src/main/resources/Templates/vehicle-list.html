@@ -104,13 +104,14 @@
                 <a sec:authorize="isAuthenticated()"
                    th:href="@{/reserves/consultar}"
                    class="btn btn-outline-primary">
+                    <i class="bi bi-eye"></i>
                     Les meves reserves
                 </a>
 
                 <!-- ADMIN + AGENT -->
                 <a sec:authorize="hasAnyRole('ADMIN','AGENT')"
                    th:href="@{/vehicles/nou}"
-                   class="btn btn-primary">
+                   class="btn btn-success">
                     Nou vehicle
                 </a>
             </div>
@@ -141,6 +142,7 @@
 
                             <a class="btn btn-outline-primary btn-sm"
                                th:href="@{/vehicles/{matricula}(matricula=${vehicle.matricula})}">
+                                <i class="bi bi-eye"></i>
                                 Informació vehicle
                             </a>
 
@@ -160,13 +162,6 @@
                             <div class="d-flex gap-2 justify-content-center mt-2"
                                  sec:authorize="hasAnyRole('ADMIN','AGENT')"
                                  th:if="${#authorization.expression('hasRole(''ADMIN'')') or (agentLocalitzacioId != null and agentLocalitzacioId == vehicle.localitzacio.codiPostal)}">
-
-                                <form th:if="${vehicle.actiu}"
-                                      th:action="@{/vehicles/{mat}/desactivar(mat=${vehicle.matricula})}"
-                                      method="post"
-                                      onsubmit="return confirm('Vols desactivar aquest vehicle?');">
-                                    <button class="btn btn-danger btn-sm" type="submit">Desactivar</button>
-                                </form>
 
                                 <form th:if="${!vehicle.actiu}"
                                       th:action="@{/vehicles/{mat}/activar(mat=${vehicle.matricula})}"

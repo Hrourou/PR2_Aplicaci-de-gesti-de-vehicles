@@ -4,6 +4,9 @@
         <meta charset="UTF-8">
         <title>Nova localització</title>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+        
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+              rel="stylesheet">
     </head>
 
     <body class="bg-light">
@@ -28,7 +31,7 @@
                                inputmode="numeric"
                                placeholder="Ex: 08001"
                                oninput="this.value=this.value.replace(/[^0-9]/g,'')"
-                               th:readonly="${mode == 'edit'}"
+                               th:attr="disabled=${mode == 'edit'}"
                                required>
                         <div class="text-danger" th:if="${errorCodiPostal}" th:text="${errorCodiPostal}"></div>
                     </div>
@@ -122,11 +125,28 @@
                 </div>
 
                 <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-primary"
-                            th:text="${mode == 'edit'} ? 'Guardar canvis' : 'Guardar'">
+
+                    <button type="submit"
+                            class="btn btn-success"
+                            th:if="${mode != 'edit'}">
+                        <i class="bi bi-plus-circle"></i>
+                        Crear localització
                     </button>
-                    <a th:href="@{/localitzacions}" class="btn btn-secondary">Cancelar</a>
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            th:if="${mode == 'edit'}">
+                        <i class="bi bi-save"></i>
+                        Guardar canvis
+                    </button>
+
+                    <a th:href="@{/localitzacions}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i>
+                        Cancel·lar
+                    </a>
+
                 </div>
+
 
             </form>
         </div>

@@ -84,7 +84,7 @@
                                th:field="*{matricula}"
                                maxlength="7"
                                pattern="[0-9]{4}[A-Za-z]{3}"
-                               th:readonly="${mode == 'edit'}"
+                               th:attr="disabled=${mode == 'edit'}"
                                required
                                oninvalid="this.setCustomValidity('La matrícula ha de tenir el format 1234ABC')"
                                oninput="this.value=this.value.toUpperCase(); this.setCustomValidity('')">
@@ -264,10 +264,25 @@
                 <!-- BOTONES -->
                 <!-- BOTONES -->
                 <div class="mt-4">
-                    <button type="submit" class="btn btn-success"
-                            th:text="${mode == 'edit'} ? 'Guardar canvis' : 'Crear vehicle'">
-                        Crear vehicle
+                    <button type="submit"
+                            class="btn"
+                            th:classappend="${mode == 'edit'} ? 'btn-primary' : 'btn-success'">
+
+                        <!-- MODO EDITAR -->
+                        <span th:if="${mode == 'edit'}">
+                            <i class="bi bi-save me-1"></i>
+                            Guardar canvis
+                        </span>
+
+                        <!-- MODO CREAR -->
+                        <span th:if="${mode != 'edit'}">
+                            <i class="btn btn-success"></i>
+                            Crear vehicle
+                        </span>
+
                     </button>
+
+
 
                     <a th:href="@{/vehicles}" class="btn btn-secondary ms-2">
                         Cancel·lar

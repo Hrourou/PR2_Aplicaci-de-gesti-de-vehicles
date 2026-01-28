@@ -3,78 +3,137 @@
     <head>
         <meta charset="UTF-8">
         <title>Llista d'agents</title>
-        <link rel="stylesheet" th:href="@{/css/llistaAgente.css}">
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+              rel="stylesheet">
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+              rel="stylesheet">
     </head>
-    <body>
-        <div class="container">
-            <div class="header-section">
-                <h2>Llista d'agents</h2>
-                <a th:href="@{/agents/alta}" class="btn-alta">
+
+    <body class="bg-light">
+
+        <div class="container mt-5">
+
+            <!-- CABECERA -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="mb-0">Llista d'agents</h2>
+
+                <a sec:authorize="hasRole('AGENT')"
+                   th:href="@{/agent}"
+                   class="btn btn-outline-secondary mt-3">
+                    Tornar
+                </a>
+
+                <!-- ADMIN -->
+                <a sec:authorize="hasRole('ADMIN')"
+                   th:href="@{/admin}"
+                   class="btn btn-outline-secondary mt-3">
+                    Tornar
+                </a>
+            </div>
+
+            <!-- ACCIONES -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <a th:href="@{/agents/alta}"
+                   class="btn btn-success">
                     Donar d'alta agent
                 </a>
             </div>
 
-            <!-- Formulario de búsqueda por DNI -->
-            <div class="search-section">
-                <form th:action="@{/agents/llista/cercar}" method="get" class="search-form">
+            <!-- FORMULARIO BUSCAR DNI -->
+            <form th:action="@{/agents/llista/cercar}"
+                  method="get"
+                  class="row g-2 mb-3">
+
+                <div class="col-md-4">
                     <input type="text"
                            name="dni"
+                           class="form-control"
                            placeholder="Introdueix DNI"
                            required
                            pattern="[0-9]{8}[A-Za-z]"
                            title="Format DNI: 12345678A">
-                    <!-- Botó de cerca: ara usarà CSS modificat per ser blau -->
-                    <button type="submit" class="btn-search">Cercar per DNI</button>
-                </form>
+                </div>
+
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i>
+                        Cercar
+                    </button>
+                </div>
+            </form>
+
+            <!-- MENSAJE ERROR -->
+            <div th:if="${error}" class="alert alert-danger">
+                <span th:text="${error}"></span>
             </div>
 
-            <!-- Mensaje de error -->
-            <div th:if="${error}" class="error-message">
-                <p th:text="${error}"></p>
+            <!-- TABLA -->
+            <div class="card shadow-sm">
+                <div class="card-body p-0">
+
+                    <table class="table table-hover mb-0">
+                        <thead class="table-secondary">
+                            <tr>
+                                <th>DNI</th>
+                                <th>Nom</th>
+                                <th>Email</th>
+                                <th>Localització</th>
+                                <th class="text-center">Accions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr th:each="agent : ${agents}">
+                                <td th:text="${agent.dni}"></td>
+                                <td th:text="${agent.nom}"></td>
+                                <td th:text="${agent.email}"></td>
+                                <td th:text="${agent.localitzacio.nom}"></td>
+
+                                <td class="text-center">
+                                    <!-- Consultar -->
+                                    <a th:href="@{/agents/consultar/{dni}(dni=${agent.dni})}"
+                                       class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-eye"></i>
+                                        Consultar
+                                    </a>
+
+                                    <!-- Modificar -->
+                                    <a th:href="@{/agents/modificar/{dni}(dni=${agent.dni})}"
+                                       class="btn btn-warning btn-sm">
+                                        <i class="bi bi-pencil"></i>
+                                        Modificar
+                                    </a>
+
+                                    <!-- Eliminar -->
+                                    <form th:action="@{/agents/eliminar/{dni}(dni=${agent.dni})}"
+                                          method="post"
+                                          style="display:inline"
+                                          onsubmit="return confirm('Segur que vols eliminar aquest agent?');">
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            <i class="bi bi-trash3-fill"></i>
+                                            Eliminar
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+
+                            <!-- SIN DATOS -->
+                            <tr th:if="${#lists.isEmpty(agents)}">
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    No hi ha agents registrats
+                                </td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+
+                </div>
             </div>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>DNI</th>
-                        <th>Nom</th>
-                        <th>Email</th>
-                        <th>Localitzacio</th>
-                        <th>Accions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="agent : ${agents}">
-                        <td th:text="${agent.dni}"></td>
-                        <td th:text="${agent.nom}"></td>
-                        <td th:text="${agent.email}"></td>
-                        <td th:text="${agent.localitzacio.nom}"></td>                        
-                        <td class="acciones">
-                            <a th:href="@{/agents/modificar/{dni}(dni=${agent.dni})}"
-                               class="btn-modificar">
-                                Modificar
-                            </a>
-
-                            <a th:href="@{/agents/consultar/{dni}(dni=${agent.dni})}" 
-                               class="btn-consultar">
-                                Consultar
-                            </a>
-
-                            <form th:action="@{/agents/eliminar/{dni}(dni=${agent.dni})}"
-                                  method="post"
-                                  style="display:inline"
-                                  onsubmit="return confirm('Segur que vols eliminar aquest agent?');">
-                                <button type="submit" class="btn-eliminar">
-                                    Eliminar
-                                </button>
-                            </form>
-                        </td>
-
-                    </tr>
-                </tbody>
-            </table>
-
-            <!-- BOTÓ "Tornar al menú principal" ELIMINAT -->
         </div>
+
     </body>
 </html>
+
