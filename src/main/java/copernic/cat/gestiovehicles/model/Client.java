@@ -2,6 +2,7 @@ package copernic.cat.gestiovehicles.model;
 
 import copernic.cat.gestiovehicles.model.Reserva;
 import copernic.cat.gestiovehicles.model.Usuaris;
+import copernic.cat.gestiovehicles.validation.Dni;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -26,6 +27,7 @@ public class Client extends Usuaris {
             regexp = "^[0-9]{8}[A-Za-z]$",
             message = "El DNI ha de tenir 8 números i una lletra (ex: 12345678Z)"
     )
+    @Dni
     @Column(nullable = false, length = 9)
     private String numeroIdentificacio;
 

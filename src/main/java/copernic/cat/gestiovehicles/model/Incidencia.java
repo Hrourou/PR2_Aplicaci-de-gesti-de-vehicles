@@ -1,6 +1,8 @@
 package copernic.cat.gestiovehicles.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.DecimalMin;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +16,6 @@ public class Incidencia {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    
     @ManyToOne(optional = false)
     @JoinColumn(name = "vehicle_matricula", referencedColumnName = "matricula")
     private Vehicle vehicle;
@@ -31,6 +32,7 @@ public class Incidencia {
     private EstatIncidencia estat = EstatIncidencia.OBERTA;
 
     @Column(name = "cost_eur")
+    @DecimalMin(value = "0.0", inclusive = true, message = "El cost no pot ser negatiu")
     private Double cost;
 
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
@@ -51,6 +53,9 @@ public class Incidencia {
     @Column(nullable = false)
     private boolean imputableClient;
 
+
+    
+
     // ----------------------- NUEVOS CAMPOS -----------------------
     // Snapshot del DNI del client (persistente)
     @Column(name = "client_dni", length = 9)
@@ -69,7 +74,7 @@ public class Incidencia {
     // Campo transitorio para binding en formularios (select)
     @Transient
     private String localitzacioCodiPostal;
-    
+
     public Incidencia() {
     }
 
@@ -210,9 +215,7 @@ public class Incidencia {
         this.localitzacioCodiPostal = localitzacioCodiPostal;
     }
 
-    
     // ---------------------------------------------------------------
-
     public Reserva getReserva() {
         return reserva;
     }
@@ -230,4 +233,3 @@ public class Incidencia {
     }
 
 }
-

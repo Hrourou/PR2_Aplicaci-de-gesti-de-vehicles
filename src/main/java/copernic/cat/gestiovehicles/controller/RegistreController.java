@@ -12,12 +12,12 @@ import copernic.cat.gestiovehicles.repository.ClientRepository;
 import copernic.cat.gestiovehicles.repository.UsuariRepository;
 import copernic.cat.gestiovehicles.service.ClientImageService;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 /**
  *
@@ -46,6 +46,7 @@ public class RegistreController {
     @GetMapping("/registre")
     public String form(Model model) {
         model.addAttribute("registre", new RegistreClientDto());
+        model.addAttribute("avui", java.time.LocalDate.now());
         return "registre";
     }
 
@@ -53,35 +54,81 @@ public class RegistreController {
     public String registrar(
             @Valid @ModelAttribute("registre") RegistreClientDto dto,
             BindingResult result,
-            @RequestParam("documentImage") MultipartFile documentImage,
-            @RequestParam("licenseImage") MultipartFile licenseImage,
             Model model
     ) {
+        // Normalizar
+        if (dto.getEmail() != null) {
+            dto.setEmail(dto.getEmail().trim().toLowerCase());
+        }
+        if (dto.getNumeroIdentificacio() != null) {
+            dto.setNumeroIdentificacio(dto.getNumeroIdentificacio().trim().toUpperCase());
+        }
+
         // 1) Validaciones DTO
         if (result.hasErrors()) {
             return "registre";
         }
 
-        // 2) Validar que se hayan subido imágenes
-        if (documentImage == null || documentImage.isEmpty()) {
-            model.addAttribute("errorRegistre", "La imatge del document és obligatòria");
-            return "registre";
+        // 2) Validación fechas: hoy <= fecha <= 31/12/2060
+        LocalDate avui = LocalDate.now();
+        LocalDate limit = LocalDate.of(2060, 12, 31);
+
+        // Document
+        if (dto.getCaducitatDocument() != null) {
+            if (dto.getCaducitatDocument().isBefore(avui)) {
+                result.rejectValue(
+                        "caducitatDocument",
+                        "caducitatDocument.min",
+                        "La data de caducitat del document no pot ser anterior a avui"
+                );
+            } else if (dto.getCaducitatDocument().isAfter(limit)) {
+                result.rejectValue(
+                        "caducitatDocument",
+                        "caducitatDocument.max",
+                        "La data de caducitat del document no pot ser posterior al 31/12/2060"
+                );
+            }
         }
-        if (licenseImage == null || licenseImage.isEmpty()) {
-            model.addAttribute("errorRegistre", "La imatge de la llicència és obligatòria");
+
+        // Llicència
+        if (dto.getCaducitatLlicencia() != null) {
+            if (dto.getCaducitatLlicencia().isBefore(avui)) {
+                result.rejectValue(
+                        "caducitatLlicencia",
+                        "caducitatLlicencia.min",
+                        "La data de caducitat de la llicència no pot ser anterior a avui"
+                );
+            } else if (dto.getCaducitatLlicencia().isAfter(limit)) {
+                result.rejectValue(
+                        "caducitatLlicencia",
+                        "caducitatLlicencia.max",
+                        "La data de caducitat de la llicència no pot ser posterior al 31/12/2060"
+                );
+            }
+        }
+
+        // 3) Imágenes obligatorias (por campo)
+        if (dto.getDocumentImage() == null || dto.getDocumentImage().isEmpty()) {
+            result.rejectValue("documentImage", "documentImage.buit", "La imatge del document és obligatòria");
+        }
+        if (dto.getLicenseImage() == null || dto.getLicenseImage().isEmpty()) {
+            result.rejectValue("licenseImage", "licenseImage.buit", "La imatge de la llicència és obligatòria");
+        }
+
+        if (result.hasErrors()) {
             return "registre";
         }
 
-        // 3) Email duplicado
-        String email = dto.getEmail().trim().toLowerCase();
+        // 4) Duplicados
+        String email = dto.getEmail();
+        String dni = dto.getNumeroIdentificacio();
+
         if (usuariRepository.existsByEmail(email)) {
-            model.addAttribute("errorRegistre", "Aquest email ja està registrat");
+            result.rejectValue("email", "email.duplicat", "Aquest email ja està registrat");
             return "registre";
         }
-        String dni = dto.getNumeroIdentificacio().trim().toUpperCase();
-
         if (usuariRepository.existsById(dni)) {
-            model.addAttribute("errorRegistre", "Aquest DNI ja està registrat");
+            result.rejectValue("numeroIdentificacio", "dni.duplicat", "Aquest DNI ja està registrat");
             return "registre";
         }
 
@@ -89,9 +136,11 @@ public class RegistreController {
         String licId = null;
 
         try {
-            dniId = clientImageService.save(documentImage);
-            licId = clientImageService.save(licenseImage);
+            // Guardar imágenes
+            dniId = clientImageService.save(dto.getDocumentImage());
+            licId = clientImageService.save(dto.getLicenseImage());
 
+            // Crear entidad
             Client client = new Client();
             client.setNom(dto.getNom().trim());
             client.setCognoms(dto.getCognoms().trim());
@@ -116,27 +165,47 @@ public class RegistreController {
             client.setEstatValidacio(Usuaris.EstatValidacio.PENDENT);
             client.setEnabled(false);
 
-            clientRepository.save(client);
+            clientRepository.saveAndFlush(client);
+
             return "registre-pendent";
 
-        } catch (Exception e) {
-            // rollback manual de Mongo si MySQL falla
-            try {
-                if (dniId != null) {
-                    clientImageService.deleteById(dniId);
-                }
-            } catch (Exception ignored) {
-            }
-            try {
-                if (licId != null) {
-                    clientImageService.deleteById(licId);
-                }
-            } catch (Exception ignored) {
-            }
+        } catch (jakarta.validation.ConstraintViolationException ex) {
 
+            ex.getConstraintViolations().forEach(v -> {
+                String camp = v.getPropertyPath().toString();
+
+                if (camp.equals("dni") || camp.equals("numeroIdentificacio")) {
+                    result.rejectValue("numeroIdentificacio", "dni.invalid", v.getMessage());
+                } else if (camp.equals("email")) {
+                    result.rejectValue("email", "email.invalid", v.getMessage());
+                } else {
+                    result.reject("registre.invalid", v.getMessage()); // global
+                }
+            });
+
+            rollbackImatges(dniId, licId);
+            return "registre";
+
+        } catch (Exception e) {
+            rollbackImatges(dniId, licId);
             e.printStackTrace();
             model.addAttribute("errorRegistre", "Error guardant el registre");
             return "registre";
+        }
+    }
+
+    private void rollbackImatges(String dniId, String licId) {
+        try {
+            if (dniId != null) {
+                clientImageService.deleteById(dniId);
+            }
+        } catch (Exception ignored) {
+        }
+        try {
+            if (licId != null) {
+                clientImageService.deleteById(licId);
+            }
+        } catch (Exception ignored) {
         }
     }
 }

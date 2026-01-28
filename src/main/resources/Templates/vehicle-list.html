@@ -68,6 +68,19 @@
                 </ul>
             </div>
         </nav>
+        <div class="container mt-3">
+
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div th:if="${ok}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <span th:text="${ok}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+        </div>
 
         <!-- FILTRES -->
         <div class="container mt-4">
@@ -81,6 +94,7 @@
                 </select>
             </div>
         </div>
+
 
         <!-- BOTONES SUPERIORES -->
         <div class="container mt-4 d-flex justify-content-between align-items-center">
@@ -154,9 +168,9 @@
 
                             <!-- Reservar SOLO CLIENT y SOLO si está activo -->
                             <a 
-                               th:if="${vehicle.actiu}"
-                               th:href="@{/reserves/alta}"
-                               class="btn btn-outline-success btn-sm">
+                                th:if="${vehicle.actiu}"
+                                th:href="@{/reserves/alta}"
+                                class="btn btn-outline-success btn-sm">
                                 Fer una reserva
                             </a>
 

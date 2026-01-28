@@ -8,13 +8,13 @@ package copernic.cat.gestiovehicles.dto;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-
 /**
  *
  * @author Oriol
  */
 public class ReservaInformeDto {
-    private final LocalDate data;  
+
+    private final LocalDate data;
     private final String vehicle;
     private final String client;
     private final BigDecimal importTotal;
@@ -42,8 +42,4 @@ public class ReservaInformeDto {
         return importTotal;
     }
 
-   
-    
 }
-
-    

@@ -67,15 +67,21 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     order by c.nom asc, r.dataInici desc
 """)
     List<ReservaInformeDto> informeReservesPerClient(@Param("clientDni") String clientDni);
+
     @Query("""
     SELECT r FROM Reserva r
     WHERE LOWER(r.client.email) = LOWER(:email)
       AND (:id IS NULL OR r.id = :id)
       AND (:matricula IS NULL OR r.vehicle.matricula = :matricula)
 """)
-List<Reserva> buscarReservesClient(
-        @Param("email") String email,
-        @Param("id") Long id,
-        @Param("matricula") String matriculas
-);
+    List<Reserva> buscarReservesClient(
+            @Param("email") String email,
+            @Param("id") Long id,
+            @Param("matricula") String matriculas
+    );
+
+    boolean existsByVehicle_MatriculaIgnoreCaseAndEstat(String matricula, EstatReserva estat);
+
+    void deleteByVehicle_MatriculaIgnoreCase(String matricula);
+
 }
