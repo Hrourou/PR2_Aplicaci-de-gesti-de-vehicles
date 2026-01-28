@@ -20,8 +20,10 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority; // Ne
 import java.security.Principal;
 import java.util.List;
 import copernic.cat.gestiovehicles.repository.VehicleFotoRepository;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 @Controller
 @RequestMapping("/incidencies")
@@ -130,13 +132,14 @@ public class IncidenciaController {
 
         model.addAttribute("incidencia", incidencia);
         model.addAttribute("vehicles", llistaVehicles);
+        model.addAttribute("clients", clientRepository.findAll());
 
         return "incidencia-form";
     }
 
     @PostMapping("/crear")
     public String crearIncidencia(
-            @ModelAttribute Incidencia incidencia,
+            @Valid @ModelAttribute("incidencia") Incidencia incidencia,
             BindingResult bindingResult,
             @RequestParam(value = "files", required = false) List<MultipartFile> files,
             Principal principal,
@@ -194,13 +197,16 @@ public class IncidenciaController {
      */
     private void actualizarModeloForm(Model model, Principal principal) {
         Usuaris usuari = usuariRepository.findByEmail(principal.getName());
-        Authentication auth = (Authentication) principal;
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
         if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
             model.addAttribute("vehicles", vehicleRepository.findAll());
         } else if (usuari instanceof Agent agent) {
             model.addAttribute("vehicles", vehicleRepository.findByLocalitzacio(agent.getLocalitzacio()));
         }
+
         model.addAttribute("localitzacions", localitzacioRepository.findAll());
+        model.addAttribute("clients", clientRepository.findAll()); // ✅ AÑADIR
     }
 
     @GetMapping("/list")
@@ -241,19 +247,38 @@ public class IncidenciaController {
     }
 
     @PostMapping("/tancar/{id}")
-    public String tancarIncidencia(@PathVariable Long id, Principal principal) {
+    public String tancarIncidencia(
+            @PathVariable Long id,
+            @RequestParam(value = "costFinal", required = false) Double costFinal,
+            Principal principal
+    ) {
         Incidencia incidencia = incidenciaRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Incidència no trobada"));
 
-        // 🔥 VALIDACIÓN DE SEGURIDAD
-        Usuaris usuari = usuariRepository.findByEmail(principal.getName());
-        Authentication auth = (Authentication) principal;
+        // Principal puede ser null en algunos flujos (por seguridad)
+        if (principal == null) {
+            return "redirect:/incidencies/list?error=NoAuth";
+        }
 
+        Usuaris usuari = usuariRepository.findByEmail(principal.getName());
+        if (usuari == null) {
+            return "redirect:/incidencies/list?error=NoUser";
+        }
+
+        // Authentication se obtiene del SecurityContext, no casteando Principal
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) {
+            return "redirect:/incidencies/list?error=NoAuth";
+        }
+
+        // Validación de permisos
         if (!validarPermisGestio(usuari, incidencia.getVehicle(), auth)) {
             return "redirect:/incidencies/list?error=NoPermisTancar";
         }
 
-        incidenciaService.tancarIncidencia(id);
+        // ✅ Llamar a la versión correcta del service (la que copia a Mongo)
+        incidenciaService.tancarIncidencia(id, costFinal);
+
         return "redirect:/incidencies/list";
     }
 

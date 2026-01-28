@@ -44,7 +44,7 @@ public class DataInitializer {
             String adminEmail = "admin@test.com";
             if (!usuariRepository.existsByEmail(adminEmail)) {
                 Admin admin = new Admin();
-                admin.setDni("00000000A");
+                admin.setDni("65315163Q");
                 admin.setEnabled(true);
                 admin.setEstatValidacio(Usuaris.EstatValidacio.ACCEPTAT);
                 admin.setNom("Administrador");
@@ -58,20 +58,20 @@ public class DataInitializer {
             // 2) AGENTS (pueden existir sin localització)
             Agent a1 = ensureAgent(
                     agentRepository, usuariRepository, passwordEncoder,
-                    "12345678A", "agent@test.com",
+                    "32346520X", "agent@test.com",
                     "Agent Principal", "Cognom Agent", "Carrer xx de xx"
             );
 
             // necesitamos 3 agentes (uno por localización).
             Agent a2 = ensureAgent(
                     agentRepository, usuariRepository, passwordEncoder,
-                    "11111111B", "agent2@test.com",
+                    "30684662V", "agent2@test.com",
                     "Agent 2", "Cognom 2", "Carrer 2"
             );
 
             Agent a3 = ensureAgent(
                     agentRepository, usuariRepository, passwordEncoder,
-                    "22222222C", "agent3@test.com",
+                    "72430961M", "agent3@test.com",
                     "Agent 3", "Cognom 3", "Carrer 3"
             );
 
@@ -79,7 +79,7 @@ public class DataInitializer {
             if (usuariRepository.findByEmail("client@test.com") == null) {
                 Client client = new Client();
 
-                String dniClient = "12345678Z";
+                String dniClient = "13724529S";
 
                 client.setDni(dniClient);
                 client.setNumeroIdentificacio(dniClient);

@@ -4,12 +4,14 @@
  */
 package copernic.cat.gestiovehicles.dto;
 
+import copernic.cat.gestiovehicles.validation.Dni;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  *
@@ -26,7 +28,7 @@ public class RegistreClientDto {
     @NotBlank(message = "La nacionalitat és obligatòria")
     private String nacionalitat;
 
-    @Email(message = "El correu no és vàlid")
+    @Email(message = "El correu no és vàlid. Ha de ser en format correo(exemple@gmail.com)")
     @NotBlank(message = "El correu és obligatori")
     private String email;
 
@@ -40,6 +42,7 @@ public class RegistreClientDto {
 
     @NotBlank(message = "El número d'identificació és obligatori")
     @Pattern(regexp = "^[0-9]{8}[A-Za-z]$", message = "El DNI ha de tenir 8 números i una lletra (ex: 12345678Z)")
+    @Dni(message = "La lletra del DNI és incorrecte")
     private String numeroIdentificacio;
 
     @NotNull(message = "La caducitat del document és obligatòria")
@@ -52,11 +55,16 @@ public class RegistreClientDto {
     private LocalDate caducitatLlicencia;
 
     @NotBlank(message = "El número de targeta és obligatori")
-    @Pattern(regexp = "^[0-9]{13,19}$", message = "La targeta ha de tenir entre 13 i 19 dígits")
+    @Pattern(regexp = "^[0-9]{16}$", message = "La targeta ha de tenir exactament 16 dígits")
     private String numeroTargeta;
 
     @NotBlank(message = "L'adreça és obligatòria")
     private String adrecaDomicili;
+    @NotNull(message = "La imatge del document és obligatòria")
+    private MultipartFile documentImage;
+
+    @NotNull(message = "La imatge de la llicència és obligatòria")
+    private MultipartFile licenseImage;
 
     public String getNom() {
         return nom;
@@ -152,6 +160,22 @@ public class RegistreClientDto {
 
     public void setNacionalitat(String nacionalitat) {
         this.nacionalitat = nacionalitat;
+    }
+
+    public MultipartFile getDocumentImage() {
+        return documentImage;
+    }
+
+    public void setDocumentImage(MultipartFile documentImage) {
+        this.documentImage = documentImage;
+    }
+
+    public MultipartFile getLicenseImage() {
+        return licenseImage;
+    }
+
+    public void setLicenseImage(MultipartFile licenseImage) {
+        this.licenseImage = licenseImage;
     }
     
 

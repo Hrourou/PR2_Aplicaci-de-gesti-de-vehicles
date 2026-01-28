@@ -1,12 +1,16 @@
 package copernic.cat.gestiovehicles.controller;
 
 import copernic.cat.gestiovehicles.model.Agent;
+import copernic.cat.gestiovehicles.model.EstatIncidencia;
+import copernic.cat.gestiovehicles.model.EstatReserva;
 import copernic.cat.gestiovehicles.model.Localitzacio;
 import copernic.cat.gestiovehicles.model.TipusVehicle;
 import copernic.cat.gestiovehicles.model.Usuaris;
 import copernic.cat.gestiovehicles.model.Vehicle;
 import copernic.cat.gestiovehicles.model.VehicleFoto;
+import copernic.cat.gestiovehicles.repository.IncidenciaRepository;
 import copernic.cat.gestiovehicles.repository.LocalitzacioRepository;
+import copernic.cat.gestiovehicles.repository.ReservaRepository;
 import copernic.cat.gestiovehicles.repository.UsuariRepository;
 import copernic.cat.gestiovehicles.repository.VehicleFotoRepository;
 import copernic.cat.gestiovehicles.repository.VehicleRepository;
@@ -18,10 +22,12 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/vehicles")
@@ -31,17 +37,23 @@ public class VehicleController {
     private final VehicleRepository vehicleRepository;
     private final LocalitzacioRepository localitzacioRepository;
     private final UsuariRepository usuariRepository;
+    private final IncidenciaRepository incidenciaRepository;
+    private final ReservaRepository reservaRepository;
 
     public VehicleController(
             VehicleFotoRepository vehicleFotoRepository,
             VehicleRepository vehicleRepository,
             LocalitzacioRepository localitzacioRepository,
-            UsuariRepository usuariRepository
+            UsuariRepository usuariRepository,
+            IncidenciaRepository incidenciaRepository,
+            ReservaRepository reservaRepository
     ) {
         this.vehicleFotoRepository = vehicleFotoRepository;
         this.vehicleRepository = vehicleRepository;
         this.localitzacioRepository = localitzacioRepository;
         this.usuariRepository = usuariRepository;
+        this.incidenciaRepository = incidenciaRepository;
+        this.reservaRepository = reservaRepository;
     }
 
     // --- MÉTODOS AUXILIARES PRIVADOS ---
@@ -271,6 +283,7 @@ public class VehicleController {
         Vehicle vehicle = vehicleRepository.findById(matricula.toUpperCase())
                 .orElseThrow(() -> new IllegalArgumentException("Vehicle no trobat"));
 
+        vehicle.setModel(formVehicle.getModel());
         vehicle.setTipus(formVehicle.getTipus());
         vehicle.setColor(formVehicle.getColor());
         vehicle.setPotencia(formVehicle.getPotencia());
@@ -335,8 +348,32 @@ public class VehicleController {
     // ELIMINAR
     @PreAuthorize("hasRole('ADMIN') or @vehicleSecurity.esDeLaSevaLocalitzacio(authentication, #matricula)")
     @PostMapping("/{matricula}/eliminar")
-    public String eliminarVehicle(@PathVariable String matricula) {
-        vehicleRepository.deleteById(matricula.toUpperCase());
+    @Transactional
+    public String eliminarVehicle(@PathVariable String matricula, RedirectAttributes ra) {
+
+        String mat = matricula.toUpperCase().trim();
+
+        // 1) Bloquear si hay INCIDENCIA ABIERTA
+        if (incidenciaRepository.existsByVehicle_MatriculaAndEstat(mat, EstatIncidencia.OBERTA)) {
+            ra.addFlashAttribute("error", "No es pot eliminar el vehicle: té una incidència OBERTA.");
+            return "redirect:/vehicles";
+        }
+
+        // 2) Bloquear si hay RESERVA ACTIVA (pon aquí el estado correcto)
+        if (reservaRepository.existsByVehicle_MatriculaIgnoreCaseAndEstat(mat, EstatReserva.ACTIVA)) {
+            ra.addFlashAttribute("error", "No es pot eliminar el vehicle: té una reserva ACTIVA.");
+            return "redirect:/vehicles";
+        }
+
+        // 3) Si no hay nada activo -> borrar dependencias SQL
+        vehicleFotoRepository.deleteByVehicle_MatriculaIgnoreCase(mat);
+        incidenciaRepository.deleteByVehicle_MatriculaIgnoreCase(mat);
+        reservaRepository.deleteByVehicle_MatriculaIgnoreCase(mat);
+
+        // 4) Borrar vehicle
+        vehicleRepository.deleteById(mat);
+
+        ra.addFlashAttribute("ok", "Vehicle eliminat correctament.");
         return "redirect:/vehicles";
     }
 

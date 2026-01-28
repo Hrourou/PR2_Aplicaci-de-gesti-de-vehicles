@@ -8,6 +8,7 @@ package copernic.cat.gestiovehicles.model;
  *
  * @author orjon
  */
+import copernic.cat.gestiovehicles.validation.Dni;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -21,6 +22,8 @@ import jakarta.validation.constraints.Size;
 public class Usuaris {
 
     @Id
+    @Dni
+    @NotBlank(message = "El DNI és obligatori")
     @Column(name = "dni", length = 9, nullable = false, unique = true)
     private String dni;
 

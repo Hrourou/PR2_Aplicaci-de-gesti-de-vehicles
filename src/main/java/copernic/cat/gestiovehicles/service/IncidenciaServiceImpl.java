@@ -25,8 +25,11 @@ import copernic.cat.gestiovehicles.repository.ClientRepository;
 import copernic.cat.gestiovehicles.repository.LocalitzacioRepository;
 import copernic.cat.gestiovehicles.model.Client;
 import copernic.cat.gestiovehicles.model.Localitzacio;
+import copernic.cat.gestiovehicles.mongo.HistoricIncidencia;
+import copernic.cat.gestiovehicles.repository.HistoricIncidenciaRepository;
 import java.util.Objects;
 import java.io.IOException;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -47,19 +50,22 @@ public class IncidenciaServiceImpl implements IncidenciaService {
     private final AgentRepository agentRepository;
     private final ClientRepository clientRepository;
     private final LocalitzacioRepository localitzacioRepository;
+    private final HistoricIncidenciaRepository historicRepo;
 
     public IncidenciaServiceImpl(IncidenciaRepository incidenciaRepository,
             VehicleRepository vehicleRepository,
             VehicleFotoRepository vehicleFotoRepository,
             AgentRepository agentRepository,
             ClientRepository clientRepository,
-            LocalitzacioRepository localitzacioRepository) {
+            LocalitzacioRepository localitzacioRepository,
+            HistoricIncidenciaRepository historicRepo) {
         this.incidenciaRepository = incidenciaRepository;
         this.vehicleRepository = vehicleRepository;
         this.vehicleFotoRepository = vehicleFotoRepository;
         this.agentRepository = agentRepository;
         this.clientRepository = clientRepository;
         this.localitzacioRepository = localitzacioRepository;
+        this.historicRepo = historicRepo;
     }
 
     /**
@@ -113,54 +119,53 @@ public class IncidenciaServiceImpl implements IncidenciaService {
 // >>> Reemplazar desde "Authentication auth = SecurityContextHolder.getContext().getAuthentication();"
 //     hasta "incidencia.setAgent(agent);" por este bloque:
 
-Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
-if (auth == null || !auth.isAuthenticated()) {
-    throw new IllegalStateException("Usuari no autenticat");
-}
+        if (auth == null || !auth.isAuthenticated()) {
+            throw new IllegalStateException("Usuari no autenticat");
+        }
 
 // Primero: si el controlador ya ha asignado un agent a la incidencia, respetarlo.
-Agent agent = incidencia.getAgent();
+        Agent agent = incidencia.getAgent();
 
-if (agent == null) {
-    // No venía el agent desde el form -> intentamos obtenerlo desde el usuari autenticat (si es agent)
-    String email = auth.getName(); // username / email del login
+        if (agent == null) {
+            // No venía el agent desde el form -> intentamos obtenerlo desde el usuari autenticat (si es agent)
+            String email = auth.getName(); // username / email del login
 
-    // Intentamos buscar un agent con el email autenticado
-    Optional<Agent> optAgent = agentRepository.findByEmail(email);
-    if (optAgent.isPresent()) {
-        agent = optAgent.get();
-        incidencia.setAgent(agent);
-    } else {
-        // No hay agent con ese email: puede que el usuari sigui ADMIN
-        boolean isAdmin = auth.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+            // Intentamos buscar un agent con el email autenticado
+            Optional<Agent> optAgent = agentRepository.findByEmail(email);
+            if (optAgent.isPresent()) {
+                agent = optAgent.get();
+                incidencia.setAgent(agent);
+            } else {
+                // No hay agent con ese email: puede que el usuari sigui ADMIN
+                boolean isAdmin = auth.getAuthorities().stream()
+                        .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
 
-        if (isAdmin) {
-            // Si es admin, intentamos asignar el agent de la localitzacio del vehicle
-            if (vehicle.getLocalitzacio() != null) {
-                agent = vehicle.getLocalitzacio().getAgentAssignat();
+                if (isAdmin) {
+                    // Si es admin, intentamos asignar el agent de la localitzacio del vehicle
+                    if (vehicle.getLocalitzacio() != null) {
+                        agent = vehicle.getLocalitzacio().getAgentAssignat();
+                    }
+
+                    if (agent == null) {
+                        throw new IllegalStateException(
+                                "No existeix cap agent associat per l'usuari (ADMIN) ni a la localització del vehicle. "
+                                + "Assegura't que la localització té un agent assignat o indica l'agent des del formulari.");
+                    }
+                    incidencia.setAgent(agent);
+                } else {
+                    // No és admin i tampoc hi ha agent amb el seu email -> error aclaratorio
+                    throw new IllegalStateException("No existeix cap agent amb email: " + email);
+                }
             }
-
-            if (agent == null) {
-                throw new IllegalStateException(
-                    "No existeix cap agent associat per l'usuari (ADMIN) ni a la localització del vehicle. " +
-                    "Assegura't que la localització té un agent assignat o indica l'agent des del formulari.");
-            }
-            incidencia.setAgent(agent);
-        } else {
-            // No és admin i tampoc hi ha agent amb el seu email -> error aclaratorio
-            throw new IllegalStateException("No existeix cap agent amb email: " + email);
         }
-    }
-}
 
 // Ahora 'agent' está asignado (venga del form, del usuari agent, o de la localitzacio si admin)
 // Log informativo
-log.debug("👤 Agent assignat a la incidència: {} (dni={})",
-        agent != null ? agent.getNom() : "null",
-        agent != null ? agent.getDni() : "null");
-
+        log.debug("👤 Agent assignat a la incidència: {} (dni={})",
+                agent != null ? agent.getNom() : "null",
+                agent != null ? agent.getDni() : "null");
 
         // --- NUEVA VALIDACIÓN: el agent i el vehicle han d'estar a la mateixa localitzacio
         Localitzacio agentLoc = agent.getLocalitzacio();
@@ -234,20 +239,54 @@ log.debug("👤 Agent assignat a la incidència: {} (dni={})",
      */
     @Override
     @Transactional
-    public Incidencia tancarIncidencia(Long incidenciaId) {
-        Incidencia inc = incidenciaRepository.findById(incidenciaId)
-                .orElseThrow(() -> new IllegalArgumentException("Incidència no trobada amb id: " + incidenciaId));
+    public Incidencia tancarIncidencia(Long idIncidencia, Double costFinal) {
 
+        Incidencia inc = incidenciaRepository.findById(idIncidencia)
+                .orElseThrow(() -> new IllegalArgumentException("Incidència no trobada amb id: " + idIncidencia));
+
+        // 1) cerrar en SQL
         inc.setEstat(EstatIncidencia.TANCADA);
-        inc.setDataFi(LocalDateTime.now());
+        inc.setCost(costFinal);
+        if (inc.getDataFi() == null) {
+            inc.setDataFi(LocalDateTime.now());
+        }
 
+        // 2) marcar vehicle disponible
         Vehicle vehicle = inc.getVehicle();
         if (vehicle != null) {
             vehicle.setDisponible(true);
             vehicleRepository.save(vehicle);
         }
 
-        return incidenciaRepository.save(inc);
+        Incidencia guardada = incidenciaRepository.save(inc);
+
+        // 3) copiar a Mongo (histórico)
+        HistoricIncidencia h = new HistoricIncidencia();
+        h.setIdIncidencia(guardada.getId());
+        h.setMatricula(guardada.getVehicle().getMatricula());
+        h.setDescripcio(guardada.getDescripcio());
+        h.setCost(guardada.getCost());
+        h.setDataInici(guardada.getDataInici());
+        h.setDataFi(guardada.getDataFi());
+        h.setImputableClient(guardada.isImputableClient());
+        h.setDataHora(guardada.getDataFi());
+
+        long hores = Duration.between(
+                guardada.getDataInici(),
+                guardada.getDataFi() != null ? guardada.getDataFi() : LocalDateTime.now()
+        ).toHours();
+        h.setHoresDurada(hores);
+
+        historicRepo.save(h);
+
+        // 4) ✅ ARCHIVADA EN MONGO -> ahora borramos de SQL para liberar el vehículo
+        //    (si hay fotos, bórralas primero o asegúrate de cascade/orphanRemoval)
+        if (guardada.getFotos() != null && !guardada.getFotos().isEmpty()) {
+            vehicleFotoRepository.deleteAll(guardada.getFotos());
+        }
+        incidenciaRepository.deleteById(guardada.getId());
+
+        return guardada;
     }
 
     @Override
@@ -354,21 +393,27 @@ log.debug("👤 Agent assignat a la incidència: {} (dni={})",
         incidenciaRepository.save(inc);
         log.debug("✅ Incidència {} guardada després d'eliminar la foto", incidenciaId);
     }
-    
+
     @Override
-@Transactional(readOnly = true)
-public List<Incidencia> filtrarIncidencies(String matricula, String localitzacioCodiPostal, String dniClient, EstatIncidencia estat) {
-    log.debug("➡️ filtrarIncidencies(matricula={}, localitzacio={}, dni={}, estat={})",
-            matricula, localitzacioCodiPostal, dniClient, estat);
+    @Transactional(readOnly = true)
+    public List<Incidencia> filtrarIncidencies(String matricula, String localitzacioCodiPostal, String dniClient, EstatIncidencia estat) {
+        log.debug("➡️ filtrarIncidencies(matricula={}, localitzacio={}, dni={}, estat={})",
+                matricula, localitzacioCodiPostal, dniClient, estat);
 
-    // Normalizar inputs: convertir "" a null para que la query funcione con los :param IS NULL
-    if (matricula != null && matricula.isBlank()) matricula = null;
-    if (localitzacioCodiPostal != null && localitzacioCodiPostal.isBlank()) localitzacioCodiPostal = null;
-    if (dniClient != null && dniClient.isBlank()) dniClient = null;
+        // Normalizar inputs: convertir "" a null para que la query funcione con los :param IS NULL
+        if (matricula != null && matricula.isBlank()) {
+            matricula = null;
+        }
+        if (localitzacioCodiPostal != null && localitzacioCodiPostal.isBlank()) {
+            localitzacioCodiPostal = null;
+        }
+        if (dniClient != null && dniClient.isBlank()) {
+            dniClient = null;
+        }
 
-    List<Incidencia> result = incidenciaRepository.filtrar(matricula, localitzacioCodiPostal, dniClient, estat);
-    log.debug("🔎 Resultat filtrat: {} incidències", result.size());
-    return result;
-}
+        List<Incidencia> result = incidenciaRepository.filtrar(matricula, localitzacioCodiPostal, dniClient, estat);
+        log.debug("🔎 Resultat filtrat: {} incidències", result.size());
+        return result;
+    }
 
 }

@@ -4,17 +4,18 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "agents")
-@PrimaryKeyJoinColumn(name = "dni")
 public class Agent extends Usuaris {
 
     private String cognom;
     private String adreca;
 
+    @Column(unique = true, nullable = false)
+    private String email;
+
     @OneToOne(mappedBy = "agentAssignat")
     private Localitzacio localitzacio;
 
-    public Agent() {
-    }
+    public Agent() {}
 
     public String getCognom() {
         return cognom;

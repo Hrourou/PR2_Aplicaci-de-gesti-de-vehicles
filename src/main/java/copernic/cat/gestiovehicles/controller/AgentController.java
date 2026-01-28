@@ -3,6 +3,7 @@ package copernic.cat.gestiovehicles.controller;
 import copernic.cat.gestiovehicles.dto.LliuramentReservaDto;
 import copernic.cat.gestiovehicles.dto.RetornReservaDto;
 import copernic.cat.gestiovehicles.model.Agent;
+import copernic.cat.gestiovehicles.model.EstatReserva;
 import copernic.cat.gestiovehicles.model.Localitzacio;
 import copernic.cat.gestiovehicles.model.Reserva;
 import copernic.cat.gestiovehicles.model.Usuaris;
@@ -38,36 +39,53 @@ public class AgentController {
 
     }
 
-    // ====== ALTA ======
+    // ====== ALTA (FORMULARIO) ======
     @GetMapping("/alta")
     public String formulariAlta(Model model) {
         model.addAttribute("agent", new Agent());
-        model.addAttribute("localitzacions", localitzacioRepository.findAll());
         return "agent/alta";
     }
 
-    @PostMapping("/guardar")
-    public String guardar(@ModelAttribute Agent agent,
-            @RequestParam String localitzacioCodiPostal) {
+    // ====== ALTA (GUARDAR) ======
+@PostMapping("/guardar")
+public String guardar(
+        @Valid @ModelAttribute("agent") Agent agent,
+        BindingResult result,
+        Model model
+) {
 
-        // Normalizar PK
-        if (agent.getDni() != null) {
-            agent.setDni(agent.getDni().trim().toUpperCase());
+    if (agent.getDni() != null) {
+        agent.setDni(agent.getDni().trim().toUpperCase());
+    }
+
+    agent.setRol(Usuaris.Rol.AGENT);
+    agent.setLocalitzacio(null);
+
+    try {
+        agentService.crear(agent);
+
+    } catch (IllegalArgumentException e) {
+
+        switch (e.getMessage()) {
+            case "dni_existe" ->
+                result.rejectValue("dni", "dni.exists", "Aquest DNI ja existeix");
+
+            case "email_existe" ->
+                result.rejectValue("email", "email.exists", "Aquest email ja existeix");
+
+            case "password_corta" ->
+                result.rejectValue("password", "password.short",
+                        "La contrasenya ha de tenir mínim 8 caràcters");
         }
 
-        // Rol fijo
-        agent.setRol(Usuaris.Rol.AGENT);
-
-        // Localització
-        Localitzacio loc = localitzacioRepository.findById(localitzacioCodiPostal)
-                .orElseThrow(() -> new IllegalArgumentException("Localització no trobada"));
-        agent.setLocalitzacio(loc);
-
-        // Guardar (el service fuerza enabled/estat)
-        agentService.guardar(agent);
-
-        return "redirect:/agents/llista";
+        model.addAttribute("agent", agent);
+        return "agent/alta";
     }
+
+    return "redirect:/agents/llista";
+}
+
+
 
     // ====== LISTA ======
     @GetMapping("/llista")
@@ -78,10 +96,15 @@ public class AgentController {
 
     // ====== ELIMINAR (POST) ======
     @PostMapping("/eliminar/{dni}")
-    public String eliminarAgent(@PathVariable String dni) {
-        agentService.eliminar(dni.trim().toUpperCase());
+    public String eliminarAgent(@PathVariable String dni, Model model) {
+        try {
+            agentService.eliminar(dni.trim().toUpperCase());
+        } catch (IllegalStateException e) {
+            return "redirect:/agents/llista?error=localitzacio";
+        }
         return "redirect:/agents/llista";
     }
+
 
     // ====== MODIFICAR ======
     @GetMapping("/modificar/{dni}")
@@ -92,41 +115,62 @@ public class AgentController {
         }
 
         model.addAttribute("agent", agent);
-        model.addAttribute("localitzacions", localitzacioRepository.findAll());
         return "agent/modificar";
     }
 
+
     // ====== ACTUALITZAR ======
     @PostMapping("/actualitzar")
-    public String actualitzar(@ModelAttribute Agent agentForm,
-            @RequestParam String localitzacioCodiPostal) {
+    public String actualitzar(
+            @ModelAttribute Agent agentForm,
+            BindingResult result,
+            Model model
+    ) {
 
-        // OJO: el dni debe venir (hidden o readonly en el form)
-        String dni = (agentForm.getDni() == null) ? null : agentForm.getDni().trim().toUpperCase();
-        if (dni == null || dni.isBlank()) {
-            return "redirect:/agents/llista";
-        }
+    String dni = agentForm.getDni() == null
+            ? null
+            : agentForm.getDni().trim().toUpperCase();
 
-        Agent agentBD = agentService.trobarPerDni(dni);
-        if (agentBD == null) {
-            return "redirect:/agents/llista";
-        }
-
-        // Campos editables (NO tocar dni)
-        agentBD.setNom(agentForm.getNom());
-        agentBD.setCognom(agentForm.getCognom());
-        agentBD.setAdreca(agentForm.getAdreca());
-        agentBD.setEmail(agentForm.getEmail());
-
-        Localitzacio loc = localitzacioRepository.findById(localitzacioCodiPostal)
-                .orElseThrow(() -> new IllegalArgumentException("Localització no trobada"));
-        agentBD.setLocalitzacio(loc);
-
-        // Guardar (service mantiene rol/estat/enabled)
-        agentService.guardar(agentBD);
-
+    if (dni == null || dni.isBlank()) {
         return "redirect:/agents/llista";
     }
+
+    Agent agentBD = agentService.trobarPerDni(dni);
+    if (agentBD == null) {
+        return "redirect:/agents/llista";
+    }
+
+    //  EMAIL DUPLICADO (solo si cambia)
+    if (agentService.existeEmailDeOtro(agentForm.getEmail(), dni)) {
+
+    result.rejectValue("email", "email.exists", "Aquest email ja existeix");
+    model.addAttribute("agent", agentForm);
+    return "agent/modificar";
+    }
+
+
+    //  PASSWORD opcional
+    if (agentForm.getPassword() != null && !agentForm.getPassword().isBlank()) {
+        if (agentForm.getPassword().length() < 8) {
+            result.rejectValue("password", "password.short",
+                    "La contrasenya ha de tenir mínim 8 caràcters");
+            model.addAttribute("agent", agentForm);
+            return "agent/modificar";
+        }
+
+        agentBD.setPassword(agentService.encodePassword(agentForm.getPassword()));
+    }
+
+    // Campos editables
+    agentBD.setNom(agentForm.getNom());
+    agentBD.setCognom(agentForm.getCognom());
+    agentBD.setAdreca(agentForm.getAdreca());
+    agentBD.setEmail(agentForm.getEmail());
+
+    agentService.actualitzar(agentBD);
+
+    return "redirect:/agents/llista";
+}
 
     // ====== CONSULTAR ======
     @GetMapping("/consultar/{dni}")
@@ -254,7 +298,7 @@ public class AgentController {
     public String formRetornar(@PathVariable Long id, Model model) {
         Reserva r = reservaRepository.findById(id).orElseThrow();
 
-        if (r.getEstat() != Reserva.EstatReserva.LLIURADA) {
+        if (r.getEstat() != EstatReserva.LLIURADA) {
             // si quieres, manda a lista con error
             return "redirect:/agents/retorn?error=estat";
         }
