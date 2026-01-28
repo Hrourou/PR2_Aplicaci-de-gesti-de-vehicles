@@ -11,27 +11,32 @@
 <div class="container mt-5">
 
     <h2 class="mb-4">Les meves reserves</h2>
+    
+    <!-- Filtros -->
     <form method="get" class="row mb-3">
-
-    <div class="col-md-4">
-        <input type="number" name="id"
-               class="form-control"
-               placeholder="Codi reserva">
-    </div>
-
-    <div class="col-md-4">
-        <input type="text" name="matricula"
-               class="form-control"
-               placeholder="Matrícula">
-    </div>
-
-    <div class="col-md-4">
-        <button class="btn btn-primary w-100">
-            Filtrar
-        </button>
-    </div>
-
-</form>
+        <div class="col-md-4">
+            <input type="number" name="id"
+                   class="form-control"
+                   placeholder="Codi reserva"
+                   th:value="${param.id}">
+        </div>
+        <div class="col-md-4">
+            <input type="text" name="matricula"
+                   class="form-control"
+                   placeholder="Matrícula"
+                   th:value="${param.matricula}">
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100">
+                Filtrar
+            </button>
+        </div>
+        <div class="col-md-2">
+            <a th:href="@{/reserves/consultar}" class="btn btn-outline-secondary w-100">
+                Netejar
+            </a>
+        </div>
+    </form>
 
     <table class="table table-bordered table-striped">
         <thead class="table-dark">
@@ -55,19 +60,25 @@
             <td th:text="${r.preuFinal} + ' €'"></td>
             <td th:text="${r.estat}"></td>
             <td>
-                <form th:action="@{/reserves/anular}" method="post"
-                      th:if="${r.estat.name() == 'ACTIVA'}">
-                    <input type="hidden" name="id" th:value="${r.id}"/>
+                <!-- BOTÓN ANULAR (solo si ACTIVA) -->
+                <form th:if="${r.estat.name() == 'ACTIVA'}"
+                      th:action="@{/reserves/anular}"
+                      method="post"
+                      class="d-inline">
+                    <input type="hidden" name="id" th:value="${r.id}">
                     <button type="submit"
                             class="btn btn-danger btn-sm"
                             onclick="return confirm('Segur que vols anul·lar aquesta reserva?');">
                         Anul·lar
                     </button>
                 </form>
-                <span th:if="${r.estat.name() == 'CANCELADA'}"
-                      class="text-muted">
-                    Anul·lada
-                </span>
+
+                <!-- BOTÓN VER NOTIFICACIÓN (solo si CANCELADA) -->
+                <a th:if="${r.estat.name() == 'CANCELADA'}"
+                   th:href="@{/reserves/notificacio/{id}(id=${r.id})}"
+                   class="btn btn-info btn-sm">
+                    Veure notificació
+                </a>
             </td>
         </tr>
         </tbody>
