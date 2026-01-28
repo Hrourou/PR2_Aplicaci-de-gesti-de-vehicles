@@ -55,30 +55,29 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     @Query("""
     select new copernic.cat.gestiovehicles.dto.ReservaInformeDto(
-        r.id,
-        r.vehicle.matricula,
         r.dataInici,
-        r.dataFi,
-        r.estat,
+        concat(v.matricula, ' - ', v.model),
+        concat(c.nom, ' (', c.dni, ')'),
         r.preuFinal
     )
     from Reserva r
-    where (:dni is null or upper(r.client.dni) = upper(:dni))
-    order by r.dataInici desc
+    join r.vehicle v
+    join r.client c
+    where (:clientDni is null or c.dni = :clientDni)
+    order by c.nom asc, r.dataInici desc
 """)
-    List<ReservaInformeDto> informeReservesPerClient(@Param("dni") String dni);
+    List<ReservaInformeDto> informeReservesPerClient(@Param("clientDni") String clientDni);
 
     @Query("""
-    select r from Reserva r
-    where
-        (:id is null or r.id = :id)
-    and (:email is null or lower(r.client.email) like lower(concat('%', :email, '%')))
-    and (:matricula is null or upper(r.vehicle.matricula) like upper(concat('%', :matricula, '%')))
+    SELECT r FROM Reserva r
+    WHERE LOWER(r.client.email) = LOWER(:email)
+      AND (:id IS NULL OR r.id = :id)
+      AND (:matricula IS NULL OR r.vehicle.matricula = :matricula)
 """)
     List<Reserva> buscarReservesClient(
             @Param("email") String email,
             @Param("id") Long id,
-            @Param("matricula") String matricula
+            @Param("matricula") String matriculas
     );
 
     boolean existsByVehicle_MatriculaIgnoreCaseAndEstat(String matricula, EstatReserva estat);
