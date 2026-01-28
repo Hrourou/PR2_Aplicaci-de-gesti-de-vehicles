@@ -52,4 +52,8 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
             @Param("estat") EstatReserva estat
     );
 
+    boolean existsByVehicle_MatriculaIgnoreCaseAndEstat(String matricula, EstatReserva estat);
+
+    void deleteByVehicle_MatriculaIgnoreCase(String matricula);
+
 }

@@ -35,4 +35,11 @@ public interface IncidenciaRepository extends JpaRepository<Incidencia, Long> {
     List<Incidencia> findAllByOrderByDataIniciDesc();
 
     List<Incidencia> findByVehicle_MatriculaIgnoreCaseOrderByDataIniciDesc(String matricula);
+
+    boolean existsByVehicle_MatriculaAndEstat(String matricula, EstatIncidencia estat);
+
+    List<Incidencia> findByVehicle_MatriculaIgnoreCaseAndEstat(String matricula, EstatIncidencia estat);
+
+    void deleteByVehicle_MatriculaIgnoreCase(String matricula);
+
 }
