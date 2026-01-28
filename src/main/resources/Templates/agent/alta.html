@@ -13,71 +13,49 @@
 
             <form th:action="@{/agents/guardar}" th:object="${agent}" method="post">
 
-                <div class="form-group">
-                    <label>Nom:</label>
-                    <input type="text"
-                           th:field="*{nom}"
-                           pattern="[A-Za-zÀ-ÿ\s]+"
-                           title="Només lletres i espais permesos"
-                           required>
-                </div>
+                    <div class="form-group">
+                        <label>DNI:</label>
+                        <input type="text" th:field="*{dni}" required>
+                        <div class="error" th:if="${#fields.hasErrors('dni')}"
+                             th:errors="*{dni}"></div>
+                    </div>
 
-                <div class="form-group">
-                    <label>Cognom:</label>
-                    <input type="text"
-                           th:field="*{cognom}"
-                           pattern="[A-Za-zÀ-ÿ\s]+"
-                           title="Només lletres i espais permesos"
-                           required>
-                </div>
+                    <div>
+                        <label>Nom:</label>
+                        <input type="text" th:field="*{nom}" required>
+                    </div>
 
-                <div class="form-group">
-                    <label>Email:</label>
-                    <input type="email" th:field="*{email}" required>
-                </div>
+                    <div>
+                        <label>Cognom:</label>
+                        <input type="text" th:field="*{cognom}" required>
+                    </div>
 
-                <div class="form-group">
-                    <label>Contrasenya:</label>
-                    <input type="password"
-                           th:field="*{password}"
-                           minlength="6"
-                           title="Mínim 6 caràcters"
-                           required>
-                    <small class="help-text">Mínim 6 caràcters</small>
-                </div>
+                    <div class="form-group">
+                        <label>Email:</label>
+                        <input type="email" th:field="*{email}" required>
+                        <div class="error" th:if="${#fields.hasErrors('email')}"
+                             th:errors="*{email}"></div>
+                    </div>
 
-                <div class="form-group">
-                    <label>DNI:</label>
-                    <input type="text"
-                           th:field="*{dni}"
-                           pattern="[0-9]{8}[A-Za-z]"
-                           title="Format DNI: 12345678A"
-                           required>
-                </div>
+                    <div>
+                        <label>Adreça:</label>
+                        <input type="text" th:field="*{adreca}" required>
+                    </div>
 
-                <div class="form-group">
-                    <label>Adreça:</label>
-                    <input type="text" th:field="*{adreca}" required>
-                </div>
+                    <div>
+                        <label>Password:</label>
+                        <input type="password"
+                               th:field="*{password}"
+                               required
+                               pattern=".{8,}"
+                               title="Mínimo 8 caracteres">
+                    </div>
 
-                <div class="form-group">
-                    <label for="localitzacioCodiPostal">Localització:</label>
-                    <select id="localitzacioCodiPostal"
-                            name="localitzacioCodiPostal"
-                            required>
-                        <option value="" disabled selected>-- Selecciona localització --</option>
-                        <option th:each="loc : ${localitzacions}"
-                                th:value="${loc.codiPostal}"
-                                th:text="${loc.nom + ' (' + loc.codiPostal + ')'}">
-                        </option>
-                    </select>
-                </div>
+                    <button type="submit">Crear agent</button>
 
-                <button type="submit">Guardar</button>
-                <a th:href="@{/agents/llista}" class="btn-cancelar">
-                    Cancel·lar
-                </a>
-            </form>
+                </form>
+
+
         </div>
 
     </body>

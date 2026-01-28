@@ -51,14 +51,15 @@ public class Localitzacio {
     @OneToMany(mappedBy = "localitzacio")
     private List<Vehicle> vehicles = new ArrayList<>();
 
-    @OneToOne(optional = false)
+    @OneToOne
     @JoinColumn(
-            name = "agent_dni", // nueva columna en LOCALITZACIO
-            referencedColumnName = "dni",
-            nullable = false,
-            unique = true
+        name = "agent_dni",
+        referencedColumnName = "dni",
+        nullable = true,
+        unique = true
     )
     private Agent agentAssignat;
+
 
     public Localitzacio() {
     }

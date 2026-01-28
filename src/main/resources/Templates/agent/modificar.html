@@ -11,68 +11,62 @@
             <h2>Modificar Agent</h2>
 
             <div class="info-message">
-                <strong>Nota:</strong> Els camps de contrasenya i rol es mantenen sense canvis.
+                <strong>Nota:</strong> Els camps de DNI i rol es mantenen sense canvis.
             </div>
 
-            <form th:action="@{/agents/actualitzar}" th:object="${agent}" method="post">
-                <!-- Camps ocultos -->
-                <input type="hidden" th:field="*{dni}" />
-                <input type="hidden" th:field="*{password}" />
-                <input type="hidden" th:field="*{rol}" />
+                <form th:action="@{/agents/actualitzar}" th:object="${agent}" method="post">
 
-                <div class="form-group">
-                    <label>Nom:</label>
-                    <input type="text" th:field="*{nom}" required
-                           pattern="[A-Za-zÀ-ÿ\s]+"
-                           title="Només lletres i espais permesos">
-                </div>
+                    <!-- DNI visible pero bloqueado -->
+                    <div class="form-group">
+                        <label>DNI:</label>
+                        <input type="text" th:value="*{dni}" disabled>
+                    </div>
 
-                <div class="form-group">
-                    <label>Cognom:</label>
-                    <input type="text" th:field="*{cognom}" required
-                           pattern="[A-Za-zÀ-ÿ\s]+"
-                           title="Només lletres i espais permesos">
-                </div>
+                    <!-- DNI real que sí se envía -->
+                    <input type="hidden" th:field="*{dni}" />
 
-                <div class="form-group">
-                    <label>Adreça:</label>
-                    <input type="text" th:field="*{adreca}" required>
-                </div>
+                    <div class="form-group">
+                        <label>Nom:</label>
+                        <input type="text" th:field="*{nom}" required>
+                    </div>
 
-                <input type="hidden" th:field="*{dni}" />
+                    <div class="form-group">
+                        <label>Cognom:</label>
+                        <input type="text" th:field="*{cognom}" required>
+                    </div>
 
-                <div class="form-group">
-                    <label>DNI:</label>
-                    <input type="text"
-                           th:field="*{dni}"
-                           readonly
-                           class="form-control">
-                    <small class="help-text">El DNI no es pot modificar</small>
-                </div>
+                    <div class="form-group">
+                        <label>Email:</label>
+                        <input type="email" th:field="*{email}" required>
+                    </div>
 
-                <div class="form-group">
-                    <label>Email:</label>
-                    <input type="email" th:field="*{email}" required>
-                </div>
+                    <div class="form-group">
+                        <label>Adreça:</label>
+                        <input type="text" th:field="*{adreca}" required>
+                    </div>
+                        <div class="form-group">
+                            <label>Nova contrasenya (opcional):</label>
+                            <input type="password"
+                                   th:field="*{password}"
+                                   pattern=".{8,}"
+                                   title="Mínim 8 caràcters">
+                            <div class="error" th:if="${#fields.hasErrors('password')}"
+                                 th:errors="*{password}"></div>
+                        </div>
 
-                <div class="form-group">
-                    <label for="localitzacioCodiPostal">Localització:</label>
-                    <select class="form-select"
-                            id="localitzacioCodiPostal"
-                            name="localitzacioCodiPostal"
-                            required>
-                        <option value="" disabled selected>-- Selecciona localització --</option>
-                        <option th:each="loc : ${localitzacions}"
-                                th:value="${loc.codiPostal}"
-                                th:selected="${agent.localitzacio != null and agent.localitzacio.codiPostal == loc.codiPostal}"
-                                th:text="${loc.nom + ' (' + loc.codiPostal + ')'}">
-                        </option>
-                    </select>
-                </div>
 
-                <button type="submit" class="btn-guardar">Guardar canvis</button>
-                <a th:href="@{/agents/llista}" class="btn-cancelar">Cancel·lar</a>
-            </form>
+
+                    <!-- Para no perder datos -->
+                    
+                    <input type="hidden" th:field="*{rol}" />
+
+                    <button type="submit">Guardar canvis</button>
+                    <a th:href="@{/agents/llista}">Cancel·lar</a>
+
+                </form>
+
+
+
         </div>
 
     </body>
