@@ -6,8 +6,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
-import copernic.cat.gestiovehicles.model.Usuaris;
-import copernic.cat.gestiovehicles.model.Client;
 
 @Entity
 @Table(name = "reserves")
@@ -24,7 +22,7 @@ public class Reserva {
     private LocalDate dataFi;
 
     @Column(nullable = false)
-    private double preuFinal;
+    private BigDecimal preuFinal;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -33,6 +31,8 @@ public class Reserva {
     @ManyToOne
     @JoinColumn(name = "vehicle_matricula", nullable = false)
     private Vehicle vehicle;
+    private String motiuCancelacio;
+    private BigDecimal percentatgeRetorn;
 
     //
     @ManyToOne
@@ -52,7 +52,6 @@ public class Reserva {
     @Column(name = "foto_id", length = 64) // GridFS suele usar id tipo string/hex
     private java.util.List<String> fotosLliuramentIds = new java.util.ArrayList<>();
 
-    
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime dataHoraRetorn;
 
@@ -72,14 +71,9 @@ public class Reserva {
         return id;
     }
 
-    public EstatReserva getEstat() {
-        return estat;
+    public void setId(Long id) {
+        this.id = id;
     }
-
-    public void setEstat(EstatReserva estat) {
-        this.estat = estat;
-    }
-    
 
     public LocalDate getDataInici() {
         return dataInici;
@@ -97,14 +91,13 @@ public class Reserva {
         this.dataFi = dataFi;
     }
 
-    public double getPreuFinal() {
+    public BigDecimal getPreuFinal() {
         return preuFinal;
     }
 
-    public void setPreuFinal(double preuFinal) {
+    public void setPreuFinal(BigDecimal preuFinal) {
         this.preuFinal = preuFinal;
     }
-    
 
     public Vehicle getVehicle() {
         return vehicle;
@@ -150,20 +143,20 @@ public class Reserva {
         this.dataHoraRetorn = dataHoraRetorn;
     }
 
-    public BigDecimal getImportRetornat() {
-        return importRetornat;
-    }
-
-    public void setImportRetornat(BigDecimal importRetornat) {
-        this.importRetornat = importRetornat;
-    }
-
     public BigDecimal getImportRetengut() {
         return importRetengut;
     }
 
     public void setImportRetengut(BigDecimal importRetengut) {
         this.importRetengut = importRetengut;
+    }
+
+    public BigDecimal getImportRetornat() {
+        return importRetornat;
+    }
+
+    public void setImportRetornat(BigDecimal importRetornat) {
+        this.importRetornat = importRetornat;
     }
 
     public Integer getHoresRetard() {
@@ -181,5 +174,30 @@ public class Reserva {
     public void setClient(Usuaris client) {
         this.client = client;
     }
+
+    public EstatReserva getEstat() {
+        return estat;
+    }
+
+    public void setEstat(EstatReserva estat) {
+        this.estat = estat;
+    }
+
+    public String getMotiuCancelacio() {
+        return motiuCancelacio;
+    }
+
+    public void setMotiuCancelacio(String motiuCancelacio) {
+        this.motiuCancelacio = motiuCancelacio;
+    }
+
+    public BigDecimal getPercentatgeRetorn() {
+        return percentatgeRetorn;
+    }
+
+    public void setPercentatgeRetorn(BigDecimal percentatgeRetorn) {
+        this.percentatgeRetorn = percentatgeRetorn;
+    }
+    
 
 }

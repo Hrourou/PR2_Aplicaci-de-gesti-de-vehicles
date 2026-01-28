@@ -4,6 +4,7 @@
  */
 package copernic.cat.gestiovehicles.repository;
 
+import copernic.cat.gestiovehicles.dto.ReservaInformeDto;
 import copernic.cat.gestiovehicles.model.EstatReserva;
 import copernic.cat.gestiovehicles.model.Reserva;
 import java.time.LocalDate;
@@ -50,6 +51,34 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
             @Param("inici") LocalDate inici,
             @Param("fi") LocalDate fi,
             @Param("estat") EstatReserva estat
+    );
+
+    @Query("""
+    select new copernic.cat.gestiovehicles.dto.ReservaInformeDto(
+        r.id,
+        r.vehicle.matricula,
+        r.dataInici,
+        r.dataFi,
+        r.estat,
+        r.preuFinal
+    )
+    from Reserva r
+    where (:dni is null or upper(r.client.dni) = upper(:dni))
+    order by r.dataInici desc
+""")
+    List<ReservaInformeDto> informeReservesPerClient(@Param("dni") String dni);
+
+    @Query("""
+    select r from Reserva r
+    where
+        (:id is null or r.id = :id)
+    and (:email is null or lower(r.client.email) like lower(concat('%', :email, '%')))
+    and (:matricula is null or upper(r.vehicle.matricula) like upper(concat('%', :matricula, '%')))
+""")
+    List<Reserva> buscarReservesClient(
+            @Param("email") String email,
+            @Param("id") Long id,
+            @Param("matricula") String matricula
     );
 
     boolean existsByVehicle_MatriculaIgnoreCaseAndEstat(String matricula, EstatReserva estat);

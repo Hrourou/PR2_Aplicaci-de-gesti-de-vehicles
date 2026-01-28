@@ -5,8 +5,10 @@
 package copernic.cat.gestiovehicles.service;
 
 import copernic.cat.gestiovehicles.model.Agent;
+import copernic.cat.gestiovehicles.model.Localitzacio;
 import copernic.cat.gestiovehicles.model.Usuaris;
 import copernic.cat.gestiovehicles.repository.AgentRepository;
+import copernic.cat.gestiovehicles.repository.LocalitzacioRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,35 +16,56 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Service
 public class AgentService {
+    
 
     private final AgentRepository agentRepository;
     private final PasswordEncoder passwordEncoder;
+    private final LocalitzacioRepository localitzacioRepository;
 
-    public AgentService(AgentRepository agentRepository, PasswordEncoder passwordEncoder) {
-        this.agentRepository = agentRepository;
-        this.passwordEncoder = passwordEncoder;
-    }
+    public AgentService(AgentRepository agentRepository,
+                    PasswordEncoder passwordEncoder,
+                    LocalitzacioRepository localitzacioRepository) {
+    this.agentRepository = agentRepository;
+    this.passwordEncoder = passwordEncoder;
+    this.localitzacioRepository = localitzacioRepository;
+}
 
-    public Agent guardar(Agent agent) {
+    // SOLO PARA ALTA
+    public Agent crear(Agent agent) {
 
-        // PK
-        if (agent.getDni() != null) {
-            agent.setDni(agent.getDni().trim().toUpperCase());
+        String dni = agent.getDni().trim().toUpperCase();
+        agent.setDni(dni);
+
+        if (agentRepository.existsById(dni)) {
+            throw new IllegalArgumentException("dni_existe");
         }
 
-        // Password: SOLO codificar si parece venir en claro (alta)
-        // Si en modificar envías password oculto ya codificado, NO lo recodifiques.
-        if (agent.getPassword() != null && !agent.getPassword().isBlank()
-                && !agent.getPassword().startsWith("{bcrypt}") // por si usas delegating encoder
-                && !agent.getPassword().startsWith("$2a$") && !agent.getPassword().startsWith("$2b$")
-        ) {
+        if (agentRepository.existsByEmailIgnoreCase(agent.getEmail().trim())) {
+            throw new IllegalArgumentException("email_existe");
+        }
+
+        if (agent.getPassword() != null && !agent.getPassword().isBlank()) {
+            if (agent.getPassword().length() < 8) {
+                throw new IllegalArgumentException("password_corta");
+            }
             agent.setPassword(passwordEncoder.encode(agent.getPassword()));
         }
 
-        // Agente SIEMPRE activo y aceptado
         agent.setRol(Usuaris.Rol.AGENT);
         agent.setEnabled(true);
         agent.setEstatValidacio(Usuaris.EstatValidacio.ACCEPTAT);
+
+        return agentRepository.save(agent);
+    }
+
+
+
+    // ✅ SOLO PARA MODIFICAR
+    public Agent actualitzar(Agent agent) {
+        // NO tocar password
+        // NO tocar rol
+        // NO tocar enabled
+        // NO tocar estatValidacio
 
         return agentRepository.save(agent);
     }
@@ -51,11 +74,46 @@ public class AgentService {
         return agentRepository.findAll();
     }
 
-    public void eliminar(String dni) {
-        agentRepository.deleteById(dni.trim().toUpperCase());
+public void eliminar(String dni) {
+
+    Agent agent = agentRepository.findById(dni.trim().toUpperCase())
+            .orElseThrow();
+
+    
+    if (agent.getLocalitzacio() != null) {
+        Localitzacio loc = agent.getLocalitzacio();
+        loc.setAgentAssignat(null);
+        agent.setLocalitzacio(null);
+        localitzacioRepository.save(loc);
+        agentRepository.save(agent);
     }
+
+    agentRepository.delete(agent);
+}
 
     public Agent trobarPerDni(String dni) {
         return agentRepository.findById(dni.trim().toUpperCase()).orElse(null);
     }
+    //per canviar  contraseña 
+    public void actualitzarPassword(Agent agent, String passwordPlain) {
+    agent.setPassword(passwordEncoder.encode(passwordPlain));
 }
+    public boolean existeEmail(String email) {
+    return agentRepository.existsByEmailIgnoreCase(email.trim());
+}
+
+    public String encodePassword(String raw) {
+        return passwordEncoder.encode(raw);
+    }
+    public boolean existeEmailDeOtro(String email, String dniActual) {
+    return agentRepository.existsByEmailIgnoreCaseAndDniNot(
+            email.trim(),
+            dniActual.trim().toUpperCase()
+    );
+}
+
+
+    
+}
+
+

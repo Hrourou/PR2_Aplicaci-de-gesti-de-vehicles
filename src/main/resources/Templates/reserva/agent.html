@@ -13,20 +13,23 @@
             <!-- Título y botón en misma línea -->
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h2 class="mb-0">Gestió de Reserves</h2>
-                
+                <a th:href="@{/agent}" class="btn btn-outline-secondary">← Dashboard</a>
             </div>
 
             <!-- FILTROS -->
             <form method="get" class="card p-3 mb-3">
                 <div class="row g-2 align-items-end">
                     <div class="col-md-3">
-                        <input type="number" name="id" class="form-control" placeholder="Codi reserva">
+                        <input type="number" name="id" class="form-control" placeholder="Codi reserva"
+                               th:value="${param.id}">
                     </div>
                     <div class="col-md-3">
-                        <input type="email" name="email" class="form-control" placeholder="Email client">
+                        <input type="email" name="email" class="form-control" placeholder="Email client"
+                               th:value="${param.email}">
                     </div>
                     <div class="col-md-3">
-                        <input type="text" name="matricula" class="form-control" placeholder="Matrícula">
+                        <input type="text" name="matricula" class="form-control" placeholder="Matrícula"
+                               th:value="${param.matricula}">
                     </div>
                     <div class="col-md-3 d-flex gap-2">
                         <button class="btn btn-primary w-100" type="submit">Cercar</button>
@@ -50,9 +53,10 @@
                     <tr>
                         <th>Codi</th>
                         <th>Client</th>
-                        <th>Vehicle</th>
+                        <th>Matrícula</th>
                         <th>Dates</th>
                         <th>Preu</th>
+                        <th>Estat</th>
                         <th>Accions</th>
                     </tr>
                 </thead>
@@ -63,50 +67,72 @@
                         <td th:text="${r.vehicle.matricula}"></td>
                         <td th:text="${r.dataInici + ' → ' + r.dataFi}"></td>
                         <td th:text="${r.preuFinal} + ' €'"></td>
+                        <td>
+                            <span th:switch="${r.estat.name()}">
+                                <span th:case="'ACTIVA'" class="badge bg-success">ACTIVA</span>
+                                <span th:case="'LLIURADA'" class="badge bg-warning">LLIURADA</span>
+                                <span th:case="'FINALITZADA'" class="badge bg-info">FINALITZADA</span>
+                                <span th:case="'CANCELADA'" class="badge bg-danger">CANCELADA</span>
+                            </span>
+                        </td>
 
                         <!-- Acciones -->
                         <td>
+                            <!-- ESTADO ACTIVA -->
+                            <div th:if="${r.estat.name() == 'ACTIVA'}">
+                                <div class="d-flex flex-wrap gap-2 mb-2">
+                                    <!-- Botón Lliurar -->
+                                    <a th:href="@{/agents/reserves/{id}/lliurar(id=${r.id})}"
+                                       class="btn btn-success btn-sm">
+                                        Lliurar
+                                    </a>
+                                </div>
 
-                            <!-- Botones de estado: SIEMPRE visibles según estado -->
-                            <div class="d-flex flex-wrap gap-2 mb-2">
-                                <!-- Lliurar SOLO si ACTIVA -->
-                                <a th:if="${r.estat.name() == 'ACTIVA'}"
-                                   th:href="@{/agents/reserves/{id}/lliurar(id=${r.id})}"
-                                   class="btn btn-success btn-sm">
-                                    Lliurar
-                                </a>
-
-                                <!-- Retornar SOLO si LLIURADA -->
-                                <a th:if="${r.estat.name() == 'LLIURADA'}"
-                                   th:href="@{/agents/reserves/{id}/retornar(id=${r.id})}"
-                                   class="btn btn-primary btn-sm">
-                                    Retornar
-                                </a>
+                                <!-- Formulario Anular -->
+                                <form th:action="@{/reserves/agent/anular}"
+                                      method="post"
+                                      class="d-flex flex-wrap gap-2 align-items-center">
+                                    <input type="hidden" name="id" th:value="${r.id}">
+                                    <input type="text" name="motiu"
+                                           class="form-control form-control-sm"
+                                           style="max-width: 170px;"
+                                           placeholder="Motiu" required>
+                                    <input type="number" name="percentatge"
+                                           class="form-control form-control-sm"
+                                           style="max-width: 120px;"
+                                           placeholder="% retorn"
+                                           min="0" max="100" step="1" required>
+                                    <button class="btn btn-danger btn-sm" type="submit"
+                                            onclick="return confirm('Segur que vols anul·lar aquesta reserva?');">
+                                        Anul·lar
+                                    </button>
+                                </form>
                             </div>
 
-                            <!-- Form anular (solo si ACTIVA, opcional pero recomendado) -->
-                            <form th:action="@{/reserves/agent/anular}"
-                                  method="post"
-                                  class="d-flex flex-wrap gap-2 align-items-center">
+                            <!-- ESTADO LLIURADA -->
+                            <div th:if="${r.estat.name() == 'LLIURADA'}">
+                                <div class="d-flex flex-wrap gap-2">
+                                    <!-- Botón Retornar -->
+                                    <a th:href="@{/agents/reserves/{id}/retornar(id=${r.id})}"
+                                       class="btn btn-primary btn-sm">
+                                        Retornar
+                                    </a>
+                                </div>
+                            </div>
 
-                                <input type="hidden" name="id" th:value="${r.id}">
+                            <!-- ESTADO CANCELADA -->
+                            <div th:if="${r.estat.name() == 'CANCELADA'}">
+                                <span class="text-danger fw-bold">
+                                    Reserva anul·lada
+                                </span>
+                            </div>
 
-                                <input type="text" name="motiu"
-                                       class="form-control form-control-sm"
-                                       style="max-width: 170px;"
-                                       placeholder="Motiu" required>
-
-                                <input type="number" name="percentatge"
-                                       class="form-control form-control-sm"
-                                       style="max-width: 120px;"
-                                       placeholder="% retorn"
-                                       min="0" max="100" step="1" required>
-
-                                <button class="btn btn-danger btn-sm" type="submit">
-                                    Anul·lar
-                                </button>
-                            </form>
-
+                            <!-- ESTADO FINALITZADA -->
+                            <div th:if="${r.estat.name() == 'FINALITZADA'}">
+                                <span class="text-success fw-bold">
+                                    ✅ Finalitzada
+                                </span>
+                            </div>
                         </td>
                     </tr>
                 </tbody>

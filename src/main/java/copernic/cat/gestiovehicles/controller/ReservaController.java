@@ -93,7 +93,7 @@ public class ReservaController {
     ) {
         try {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-            String email = auth.getName(); // 🔥 QUIÉN HACE LA RESERVA
+            String email = auth.getName(); // QUIÉN HACE LA RESERVA
 
             reservaService.crearReserva(matricula, dataInici, dataFi, email);
 
@@ -115,27 +115,30 @@ public class ReservaController {
         }
     }
     @GetMapping("/consultar")
-public String consultarReserves(Model model) {
-
+public String consultarReserves(
+        @RequestParam(required = false) Long id,
+        @RequestParam(required = false) String matricula,
+        Model model
+) {
     Authentication auth = SecurityContextHolder.getContext().getAuthentication();
     String email = auth.getName();
 
     model.addAttribute("reserves",
-            reservaService.reservesDelClient(email));
+            reservaService.buscarReservesClient(email, id, matricula));
 
     return "reserva/consultar";
-}
+}   
+    @PostMapping("/anular")
+    public String anular(@RequestParam Long id) {
 
-@PostMapping("/anular")
-public String anular(@RequestParam Long id) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
 
-    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-    String email = auth.getName();
+        reservaService.anularReservaClient(id, email);
 
-    reservaService.anularReserva(id, email);
+        return "redirect:/reserves/consultar";
+    }
 
-    return "redirect:/reserves/consultar";
-}
 
     // 
 
@@ -161,5 +164,21 @@ public String anular(@RequestParam Long id) {
         reservaService.anularReservaAgent(id, motiu, percentatge);
         return "redirect:/reserves/agent";
     }
+    @GetMapping("/notificacio/{id}")
+    public String veureNotificacio(
+            @PathVariable Long id,
+            Model model
+    ) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+
+        Reserva r = reservaService.reservaCanceladaDelClient(id, email);
+
+        model.addAttribute("reserva", r);
+
+        return "reserva/notificacio";
+    }
+    
+
 
 }
