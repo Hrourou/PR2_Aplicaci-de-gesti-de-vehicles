@@ -29,11 +29,17 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+/**
+ * 
+ * 
+ * consultar-les, filtrar-les i anul·lar-les segons el rol (client o agent).
+ */
 @Service
 public class ReservaService {
 
@@ -68,12 +74,22 @@ public class ReservaService {
         this.reservaHistoricMongoRepository = reservaHistoricMongoRepository;
     }
 
+    /**
+     * retorna la llista de vehicles disponibles segons dates i filtres opcionals.
+     * es comprova que:
+     * - les dates siguin correctes
+     * - el vehicle estigui actiu i disponible
+     * - no tingui reserves solapades
+     * - compleixi els criteris de durada mínima i màxima
+     */
     public List<Vehicle> vehiclesDisponibles(LocalDate inici, LocalDate fi, String tipus, String codiPostal) {
+
         if (inici == null || fi == null) {
-            throw new IllegalArgumentException("Les dates són obligatòries");
+            throw new IllegalArgumentException("les dates són obligatòries");
         }
+
         if (fi.isBefore(inici)) {
-            throw new IllegalArgumentException("La data fi no pot ser anterior a la data inici");
+            throw new IllegalArgumentException("la data fi no pot ser anterior a la data inici");
         }
 
         long dies = ChronoUnit.DAYS.between(inici, fi) + 1;
@@ -83,35 +99,45 @@ public class ReservaService {
                 .filter(Vehicle::isDisponible)
                 .filter(v -> v.getMinDiesLloguer() != null && v.getMaxDiesLloguer() != null)
                 .filter(v -> dies >= v.getMinDiesLloguer() && dies <= v.getMaxDiesLloguer())
+                // comprovem que no hi hagi reserves actives que se solapin amb les dates
                 .filter(v -> reservaRepository
-                .trobarReservesSolapades(v.getMatricula(), inici, fi,EstatReserva.ACTIVA)
-                .isEmpty())
+                        .trobarReservesSolapades(v.getMatricula(), inici, fi, EstatReserva.ACTIVA)
+                        .isEmpty())
+                // filtres opcionals
                 .filter(v -> tipus == null || tipus.isBlank()
-                || (v.getTipus() != null && v.getTipus().name().equalsIgnoreCase(tipus)))
+                        || (v.getTipus() != null && v.getTipus().name().equalsIgnoreCase(tipus)))
                 .filter(v -> codiPostal == null || codiPostal.isBlank()
-                || (v.getLocalitzacio() != null && codiPostal.equals(v.getLocalitzacio().getCodiPostal())))
+                        || (v.getLocalitzacio() != null && codiPostal.equals(v.getLocalitzacio().getCodiPostal())))
                 .toList();
     }
 
+    /**
+     * crea una reserva nova associada a l'usuari autenticat.
+     * es valida que:
+     * - l'usuari existeixi
+     * - el vehicle estigui actiu
+     * - no estigui reservat en el rang de dates
+     * després es guarda la reserva i també un històric en mongodb.
+     */
     public void crearReserva(String matricula, LocalDate inici, LocalDate fi, String emailUsuari) {
 
         Vehicle v = vehicleRepository.findById(matricula).orElseThrow();
 
         Usuaris u = usuariRepository.findByEmail(emailUsuari);
         if (u == null) {
-            throw new RuntimeException("Usuari no trobat");
+            throw new RuntimeException("usuari no trobat");
         }
 
         if (!v.isActiu()) {
-            throw new IllegalStateException("Aquest vehicle està desactivat");
+            throw new IllegalStateException("aquest vehicle està desactivat");
         }
 
         boolean ocupat = !reservaRepository
-                .trobarReservesSolapades(matricula, inici, fi,EstatReserva.ACTIVA)
+                .trobarReservesSolapades(matricula, inici, fi, EstatReserva.ACTIVA)
                 .isEmpty();
 
         if (ocupat) {
-            throw new RuntimeException("Aquest vehicle ja està reservat en aquestes dates");
+            throw new RuntimeException("aquest vehicle ja està reservat en aquestes dates");
         }
 
         Reserva r = new Reserva();
@@ -124,70 +150,174 @@ public class ReservaService {
 
         Reserva guardada = reservaRepository.save(r);
 
-        // Histórico Mongo
+        // es guarda un registre històric de la reserva a mongodb
         ReservaHistoricDoc doc = new ReservaHistoricDoc();
         doc.setReservaId(guardada.getId());
         doc.setDataInici(guardada.getDataInici());
         doc.setDataFi(guardada.getDataFi());
         doc.setPreuFinal(guardada.getPreuFinal());
-        doc.setEstat(guardada.getEstat() != null ? guardada.getEstat().name() : null);
-
+        doc.setEstat(guardada.getEstat().name());
         doc.setVehicleMatricula(v.getMatricula());
         doc.setVehicleModel(v.getModel());
-
         doc.setClientDni(u.getDni());
         doc.setClientNom(u.getNom());
         doc.setClientEmail(u.getEmail());
-
         doc.setCreatedAt(LocalDateTime.now());
 
         reservaHistoricMongoRepository.save(doc);
     }
 
-    public List<Reserva> buscarReservesAgent(Long id, String email, String matricula) {
-        return reservaRepository.buscarReservesAgent(
+    /**
+     * cerca reserves del client autenticat amb filtres opcionals.
+     * es normalitza la matrícula perquè la consulta funcioni correctament.
+     */
+    public List<Reserva> buscarReservesClient(String email, Long id, String matricula) {
+
+        String matriculaFiltrada =
+                (matricula == null || matricula.isBlank())
+                        ? null
+                        : matricula.trim().toUpperCase();
+
+        return reservaRepository.buscarReservesClient(
+                email,
                 id,
-                (email == null || email.isBlank()) ? null : email.trim(),
-                (matricula == null || matricula.isBlank()) ? null : matricula.trim().toUpperCase()
+                matriculaFiltrada
         );
     }
 
+    /**
+     * cerca de reserves per part d'un agent.
+     * es fa la conversió de camps buits a null per evitar errors a la query jpql.
+     */
+    public List<Reserva> buscarReservesAgent(Long id, String email, String matricula) {
+
+        String emailFiltrat =
+                (email == null || email.isBlank()) ? null : email.trim();
+
+        String matriculaFiltrada =
+                (matricula == null || matricula.isBlank())
+                        ? null
+                        : matricula.trim().toUpperCase();
+
+        return reservaRepository.buscarReservesAgent(
+                id,
+                emailFiltrat,
+                matriculaFiltrada
+        );
+    }
+
+    /**
+     * anul·lació d'una reserva per part d'un agent.
+     * l'agent decideix el percentatge de retorn i el motiu de l'anul·lació.
+     */
     @Transactional
-    public void anularReservaAgent(Long reservaId, String motiu, Double percentatgeRetorn) {
+    public void anularReservaAgent(Long reservaId, String motiu, Double percentatge) {
+
         Reserva r = reservaRepository.findById(reservaId).orElseThrow();
 
         if (r.getEstat() == EstatReserva.CANCELADA) {
-            throw new RuntimeException("Aquesta reserva ja està anul·lada");
+            throw new RuntimeException("ja anul·lada");
         }
 
-        r.setMotiuCancelacio(motiu);
+        BigDecimal percent = BigDecimal.valueOf(percentatge);
+        BigDecimal retorn = r.getPreuFinal()
+                .multiply(percent)
+                .divide(BigDecimal.valueOf(100));
 
-        r.setPercentatgeRetorn(
-                percentatgeRetorn == null ? null : BigDecimal.valueOf(percentatgeRetorn)
-        );
+        r.setMotiuCancelacio(motiu);
+        r.setPercentatgeRetorn(percent);
+        r.setImportRetornat(retorn);
         r.setEstat(EstatReserva.CANCELADA);
 
         reservaRepository.save(r);
     }
 
+    /**
+     * retorna totes les reserves associades a un client.
+     */
     public List<Reserva> reservesDelClient(String email) {
         return reservaRepository.findByClient_EmailIgnoreCase(email);
     }
 
-    public void anularReserva(Long reservaId, String email) {
+    // nombre de dies mínims per retornar el 100% de l'import
+    @Value("${reserva.cancelacio.dies}")
+    private int diesCancelacio;
+
+    /**
+     * anul·lació d'una reserva per part del client.
+     * si s'anul·la amb suficient antelació es retorna el 100%,
+     * en cas contrari no es retorna cap import.
+     */
+    @Transactional
+    public void anularReservaClient(Long reservaId, String email) {
 
         Reserva r = reservaRepository
                 .findByIdAndClient_EmailIgnoreCase(reservaId, email)
-                .orElseThrow(() -> new RuntimeException("Reserva no trobada o no autoritzada"));
+                .orElseThrow(() -> new RuntimeException("reserva no trobada"));
 
         if (r.getEstat() == EstatReserva.CANCELADA) {
-            throw new RuntimeException("Aquesta reserva ja està anul·lada");
+            throw new RuntimeException("ja està anul·lada");
         }
 
+        long diesAntelacio = ChronoUnit.DAYS.between(
+                LocalDate.now(),
+                r.getDataInici()
+        );
+
+        BigDecimal retorn;
+
+        if (diesAntelacio >= diesCancelacio) {
+            retorn = r.getPreuFinal();
+            r.setPercentatgeRetorn(BigDecimal.valueOf(100));
+        } else {
+            retorn = BigDecimal.ZERO;
+            r.setPercentatgeRetorn(BigDecimal.ZERO);
+        }
+
+        r.setImportRetornat(retorn);
+        r.setMotiuCancelacio("anul·lació sol·licitada pel client");
         r.setEstat(EstatReserva.CANCELADA);
+
         reservaRepository.save(r);
     }
 
+    /**
+     * càlcul del preu total d'una reserva segons el nombre de dies.
+     */
+    public BigDecimal calcularPreu(String matricula, LocalDate inici, LocalDate fi) {
+
+        Vehicle v = vehicleRepository.findById(matricula)
+                .orElseThrow(() -> new IllegalArgumentException("vehicle no trobat"));
+
+        if (v.getPreuDia() == null) {
+            throw new IllegalStateException("el vehicle no té preu per dia");
+        }
+
+        long dies = ChronoUnit.DAYS.between(inici, fi);
+        if (dies <= 0) {
+            dies = 1;
+        }
+
+        return v.getPreuDia()
+                .multiply(BigDecimal.valueOf(dies))
+                .setScale(2, RoundingMode.HALF_UP);
+    }
+
+    /**
+     * retorna una reserva cancel·lada del client per mostrar la notificació.
+     */
+    public Reserva reservaCanceladaDelClient(Long id, String email) {
+
+        Reserva r = reservaRepository
+                .findByIdAndClient_EmailIgnoreCase(id, email)
+                .orElseThrow(() -> new RuntimeException("reserva no trobada"));
+
+        if (r.getEstat() != EstatReserva.CANCELADA) {
+            throw new RuntimeException("aquesta reserva no està anul·lada");
+        }
+
+        return r;
+    }   
     // ===== LLIURAR =====
     @Transactional
     public void lliurarReserva(Long reservaId, @Valid LliuramentReservaDto dto, MultipartFile[] fotos) {
@@ -219,7 +349,7 @@ public class ReservaService {
 
         reservaRepository.save(r);
     }
-
+   
     // ===== RETORNAR =====
     @Transactional
     public void retornarReserva(Long reservaId, RetornReservaDto dto) {
@@ -283,21 +413,7 @@ public class ReservaService {
         reservaRepository.save(r);
     }
 
-    public BigDecimal calcularPreu(String matricula, LocalDate inici, LocalDate fi) {
-        Vehicle v = vehicleRepository.findById(matricula)
-                .orElseThrow(() -> new IllegalArgumentException("Vehicle no trobat"));
+    
+  
 
-        if (v.getPreuDia() == null) {
-            throw new IllegalStateException("El vehicle no té preu per dia");
-        }
-
-        long dies = ChronoUnit.DAYS.between(inici, fi);
-        if (dies <= 0) {
-            dies = 1;
-        }
-
-        return v.getPreuDia()
-                .multiply(BigDecimal.valueOf(dies))
-                .setScale(2, RoundingMode.HALF_UP);
-    }
 }
