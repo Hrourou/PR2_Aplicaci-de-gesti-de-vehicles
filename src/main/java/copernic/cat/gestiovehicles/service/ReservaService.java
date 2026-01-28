@@ -36,8 +36,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * 
- * 
+ *
+ *
  * consultar-les, filtrar-les i anul·lar-les segons el rol (client o agent).
  */
 @Service
@@ -75,12 +75,10 @@ public class ReservaService {
     }
 
     /**
-     * retorna la llista de vehicles disponibles segons dates i filtres opcionals.
-     * es comprova que:
-     * - les dates siguin correctes
-     * - el vehicle estigui actiu i disponible
-     * - no tingui reserves solapades
-     * - compleixi els criteris de durada mínima i màxima
+     * retorna la llista de vehicles disponibles segons dates i filtres
+     * opcionals. es comprova que: - les dates siguin correctes - el vehicle
+     * estigui actiu i disponible - no tingui reserves solapades - compleixi els
+     * criteris de durada mínima i màxima
      */
     public List<Vehicle> vehiclesDisponibles(LocalDate inici, LocalDate fi, String tipus, String codiPostal) {
 
@@ -101,23 +99,21 @@ public class ReservaService {
                 .filter(v -> dies >= v.getMinDiesLloguer() && dies <= v.getMaxDiesLloguer())
                 // comprovem que no hi hagi reserves actives que se solapin amb les dates
                 .filter(v -> reservaRepository
-                        .trobarReservesSolapades(v.getMatricula(), inici, fi, EstatReserva.ACTIVA)
-                        .isEmpty())
+                .trobarReservesSolapades(v.getMatricula(), inici, fi, EstatReserva.ACTIVA)
+                .isEmpty())
                 // filtres opcionals
                 .filter(v -> tipus == null || tipus.isBlank()
-                        || (v.getTipus() != null && v.getTipus().name().equalsIgnoreCase(tipus)))
+                || (v.getTipus() != null && v.getTipus().name().equalsIgnoreCase(tipus)))
                 .filter(v -> codiPostal == null || codiPostal.isBlank()
-                        || (v.getLocalitzacio() != null && codiPostal.equals(v.getLocalitzacio().getCodiPostal())))
+                || (v.getLocalitzacio() != null && codiPostal.equals(v.getLocalitzacio().getCodiPostal())))
                 .toList();
     }
 
     /**
-     * crea una reserva nova associada a l'usuari autenticat.
-     * es valida que:
-     * - l'usuari existeixi
-     * - el vehicle estigui actiu
-     * - no estigui reservat en el rang de dates
-     * després es guarda la reserva i també un històric en mongodb.
+     * crea una reserva nova associada a l'usuari autenticat. es valida que: -
+     * l'usuari existeixi - el vehicle estigui actiu - no estigui reservat en el
+     * rang de dates després es guarda la reserva i també un històric en
+     * mongodb.
      */
     public void crearReserva(String matricula, LocalDate inici, LocalDate fi, String emailUsuari) {
 
@@ -168,15 +164,15 @@ public class ReservaService {
     }
 
     /**
-     * cerca reserves del client autenticat amb filtres opcionals.
-     * es normalitza la matrícula perquè la consulta funcioni correctament.
+     * cerca reserves del client autenticat amb filtres opcionals. es normalitza
+     * la matrícula perquè la consulta funcioni correctament.
      */
     public List<Reserva> buscarReservesClient(String email, Long id, String matricula) {
 
-        String matriculaFiltrada =
-                (matricula == null || matricula.isBlank())
-                        ? null
-                        : matricula.trim().toUpperCase();
+        String matriculaFiltrada
+                = (matricula == null || matricula.isBlank())
+                ? null
+                : matricula.trim().toUpperCase();
 
         return reservaRepository.buscarReservesClient(
                 email,
@@ -186,18 +182,18 @@ public class ReservaService {
     }
 
     /**
-     * cerca de reserves per part d'un agent.
-     * es fa la conversió de camps buits a null per evitar errors a la query jpql.
+     * cerca de reserves per part d'un agent. es fa la conversió de camps buits
+     * a null per evitar errors a la query jpql.
      */
     public List<Reserva> buscarReservesAgent(Long id, String email, String matricula) {
 
-        String emailFiltrat =
-                (email == null || email.isBlank()) ? null : email.trim();
+        String emailFiltrat
+                = (email == null || email.isBlank()) ? null : email.trim();
 
-        String matriculaFiltrada =
-                (matricula == null || matricula.isBlank())
-                        ? null
-                        : matricula.trim().toUpperCase();
+        String matriculaFiltrada
+                = (matricula == null || matricula.isBlank())
+                ? null
+                : matricula.trim().toUpperCase();
 
         return reservaRepository.buscarReservesAgent(
                 id,
@@ -207,8 +203,8 @@ public class ReservaService {
     }
 
     /**
-     * anul·lació d'una reserva per part d'un agent.
-     * l'agent decideix el percentatge de retorn i el motiu de l'anul·lació.
+     * anul·lació d'una reserva per part d'un agent. l'agent decideix el
+     * percentatge de retorn i el motiu de l'anul·lació.
      */
     @Transactional
     public void anularReservaAgent(Long reservaId, String motiu, Double percentatge) {
@@ -244,9 +240,8 @@ public class ReservaService {
     private int diesCancelacio;
 
     /**
-     * anul·lació d'una reserva per part del client.
-     * si s'anul·la amb suficient antelació es retorna el 100%,
-     * en cas contrari no es retorna cap import.
+     * anul·lació d'una reserva per part del client. si s'anul·la amb suficient
+     * antelació es retorna el 100%, en cas contrari no es retorna cap import.
      */
     @Transactional
     public void anularReservaClient(Long reservaId, String email) {
@@ -317,7 +312,8 @@ public class ReservaService {
         }
 
         return r;
-    }   
+    }
+
     // ===== LLIURAR =====
     @Transactional
     public void lliurarReserva(Long reservaId, @Valid LliuramentReservaDto dto, MultipartFile[] fotos) {
@@ -343,13 +339,14 @@ public class ReservaService {
                 }
             }
         }
-        if (r.getFotosLliuramentIds() != null) {
-            r.getFotosLliuramentIds().addAll(ids);
+        if (r.getFotosLliuramentIds() == null) {
+            r.setFotosLliuramentIds(new ArrayList<>());
         }
+        r.getFotosLliuramentIds().addAll(ids);
 
         reservaRepository.save(r);
     }
-   
+
     // ===== RETORNAR =====
     @Transactional
     public void retornarReserva(Long reservaId, RetornReservaDto dto) {
@@ -412,8 +409,5 @@ public class ReservaService {
         r.setEstat(EstatReserva.RETORNADA);
         reservaRepository.save(r);
     }
-
-    
-  
 
 }

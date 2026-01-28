@@ -49,6 +49,16 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                          th:errors="*{dataHoraRetorn}">
                     </div>
                 </div>
+                <div th:if="${reserva.fotosLliuramentIds != null and !reserva.fotosLliuramentIds.isEmpty()}">
+                    <h6 class="mt-3">Fotos del lliurament</h6>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <img th:each="fid : ${reserva.fotosLliuramentIds}"
+                             th:src="@{/reserves/lliurament-foto/{id}(id=${fid})}"
+                             style="width: 140px; height: 100px; object-fit: cover; border-radius: 10px; border: 1px solid #ddd;"
+                             alt="foto lliurament">
+                    </div>
+                </div>
 
                 <!-- Desperfectes -->
                 <div class="form-check mb-3">
@@ -73,6 +83,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                          th:if="${#fields.hasErrors('descripcioDesperfectes')}"
                          th:errors="*{descripcioDesperfectes}">
                     </div>
+
 
                     <div class="form-check mt-2">
                         <input class="form-check-input"
@@ -102,9 +113,9 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
 
         <script>
             function toggleDesperfectes() {
-            const chk = document.getElementById('teDesperfectes');
-            const bloc = document.getElementById('blocDesperfectes');
-            bloc.style.display = chk.checked ? 'block' : 'none';
+                const chk = document.getElementById('teDesperfectes');
+                const bloc = document.getElementById('blocDesperfectes');
+                bloc.style.display = chk.checked ? 'block' : 'none';
             }
 
             document.getElementById('teDesperfectes').addEventListener('change', toggleDesperfectes);
