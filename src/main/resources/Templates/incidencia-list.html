@@ -8,18 +8,37 @@
               rel="stylesheet">
     </head>
 
+
     <body class="bg-light">
 
         <div class="container mt-5">
 
-            <!-- TÍTULO + BOTÓN -->
+            <!-- CABECERA -->
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2>Llistat d'Incidències</h2>
+                <h2 class="mb-0">Llistat d'Incidències</h2>
 
-                <a th:href="@{/incidencies/crear}" class="btn btn-primary">
+                <a sec:authorize="hasRole('AGENT')"
+                   th:href="@{/agent}"
+                   class="btn btn-outline-secondary mt-3">
+                    Tornar
+                </a>
+
+                <!-- ADMIN -->
+                <a sec:authorize="hasRole('ADMIN')"
+                   th:href="@{/admin}"
+                   class="btn btn-outline-secondary mt-3">
+                    Tornar
+                </a>
+            </div>
+
+            <!-- ACCIONES -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <a th:href="@{/incidencies/crear}"
+                   class="btn btn-success">
                     Obrir nova incidència
                 </a>
             </div>
+
 
             <form th:action="@{/incidencies/list}" method="get" class="row g-2 mb-3">
                 <div class="col-md-3">
@@ -29,8 +48,7 @@
 
                 <div class="col-md-3">
                     <select class="form-select" name="localitzacio">
-                        <!-- valor vacío con atributo HTML normal -->
-                        <option value="">-- Localització --</option>
+                        <option value=""> Localització </option>
                         <option th:each="loc : ${localitzacions}"
                                 th:value="${loc.codiPostal}"
                                 th:text="${loc.nom + ' (' + loc.codiPostal + ')'}"
@@ -45,8 +63,7 @@
 
                 <div class="col-md-2">
                     <select class="form-select" name="estat">
-                        <!-- valor vacío con atributo HTML normal -->
-                        <option value="">-- Estat --</option>
+                        <option value=""> Estat </option>
                         <option th:each="e : ${T(copernic.cat.gestiovehicles.model.EstatIncidencia).values()}"
                                 th:value="${e}"
                                 th:text="${e}"
@@ -56,6 +73,7 @@
                 </div>
 
                 <div class="col-md-2">
+                    <!-- Botó cercar (blau) -->
                     <button class="btn btn-primary w-100" type="submit">Filtrar</button>
                 </div>
             </form>
@@ -65,8 +83,8 @@
             <div class="card shadow-sm">
                 <div class="card-body p-0">
 
-                    <table class="table table-striped table-hover mb-0 align-middle">
-                        <thead class="table-dark">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-secondary">
                             <tr>
                                 <th>ID</th>
                                 <th>Vehicle</th>
@@ -118,8 +136,9 @@
                                 </td>
 
                                 <td class="text-center">
+                                    <!-- Botó Consultar: blau ple (com HTML2) -->
                                     <a th:href="@{/incidencies/consultar/{id}(id=${inc.id})}"
-                                       class="btn btn-sm btn-outline-info me-1">
+                                       class="btn btn-outline-primary btn-sm">
                                         Consultar
                                     </a>
 
@@ -127,18 +146,20 @@
                                   (agentLocalitzacioId != null and inc.vehicle != null and 
                                   agentLocalitzacioId == inc.vehicle.localitzacio.codiPostal)}">
 
+                            <!-- Botó Editar: groc ple (equivalent a .btn-modificar) -->
                             <a th:if="${inc.estat.name() == 'OBERTA'}"
                                th:href="@{/incidencies/editar/{id}(id=${inc.id})}"
-                               class="btn btn-sm btn-outline-primary me-1">
-                                Editar
+                               class="btn btn-warning btn-sm">
+                                Modificar
                             </a>
 
+                            <!-- Botó Tancar: vermell ple (equivalent a .btn-eliminar) -->
                             <form th:action="@{/incidencies/tancar/{id}(id=${inc.id})}"
                                   method="post"
                                   th:if="${inc.estat.name() == 'OBERTA'}"
                                   style="display:inline"
                                   onsubmit="return confirm('Segur que vols tancar aquesta incidència?');">
-                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <button type="submit" class="btn btn-danger btn-sm">
                                     Tancar
                                 </button>
                             </form>
@@ -163,6 +184,7 @@
 
     </body>
 </html>
+
 
 
 

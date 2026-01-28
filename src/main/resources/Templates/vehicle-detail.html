@@ -105,8 +105,7 @@
                             <a sec:authorize="hasAnyRole('ADMIN','AGENT')"
                                th:if="${#authorization.expression('hasRole(''ADMIN'')') or (agentLocalitzacioId != null and agentLocalitzacioId == vehicle.localitzacio.codiPostal)}"
                                th:href="@{/vehicles/{matricula}/editar(matricula=${vehicle.matricula})}"
-                               class="btn btn-warning pill-btn text-white">
-                                <i class="bi bi-pencil-fill me-1"></i> Editar
+                               class="btn btn-warning btn-sm"> Modificar
                             </a>
 
                         </div>

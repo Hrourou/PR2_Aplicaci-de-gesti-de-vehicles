@@ -8,56 +8,59 @@
               href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
         <script>
             document.addEventListener("DOMContentLoaded", function () {
-            const inputMatricula = document.querySelector("input[name='matricula']");
+                const inputMatricula = document.querySelector("input[name='matricula']");
 
-            inputMatricula.addEventListener("invalid", function () {
-            // Cambia el mensaje del navegador al que quieras
-            this.setCustomValidity("El format de matrícula és incorrecte. Format vàlid: 1234ABC");
-            });
+                inputMatricula.addEventListener("invalid", function () {
+                    // Cambia el mensaje del navegador al que quieras
+                    this.setCustomValidity("El format de matrícula és incorrecte. Format vàlid: 1234ABC");
+                });
 
-            inputMatricula.addEventListener("input", function () {
-            // Limpia el mensaje cuando el usuario empieza a escribir
-            this.setCustomValidity("");
-            });
+                inputMatricula.addEventListener("input", function () {
+                    // Limpia el mensaje cuando el usuario empieza a escribir
+                    this.setCustomValidity("");
+                });
             });
             function validateDies() {
-            const minEl = document.getElementById('minDies');
-            const maxEl = document.getElementById('maxDies');
+                const minEl = document.getElementById('minDies');
+                const maxEl = document.getElementById('maxDies');
 
-            // Limpia mensajes previos para recalcular bien
-            minEl.setCustomValidity('');
-            maxEl.setCustomValidity('');
+                // Limpia mensajes previos para recalcular bien
+                minEl.setCustomValidity('');
+                maxEl.setCustomValidity('');
 
-            const minStr = minEl.value.trim();
-            const maxStr = maxEl.value.trim();
+                const minStr = minEl.value.trim();
+                const maxStr = maxEl.value.trim();
 
-            const min = minStr ? parseInt(minStr, 10) : null;
-            const max = maxStr ? parseInt(maxStr, 10) : null;
+                const min = minStr ? parseInt(minStr, 10) : null;
+                const max = maxStr ? parseInt(maxStr, 10) : null;
 
-            // Reglas individuales
-            if (min !== null && (min < 1 || min > 364)) {
-            minEl.setCustomValidity('Els dies mínims han de ser entre 1 i 364');
-            return;
-            }
+                // Reglas individuales
+                if (min !== null && (min < 1 || min > 364)) {
+                    minEl.setCustomValidity('Els dies mínims han de ser entre 1 i 364');
+                    return;
+                }
 
-            if (max !== null && (max < 1 || max > 365)) {
-            maxEl.setCustomValidity('Els dies màxims han de ser entre 1 i 365');
-            return;
-            }
+                if (max !== null && (max < 1 || max > 365)) {
+                    maxEl.setCustomValidity('Els dies màxims han de ser entre 1 i 365');
+                    return;
+                }
 
-            // Regla cruzada: min <= max (solo si ambos están)
-            if (min !== null && max !== null && min > max) {
-            minEl.setCustomValidity('Els dies mínims no poden ser més grans que els dies màxims');
-            maxEl.setCustomValidity('Els dies màxims han de ser igual o més grans que els dies mínims');
-            }
+                // Regla cruzada: min <= max (solo si ambos están)
+                if (min !== null && max !== null && min > max) {
+                    minEl.setCustomValidity('Els dies mínims no poden ser més grans que els dies màxims');
+                    maxEl.setCustomValidity('Els dies màxims han de ser igual o més grans que els dies mínims');
+                }
             }
         </script>
     </head>
     <body class="bg-light">
 
         <div class="container mt-5">
-            <h2 class="mb-4">Registrar Vehicle</h2>
-            <h2 th:text="${mode == 'edit'} ? 'Editar vehicle' : 'Nou vehicle'"></h2>
+            <h2 class="mb-4"
+                th:text="${mode == 'edit'} ? 'Editar vehicle' : 'Registrar Vehicle'">
+                Registrar Vehicle
+            </h2>
+
             <div th:if="${errorMatricula}" class="alert alert-danger">
                 <p th:text="${errorMatricula}"></p>
             </div>
@@ -88,37 +91,37 @@
                     </div>
 
                     <div class="col-md-4">
-                                <label>Model</label>
-                                <input type="text"
-                                       class="form-control"
-                                       th:field="*{model}"
-                                       required>
+                        <label>Model</label>
+                        <input type="text"
+                               class="form-control"
+                               th:field="*{model}"
+                               required>
 
-                                <div class="text-danger"
-                                     th:if="${#fields.hasErrors('model')}"
-                                     th:errors="*{model}">
-                                </div>
-                            </div>
-                                                <div class="col-md-4">
-                                <label>Tipus de vehicle</label>
-                                <select class="form-select"
-                                        th:field="*{tipus}"
-                                        required>
+                        <div class="text-danger"
+                             th:if="${#fields.hasErrors('model')}"
+                             th:errors="*{model}">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label>Tipus de vehicle</label>
+                        <select class="form-select"
+                                th:field="*{tipus}"
+                                required>
 
-                                    <option value="">-- Selecciona tipus --</option>
+                            <option value="">-- Selecciona tipus --</option>
 
-                                    <option th:each="t : ${tipusVehicles}"
-                                            th:value="${t}"
-                                            th:text="${t}">
-                                    </option>
+                            <option th:each="t : ${tipusVehicles}"
+                                    th:value="${t}"
+                                    th:text="${t}">
+                            </option>
 
-                                </select>
+                        </select>
 
-                                <div class="text-danger"
-                                     th:if="${#fields.hasErrors('tipus')}"
-                                     th:errors="*{tipus}">
-                                </div>
-                            </div>
+                        <div class="text-danger"
+                             th:if="${#fields.hasErrors('tipus')}"
+                             th:errors="*{tipus}">
+                        </div>
+                    </div>
 
 
 
@@ -259,10 +262,18 @@
                 </div>
 
                 <!-- BOTONES -->
-                <button type="submit" class="btn btn-success mt-3"
-                        th:text="${mode == 'edit'} ? 'Guardar canvis' : 'Crear vehicle'">
-                </button>
-                <a th:href="@{/vehicles}" class="btn btn-secondary mt-3">Cancelar</a>
+                <!-- BOTONES -->
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-success"
+                            th:text="${mode == 'edit'} ? 'Guardar canvis' : 'Crear vehicle'">
+                        Crear vehicle
+                    </button>
+
+                    <a th:href="@{/vehicles}" class="btn btn-secondary ms-2">
+                        Cancel·lar
+                    </a>
+                </div>
+
 
             </form>
         </div>

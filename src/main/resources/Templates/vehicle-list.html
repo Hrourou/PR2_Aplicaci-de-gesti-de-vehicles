@@ -86,19 +86,25 @@
         <div class="container mt-4 d-flex justify-content-between align-items-center">
             <div class="d-flex gap-2">
                 <!-- TODOS los autenticados -->
-                <a sec:authorize="isAuthenticated()"
-                   th:href="@{/reserves/consultar}"
-                   class="btn btn-outline-primary">
-                    Les meves reserves
+                <a sec:authorize="hasRole('AGENT')"
+                   th:href="@{/agent}"
+                   class="btn btn-outline-secondary mt-3">
+                    Tornar
+                </a>
+
+                <!-- ADMIN -->
+                <a sec:authorize="hasRole('ADMIN')"
+                   th:href="@{/admin}"
+                   class="btn btn-outline-secondary mt-3">
+                    Tornar
                 </a>
             </div>
 
             <div class="d-flex gap-2">
-                <!-- SOLO ADMIN -->
-                <a sec:authorize="hasRole('ADMIN')"
-                   th:href="@{/localitzacions}"
+                <a sec:authorize="isAuthenticated()"
+                   th:href="@{/reserves/consultar}"
                    class="btn btn-outline-primary">
-                    Llista localitzacions
+                    Les meves reserves
                 </a>
 
                 <!-- ADMIN + AGENT -->
@@ -106,20 +112,6 @@
                    th:href="@{/vehicles/nou}"
                    class="btn btn-primary">
                     Nou vehicle
-                </a>
-
-                <!-- SOLO ADMIN -->
-                <a sec:authorize="hasRole('ADMIN')"
-                   th:href="@{/agents/llista}"
-                   class="btn btn-info ms-2">
-                    Agents
-                </a>
-
-                <!-- ADMIN + AGENT -->
-                <a sec:authorize="hasAnyRole('ADMIN','AGENT')"
-                   th:href="@{/admin/validacions/usuaris}"
-                   class="btn btn-warning">
-                    Usuaris
                 </a>
             </div>
         </div>

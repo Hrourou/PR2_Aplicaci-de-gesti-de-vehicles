@@ -86,7 +86,7 @@ public class DataInitializer {
 
                 client.setNom("Client");
                 client.setCognoms("Prova");
-                client.setNacionalitat("Espanyola");
+                client.setNacionalitat("França");
 
                 client.setEmail("client@test.com");
                 client.setPassword(passwordEncoder.encode("12345678"));

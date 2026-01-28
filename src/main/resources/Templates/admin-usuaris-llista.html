@@ -1,51 +1,72 @@
 <!DOCTYPE html>
-<!--
-Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
-Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
--->
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
     <head>
         <meta charset="UTF-8">
         <title>Llista Usuaris</title>
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+        <!-- Bootstrap -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+              rel="stylesheet">
+
+        <!-- Bootstrap Icons -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+              rel="stylesheet">
     </head>
+
     <body class="bg-light">
 
-        <div class="container mt-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+        <!-- CONTENIDO -->
+        <div class="container mt-5">
+
+            <!-- CABECERA -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
                 <h2 class="mb-0">Llista d'usuaris</h2>
 
-                <a th:href="@{/admin/validacions/pendents}" class="btn btn-secondary">
+                <a th:href="@{/admin/validacions/pendents}"
+                   sec:authorize="hasRole('ADMIN')"
+                   class="btn btn-outline-secondary">
                     Tornar a pendents
                 </a>
             </div>
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <a th:href="@{/admin/clients/nou}" class="btn btn-primary">
+
+            <!-- ACCIONES -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <a th:href="@{/admin/clients/nou}"
+                   class="btn btn-success">
                     Nou client
                 </a>
             </div>
+
+            <!-- BUSCADOR EMAIL -->
             <form th:action="@{/admin/clients/usuaris/cercar}"
                   method="get"
-                  class="d-flex gap-2 mb-3">
-
-                <input type="email"
-                       name="email"
-                       class="form-control"
-                       placeholder="Introdueix email"
-                       required>
-
-                <button type="submit" class="btn btn-primary">
-                    Cercar
-                </button>
-
-                <a th:href="@{/admin/validacions/usuaris}"
-                   class="btn btn-outline-secondary">
-                    Mostrar tots
-                </a>
+                  class="row g-2 mb-3">
+                <div class="col-md-6">
+                    <input type="email"
+                           name="email"
+                           class="form-control"
+                           placeholder="Introdueix email"
+                           required
+                           th:value="${param.email}">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        Cercar
+                    </button>
+                </div>
+                <div class="col-md-3">
+                    <a th:href="@{/admin/validacions/usuaris}"
+                       class="btn btn-outline-primary w-100">
+                        Mostrar tots
+                    </a>
+                </div>
             </form>
-            <form th:action="@{/admin/clients/filtrar}" method="get"
-                  class="row g-2 mb-3 align-items-end">
 
+            <!-- FILTROS (sin recuadro como en el primer HTML) -->
+            <form th:action="@{/admin/clients/filtrar}"
+                  method="get"
+                  class="row g-2 mb-4">
                 <div class="col-md-3">
                     <input type="text"
                            name="nacionalitat"
@@ -53,7 +74,6 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                            placeholder="Nacionalitat"
                            th:value="${nacionalitat}">
                 </div>
-
                 <div class="col-md-3">
                     <input type="text"
                            name="cognom"
@@ -61,7 +81,6 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                            placeholder="Cognom"
                            th:value="${cognom}">
                 </div>
-
                 <div class="col-md-3">
                     <input type="text"
                            name="telefon"
@@ -69,59 +88,73 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                            placeholder="Telèfon"
                            th:value="${telefon}"
                            inputmode="numeric"
-                           oninput="this.value=this.value.replace(/[^0-9]/g,'');">
+                           oninput="this.value=this.value.replace(/[^0-9]/g,'')">
                 </div>
-
-                <div class="col-md-3 d-grid">
-                    <button type="submit" class="btn btn-success">
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
                         Filtrar
                     </button>
                 </div>
             </form>
 
-            <div class="col-12 d-flex gap-2">                   
-
-                <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
-                <table class="table table-striped table-hover bg-white shadow-sm">
-                    <thead>
-                        <tr>
-                            <th>DNI</th>                        
-                            <th>Email</th>
-                            <th>Nom</th>
-                            <th>Rol</th>
-                            <th>Estat</th>
-                            <th>Enabled</th>              
-
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="u : ${usuaris}">
-                            <td th:text="${u.dni}"></td>
-                            <td th:text="${u.nom}"></td>
-                            <td th:text="${u.email}"></td>
-                            <td th:text="${u.rol}"></td>
-                            <td th:text="${u.estatValidacio}"></td>
-                            <td th:text="${u.enabled}"></td>  
-                            <td class="d-flex gap-2">
-                                <a class="btn btn-info btn-sm text-white"
-                                   th:href="@{/admin/clients/{dni}(dni=${u.dni})}">
-                                    Dades
-                                </a>
-                                <a class="btn btn-warning btn-sm"
-                                   th:href="@{/admin/clients/{dni}/editar(dni=${u.dni})}">
-                                    Modificar
-                                </a>
-                                <form th:action="@{/admin/clients/{dni}/eliminar(dni=${u.dni})}"
-                                      method="post"
-                                      onsubmit="return confirm('Segur que vols eliminar aquest client?');">
-                                    <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
-                                </form>
-
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+            <!-- ERROR -->
+            <div th:if="${error}"
+                 class="alert alert-danger"
+                 th:text="${error}">
             </div>
+
+            <!-- TABLA -->
+            <div class="card shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-secondary">
+                            <tr>
+                                <th>DNI</th>
+                                <th>Nom</th>
+                                <th>Email</th>
+                                <th>Rol</th>
+                                <th>Estat</th>
+                                <th>Enabled</th>
+                                <th class="text-center">Accions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="u : ${usuaris}">
+                                <td th:text="${u.dni}"></td>
+                                <td th:text="${u.nom}"></td>
+                                <td th:text="${u.email}"></td>
+                                <td th:text="${u.rol}"></td>
+                                <td th:text="${u.estatValidacio}"></td>
+                                <td th:text="${u.enabled}"></td>
+                                <td class="text-center">
+                                    <a class="btn btn-outline-primary btn-sm"
+                                       th:href="@{/admin/clients/{dni}(dni=${u.dni})}">
+                                        Dades
+                                    </a>
+                                    <a class="btn btn-warning btn-sm"
+                                       th:href="@{/admin/clients/{dni}/editar(dni=${u.dni})}">
+                                        Modificar
+                                    </a>
+                                    <form th:action="@{/admin/clients/{dni}/eliminar(dni=${u.dni})}"
+                                          method="post"
+                                          style="display:inline"
+                                          onsubmit="return confirm('Segur que vols eliminar aquest client?');">
+                                        <button type="submit"
+                                                class="btn btn-danger btn-sm">
+                                            Eliminar
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Bootstrap JS -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
     </body>
 </html>
