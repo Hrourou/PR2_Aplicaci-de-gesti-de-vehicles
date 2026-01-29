@@ -40,6 +40,14 @@ public class ClientImageService {
         return saved.getId();
     }
 
+    public String saveImage(byte[] data, String contentType) {
+        ClientImageDocument doc = new ClientImageDocument();
+        doc.setData(data);
+        doc.setContentType(contentType);
+        ClientImageDocument saved = repo.save(doc);
+        return saved.getId();
+    }
+
     public Optional<ClientImageDocument> findById(String id) {
         if (id == null || id.isBlank()) {
             return Optional.empty();

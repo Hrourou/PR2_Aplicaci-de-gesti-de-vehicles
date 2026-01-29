@@ -244,26 +244,23 @@ public class IncidenciaServiceImpl implements IncidenciaService {
         Incidencia inc = incidenciaRepository.findById(idIncidencia)
                 .orElseThrow(() -> new IllegalArgumentException("Incidència no trobada amb id: " + idIncidencia));
 
+        Vehicle vehicle = inc.getVehicle();
+        if (vehicle == null) {
+            throw new IllegalStateException("La incidència no té vehicle associat");
+        }
+
         // 1) cerrar en SQL
         inc.setEstat(EstatIncidencia.TANCADA);
-        Double cost = inc.getCost();
         if (inc.getDataFi() == null) {
             inc.setDataFi(LocalDateTime.now());
         }
 
-        // 2) marcar vehicle disponible
-        Vehicle vehicle = inc.getVehicle();
-        if (vehicle != null) {
-            vehicle.setDisponible(true);
-            vehicleRepository.save(vehicle);
-        }
-
         Incidencia guardada = incidenciaRepository.save(inc);
 
-        // 3) copiar a Mongo (histórico)
+        // 2) copiar a Mongo (histórico)
         HistoricIncidencia h = new HistoricIncidencia();
         h.setIdIncidencia(guardada.getId());
-        h.setMatricula(guardada.getVehicle().getMatricula());
+        h.setMatricula(vehicle.getMatricula());
         h.setDescripcio(guardada.getDescripcio());
         h.setCost(guardada.getCost());
         h.setDataInici(guardada.getDataInici());
@@ -279,12 +276,20 @@ public class IncidenciaServiceImpl implements IncidenciaService {
 
         historicRepo.save(h);
 
-        // 4) ✅ ARCHIVADA EN MONGO -> ahora borramos de SQL para liberar el vehículo
-        //    (si hay fotos, bórralas primero o asegúrate de cascade/orphanRemoval)
+        // 3) fotos + borrar SQL (como tú ya haces)
         if (guardada.getFotos() != null && !guardada.getFotos().isEmpty()) {
             vehicleFotoRepository.deleteAll(guardada.getFotos());
         }
         incidenciaRepository.deleteById(guardada.getId());
+
+        // 4) ✅ disponibilidad correcta:
+        // si queda ALGUNA incidencia OBERTA de ese vehículo => disponible=false
+        boolean quedaOberta = incidenciaRepository.findByVehicleOrderByCreatedAtDesc(vehicle)
+                .stream()
+                .anyMatch(x -> x.getEstat() == EstatIncidencia.OBERTA);
+
+        vehicle.setDisponible(!quedaOberta);
+        vehicleRepository.save(vehicle);
 
         return guardada;
     }
