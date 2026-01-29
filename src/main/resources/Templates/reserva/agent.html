@@ -18,15 +18,7 @@
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h2 class="mb-0">Gestió de Reserves</h2>
 
-                <a sec:authorize="hasRole('AGENT')"
-                   th:href="@{/agent}"
-                   class="btn btn-outline-secondary mt-3">
-                    Tornar
-                </a>
-
-                <!-- ADMIN -->
-                <a sec:authorize="hasRole('ADMIN')"
-                   th:href="@{/admin}"
+                <a th:href="@{/agent}"
                    class="btn btn-outline-secondary mt-3">
                     Tornar
                 </a>
@@ -124,10 +116,14 @@
                                     <div th:if="${r.estat.name() == 'ACTIVA'}"
                                          class="d-flex flex-wrap justify-content-center gap-2">
 
-                                        <a th:href="@{/agents/reserves/{id}/lliurar(id=${r.id})}"
+                                        <a th:if="${#authorization.expression(
+                                           'hasRole(''ADMIN'') or @vehicleSecurity.reservaEsDeLaSevaLocalitzacio(authentication, ' + r.id + ')'
+                                           )}"
+                                           th:href="@{/agents/reserves/{id}/lliurar(id=${r.id})}"
                                            class="btn btn-success btn-sm">
                                             Lliurar
                                         </a>
+
 
                                         <form th:action="@{/reserves/agent/anular}"
                                               method="post"
@@ -156,10 +152,14 @@
 
                                     <!-- LLIURADA -->
                                     <div th:if="${r.estat.name() == 'LLIURADA'}">
-                                        <a th:href="@{/agents/reserves/{id}/retornar(id=${r.id})}"
+                                        <a th:if="${#authorization.expression(
+                                           'hasRole(''ADMIN'') or @vehicleSecurity.reservaEsDeLaSevaLocalitzacio(authentication, ' + r.id + ')'
+                                           )}"
+                                           th:href="@{/agents/reserves/{id}/retornar(id=${r.id})}"
                                            class="btn btn-primary btn-sm">
                                             Retornar
                                         </a>
+
                                     </div>
 
                                     <!-- CANCELADA -->
