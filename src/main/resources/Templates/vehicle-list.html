@@ -83,17 +83,25 @@
         </div>
 
         <!-- FILTRES -->
-        <div class="container mt-4">
-            <div class="bg-secondary bg-opacity-25 p-3 rounded d-flex gap-2 justify-content-center">
-                <input type="text" class="form-control w-25" placeholder="Filtrar per nom vehicle">
-                <input type="number" class="form-control w-25" placeholder="Filtrar per preu">
-                <input type="date" class="form-control w-25">
+        <form th:action="@{/vehicles}" method="get" class="bg-secondary bg-opacity-25 p-3 rounded d-flex gap-2 justify-content-center">
+            <input type="text" class="form-control w-25" name="modelFiltre"
+                   placeholder="Filtrar per nom vehicle" th:value="${param.modelFiltre}">
 
-                <select class="form-select w-25">
-                    <option selected>Filtrar per localització</option>
-                </select>
-            </div>
-        </div>
+            <input type="number" class="form-control w-25" name="preuMax"
+                   placeholder="Filtrar per preu màxim" th:value="${param.preuMax}">
+            
+
+            <select class="form-select w-25" name="localitzacio">
+                <option value="">Filtrar per localització</option>
+                <option th:each="loc : ${localitzacions}"
+                        th:value="${loc.codiPostal}"
+                        th:text="${loc.ciutat + ' (' + loc.codiPostal + ')'}"
+                        th:selected="${param.localitzacio == loc.codiPostal}">
+                </option>
+            </select>
+
+            <button class="btn btn-dark" type="submit">Cercar</button>
+        </form>
 
 
         <!-- BOTONES SUPERIORES -->
