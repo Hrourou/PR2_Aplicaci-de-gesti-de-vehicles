@@ -43,14 +43,14 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     @Query("""
     select r from Reserva r
     where r.vehicle.matricula = :matricula
-      and r.estat = :estat
+      and r.estat in :estats
       and not (r.dataFi < :inici or r.dataInici > :fi)
 """)
     List<Reserva> trobarReservesSolapades(
             @Param("matricula") String matricula,
             @Param("inici") LocalDate inici,
             @Param("fi") LocalDate fi,
-            @Param("estat") EstatReserva estat
+            @Param("estats") List<EstatReserva> estats
     );
 
     @Query("""
