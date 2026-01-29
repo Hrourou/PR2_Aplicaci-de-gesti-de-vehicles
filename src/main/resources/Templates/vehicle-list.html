@@ -33,7 +33,7 @@
             </div>
 
             <!-- INFO USUARIO (autenticado) -->
-            <div sec:authorize="isAuthenticated()" class="dropdown">
+            <div sec:authorize="hasRole('CLIENT')" class="dropdown">
                 <button class="btn btn-outline-dark dropdown-toggle"
                         type="button"
                         data-bs-toggle="dropdown"
@@ -59,6 +59,14 @@
                     <li><hr class="dropdown-divider"></li>
 
                     <li>
+                        <a th:href="@{/perfil}" class="dropdown-item">
+                            <i class="bi bi-gear me-2"></i> El meu perfil
+                        </a>
+                    </li>
+
+                    <li><hr class="dropdown-divider"></li>
+
+                    <li>
                         <form th:action="@{/vehicles/logout}" method="post">
                             <button class="dropdown-item text-danger" type="submit">
                                 Tancar sessió
@@ -67,6 +75,11 @@
                     </li>
                 </ul>
             </div>
+            
+            <div sec:authorize="hasAnyRole('ADMIN','AGENT')" class="d-flex align-items-center">
+    <span class="me-3 text-muted small" sec:authentication="name"></span>
+    </div>
+            
         </nav>
         <div class="container mt-3">
 
@@ -89,7 +102,7 @@
 
             <input type="number" class="form-control w-25" name="preuMax"
                    placeholder="Filtrar per preu màxim" th:value="${param.preuMax}">
-            
+
 
             <select class="form-select w-25" name="localitzacio">
                 <option value="">Filtrar per localització</option>
