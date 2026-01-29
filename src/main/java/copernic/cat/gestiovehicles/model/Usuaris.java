@@ -22,7 +22,7 @@ import jakarta.validation.constraints.Size;
 public class Usuaris {
 
     @Id
-    @Dni
+    @Dni(message = "La lletra del DNI no és vàlida")
     @NotBlank(message = "El DNI és obligatori")
     @Column(name = "dni", length = 9, nullable = false, unique = true)
     private String dni;
