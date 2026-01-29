@@ -35,7 +35,7 @@ public class AgentController {
     private final ReservaRepository reservaRepository;
     private final ReservaService reservaService;
     private final LliuramentFotoService lliuramentFotoService;
-
+    //dependencias
     public AgentController(AgentService agentService,
             LocalitzacioRepository localitzacioRepository, ReservaRepository reservaRepository,
             ReservaService reservaService,
@@ -62,19 +62,20 @@ public class AgentController {
             BindingResult result,
             Model model
     ) {
-
+        
         if (agent.getDni() != null) {
             agent.setDni(agent.getDni().trim().toUpperCase());
         }
-
+        
         agent.setRol(Usuaris.Rol.AGENT);
+        // no se asigna localizacion al crear
         agent.setLocalitzacio(null);
 
         try {
             agentService.crear(agent);
 
         } catch (IllegalArgumentException e) {
-
+            // errores personalizados
             switch (e.getMessage()) {
                 case "dni_existe" ->
                     result.rejectValue("dni", "dni.exists", "Aquest DNI ja existeix");
@@ -86,11 +87,11 @@ public class AgentController {
                     result.rejectValue("password", "password.short",
                             "La contrasenya ha de tenir mínim 8 caràcters");
             }
-
+            // formulario con errores
             model.addAttribute("agent", agent);
             return "agent/alta";
         }
-
+        
         return "redirect:/agents/llista";
     }
 
