@@ -71,7 +71,6 @@ public class AgentController {
         agent.setRol(Usuaris.Rol.AGENT);
         agent.setLocalitzacio(null);
 
-       
         if (result.hasErrors()) {
             model.addAttribute("agent", agent);
             return "agent/alta";
@@ -263,10 +262,14 @@ public class AgentController {
     ) {
         Reserva r = reservaRepository.findById(id).orElseThrow();
 
+        // Si hay errores del DTO
         if (result.hasErrors()) {
             model.addAttribute("reserva", r);
+            model.addAttribute("minDataHora", java.time.LocalDateTime.now().withSecond(0).withNano(0));
             return "reserva/lliurament-form";
         }
+
+
 
         reservaService.lliurarReserva(id, dto, fotos);
 

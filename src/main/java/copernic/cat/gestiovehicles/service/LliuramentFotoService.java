@@ -6,6 +6,8 @@ package copernic.cat.gestiovehicles.service;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 import org.bson.types.ObjectId;
 import org.springframework.core.io.Resource;
 
@@ -32,6 +34,10 @@ public class LliuramentFotoService {
     }
 
     public String guardarFoto(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            return null;
+        }
+
         try (InputStream is = file.getInputStream()) {
             ObjectId id = gridFsTemplate.store(
                     is,
@@ -44,8 +50,26 @@ public class LliuramentFotoService {
         }
     }
 
+    // ✅ NUEVO: guardar varias fotos y devolver sus ids
+    public List<String> guardarFotos(MultipartFile[] files) {
+        List<String> ids = new ArrayList<>();
+        if (files == null || files.length == 0) {
+            return ids;
+        }
+
+        for (MultipartFile f : files) {
+            if (f == null || f.isEmpty()) {
+                continue;
+            }
+            String id = guardarFoto(f);
+            if (id != null) {
+                ids.add(id);
+            }
+        }
+        return ids;
+    }
+
     public GridFSFile trobarFitxerPerId(String fotoId) {
-        // GridFS guarda _id como ObjectId, y tú guardas hexString => conviértelo
         ObjectId oid = new ObjectId(fotoId);
         return gridFsTemplate.findOne(query(where("_id").is(oid)));
     }
@@ -55,7 +79,6 @@ public class LliuramentFotoService {
     }
 
     public String obtenirContentType(GridFSFile file) {
-        // Como tú lo guardas en store(..., contentType), normalmente viene aquí:
         String ct = (file.getMetadata() != null) ? file.getMetadata().getString("_contentType") : null;
         return (ct != null && !ct.isBlank()) ? ct : "image/jpeg";
     }
