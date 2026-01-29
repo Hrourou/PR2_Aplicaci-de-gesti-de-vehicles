@@ -3,88 +3,149 @@
 <head>
     <meta charset="UTF-8">
     <title>Les meves reserves</title>
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+          rel="stylesheet">
 </head>
+
 <body class="bg-light">
 
 <div class="container mt-5">
 
-    <h2 class="mb-4">Les meves reserves</h2>
-    
-    <!-- Filtros -->
-    <form method="get" class="row mb-3">
+    <!-- CABECERA -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Les meves reserves</h2>
+
+        <a th:href="@{/vehicles}"
+           class="btn btn-outline-secondary mt-3">
+            Tornar
+        </a>
+    </div>
+
+    <!-- FILTROS -->
+    <form method="get" class="row g-2 mb-3">
         <div class="col-md-4">
-            <input type="number" name="id"
-                   class="form-control"
+            <input class="form-control"
+                   type="number"
+                   name="id"
                    placeholder="Codi reserva"
                    th:value="${param.id}">
         </div>
+
         <div class="col-md-4">
-            <input type="text" name="matricula"
-                   class="form-control"
+            <input class="form-control"
+                   type="text"
+                   name="matricula"
                    placeholder="Matrícula"
                    th:value="${param.matricula}">
         </div>
+
         <div class="col-md-2">
-            <button class="btn btn-primary w-100">
-                Filtrar
+            <button class="btn btn-primary w-100" type="submit">
+                <i class="bi bi-search"></i> Filtrar
             </button>
         </div>
+
         <div class="col-md-2">
-            <a th:href="@{/reserves/consultar}" class="btn btn-outline-secondary w-100">
+            <a th:href="@{/reserves/consultar}"
+               class="btn btn-outline-secondary w-100">
                 Netejar
             </a>
         </div>
     </form>
 
-    <table class="table table-bordered table-striped">
-        <thead class="table-dark">
-        <tr>
-            <th>Codi</th>
-            <th>Matricula</th>
-            <th>Data inici</th>
-            <th>Data fi</th>
-            <th>Preu</th>
-            <th>Estat</th>
-            <th>Accions</th>
-        </tr>
-        </thead>
+    <!-- TABLA -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
 
-        <tbody>
-        <tr th:each="r : ${reserves}">
-            <td th:text="${r.id}"></td>
-            <td th:text="${r.vehicle.matricula}"></td>
-            <td th:text="${r.dataInici}"></td>
-            <td th:text="${r.dataFi}"></td>
-            <td th:text="${r.preuFinal} + ' €'"></td>
-            <td th:text="${r.estat}"></td>
-            <td>
-                <!-- BOTÓN ANULAR (solo si ACTIVA) -->
-                <form th:if="${r.estat.name() == 'ACTIVA'}"
-                      th:action="@{/reserves/anular}"
-                      method="post"
-                      class="d-inline">
-                    <input type="hidden" name="id" th:value="${r.id}">
-                    <button type="submit"
-                            class="btn btn-danger btn-sm"
-                            onclick="return confirm('Segur que vols anul·lar aquesta reserva?');">
-                        Anul·lar
-                    </button>
-                </form>
+            <table class="table table-hover mb-0">
+                <thead class="table-secondary">
+                <tr>
+                    <th>Codi</th>
+                    <th>Matrícula</th>
+                    <th>Data inici</th>
+                    <th>Data fi</th>
+                    <th>Preu</th>
+                    <th>Estat</th>
+                    <th class="text-center">Accions</th>
+                </tr>
+                </thead>
 
-                <!-- BOTÓN VER NOTIFICACIÓN (solo si CANCELADA) -->
-                <a th:if="${r.estat.name() == 'CANCELADA'}"
-                   th:href="@{/reserves/notificacio/{id}(id=${r.id})}"
-                   class="btn btn-info btn-sm">
-                    Veure notificació
-                </a>
-            </td>
-        </tr>
-        </tbody>
-    </table>
+                <tbody>
+                <tr th:each="r : ${reserves}">
+                    <td th:text="${r.id}"></td>
 
-    <a th:href="@{/vehicles}" class="btn btn-secondary">Tornar</a>
+                    <td th:text="${r.vehicle != null ? r.vehicle.matricula : '—'}"></td>
+
+                    <td th:text="${r.dataInici != null 
+                        ? #temporals.format(r.dataInici, 'dd/MM/yyyy') 
+                        : '—'}">
+                    </td>
+
+                    <td th:text="${r.dataFi != null 
+                        ? #temporals.format(r.dataFi, 'dd/MM/yyyy') 
+                        : '—'}">
+                    </td>
+
+                    <td th:text="${r.preuFinal} + ' €'"></td>
+
+                    <!-- ESTAT -->
+                    <td>
+                        <span th:if="${r.estat.name() == 'ACTIVA'}"
+                              class="badge bg-success">
+                            ACTIVA
+                        </span>
+
+                        <span th:if="${r.estat.name() == 'CANCELADA'}"
+                              class="badge bg-danger">
+                            CANCELADA
+                        </span>
+
+                        <span th:if="${r.estat.name() == 'FINALITZADA'}"
+                              class="badge bg-info">
+                            FINALITZADA
+                        </span>
+                    </td>
+
+                    <!-- ACCIONES -->
+                    <td class="text-center">
+                        <!-- ANULAR -->
+                        <form th:if="${r.estat.name() == 'ACTIVA'}"
+                              th:action="@{/reserves/anular}"
+                              method="post"
+                              style="display:inline"
+                              onsubmit="return confirm('Segur que vols anul·lar aquesta reserva?');">
+                            <input type="hidden" name="id" th:value="${r.id}">
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                <i class="bi bi-x-circle"></i>
+                                Anul·lar
+                            </button>
+                        </form>
+
+                        <!-- VER NOTIFICACIÓN -->
+                        <a th:if="${r.estat.name() == 'CANCELADA'}"
+                           th:href="@{/reserves/notificacio/{id}(id=${r.id})}"
+                           class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-eye"></i>
+                            Veure
+                        </a>
+                    </td>
+                </tr>
+
+                <!-- SIN DATOS -->
+                <tr th:if="${#lists.isEmpty(reserves)}">
+                    <td colspan="7" class="text-center text-muted py-4">
+                        No hi ha reserves registrades
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+        </div>
+    </div>
 
 </div>
 

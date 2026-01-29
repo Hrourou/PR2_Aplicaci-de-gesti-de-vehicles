@@ -12,6 +12,9 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
     <body class="bg-light">
         <div class="container mt-5">
             <h2 class="mb-3">Resultats cerca</h2>
+            <a th:href="@{/reserves/agent}" class="btn btn-outline-secondary">
+                    Tornar
+                </a>
 
             <div th:if="${#lists.isEmpty(reserves)}" class="alert alert-warning">
                 No s'han trobat reserves amb aquests filtres.
@@ -61,9 +64,6 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                         </tbody>
                     </table>
 
-                    <div class="d-flex gap-2">
-                        <a class="btn btn-secondary" th:href="@{/reserves/agent}">Tornar</a>
-                    </div>
                 </div>
             </div>
         </div>

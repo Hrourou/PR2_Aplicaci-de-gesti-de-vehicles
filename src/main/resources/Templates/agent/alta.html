@@ -1,62 +1,116 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Alta d'Agent</title>
-        <link rel="stylesheet" th:href="@{/css/altaAgente.css}">
-    </head>
-    <body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alta d'Agent</title>
 
-        <div class="form-container">
-            <h2>Donar d'alta un agent</h2>
+    <!-- Bootstrap -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
 
-            <form th:action="@{/agents/guardar}" th:object="${agent}" method="post">
+<body class="bg-light">
 
-                    <div class="form-group">
-                        <label>DNI:</label>
-                        <input type="text" th:field="*{dni}" required>
-                        <div class="error" th:if="${#fields.hasErrors('dni')}"
-                             th:errors="*{dni}"></div>
-                    </div>
+<div class="container mt-5">
+    <h2 class="mb-4">Donar d'alta un agent</h2>
 
-                    <div>
-                        <label>Nom:</label>
-                        <input type="text" th:field="*{nom}" required>
-                    </div>
+    <form th:action="@{/agents/guardar}"
+          th:object="${agent}"
+          method="post"
+          class="card p-4 shadow">
 
-                    <div>
-                        <label>Cognom:</label>
-                        <input type="text" th:field="*{cognom}" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Email:</label>
-                        <input type="email" th:field="*{email}" required>
-                        <div class="error" th:if="${#fields.hasErrors('email')}"
-                             th:errors="*{email}"></div>
-                    </div>
-
-                    <div>
-                        <label>Adreça:</label>
-                        <input type="text" th:field="*{adreca}" required>
-                    </div>
-
-                    <div>
-                        <label>Password:</label>
-                        <input type="password"
-                               th:field="*{password}"
-                               required
-                               pattern=".{8,}"
-                               title="Mínimo 8 caracteres">
-                    </div>
-
-                    <button type="submit">Crear agent</button>
-
-                </form>
-
-
+        <!-- NOM -->
+        <div class="mb-3">
+            <label class="form-label">Nom</label>
+            <input type="text"
+                   class="form-control"
+                   th:field="*{nom}"
+                   pattern="[A-Za-zÀ-ÿ\s]+"
+                   title="Només lletres i espais permesos"
+                   required>
         </div>
 
-    </body>
+        <!-- COGNOM -->
+        <div class="mb-3">
+            <label class="form-label">Cognom</label>
+            <input type="text"
+                   class="form-control"
+                   th:field="*{cognom}"
+                   pattern="[A-Za-zÀ-ÿ\s]+"
+                   title="Només lletres i espais permesos"
+                   required>
+        </div>
+
+        <!-- EMAIL -->
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email"
+                   class="form-control"
+                   th:field="*{email}"
+                   required>
+        </div>
+
+        <!-- CONTRASENYA -->
+        <div class="mb-3">
+            <label class="form-label">Contrasenya</label>
+            <input type="password"
+                   class="form-control"
+                   th:field="*{password}"
+                   minlength="6"
+                   title="Mínim 6 caràcters"
+                   required>
+            <div class="form-text">Mínim 6 caràcters</div>
+        </div>
+
+        <!-- DNI -->
+        <div class="mb-3">
+            <label class="form-label">DNI</label>
+            <input type="text"
+                   class="form-control"
+                   th:field="*{dni}"
+                   pattern="[0-9]{8}[A-Za-z]"
+                   title="Format DNI: 12345678A"
+                   required>
+        </div>
+
+        <!-- ADREÇA -->
+        <div class="mb-3">
+            <label class="form-label">Adreça</label>
+            <input type="text"
+                   class="form-control"
+                   th:field="*{adreca}"
+                   required>
+        </div>
+
+        <!-- LOCALITZACIÓ -->
+        <div class="mb-3">
+            <label class="form-label">Localització</label>
+            <select class="form-select"
+                    name="localitzacioCodiPostal"
+                    required>
+                <option value="">-- Selecciona localització --</option>
+                <option th:each="loc : ${localitzacions}"
+                        th:value="${loc.codiPostal}"
+                        th:text="${loc.nom + ' (' + loc.codiPostal + ')'}">
+                </option>
+            </select>
+        </div>
+
+        <!-- BOTONES -->
+        <div class="mt-4">
+            <button type="submit" class="btn btn-success">
+                Crear agent
+            </button>
+
+            <a th:href="@{/agents/llista}"
+               class="btn btn-secondary ms-2">
+                Cancel·lar
+            </a>
+        </div>
+
+    </form>
+</div>
+
+</body>
 </html>

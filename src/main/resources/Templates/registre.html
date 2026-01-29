@@ -1,186 +1,207 @@
 <!DOCTYPE html>
-<!--
-Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
-Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
--->
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-    <head>
-        <meta charset="UTF-8">
-        <title>Registre</title>
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-    </head>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Registre</title>
 
-    <body class="bg-light">
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet">
 
-        <div class="container mt-5" style="max-width: 600px;">
-            <h2 class="mb-4" th:text="${adminCreate} ? 'Nou client (Admin)' : 'Registrar-se (Client)'"></h2>
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+          rel="stylesheet">
+</head>
 
-            <!-- Error general (ej: imágenes obligatorias, error guardando, etc.) -->
-            <div th:if="${errorRegistre}" class="alert alert-danger" th:text="${errorRegistre}"></div>
+<body class="bg-light">
 
-            <form th:action="${adminCreate} ? @{/admin/clients/nou} : @{/registre}"
-                  th:object="${registre}"
-                  method="post"
-                  enctype="multipart/form-data"
-                  class="card p-4 shadow"
-                  novalidate>
 
-                <!-- Nom -->
-                <div class="mb-3">
-                    <label class="form-label">Nom</label>
-                    <input class="form-control"
-                           th:field="*{nom}"
-                           th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid' : ''">
-                    <div class="invalid-feedback" th:errors="*{nom}"></div>
-                </div>
+<!-- CONTENIDO -->
+<div class="container mt-5" style="max-width: 600px;">
 
-                <!-- Cognoms -->
-                <div class="mb-3">
-                    <label class="form-label">Cognoms</label>
-                    <input class="form-control"
-                           th:field="*{cognoms}"
-                           th:classappend="${#fields.hasErrors('cognoms')} ? 'is-invalid' : ''">
-                    <div class="invalid-feedback" th:errors="*{cognoms}"></div>
-                </div>
+    <h2 class="mb-4"
+        th:text="${adminCreate} ? 'Nou client (Admin)' : 'Registrar-se (Client)'">
+    </h2>
 
-                <!-- Nacionalitat -->
-                <div class="mb-3">
-                    <label class="form-label">Nacionalitat</label>
-                    <input class="form-control"
-                           th:field="*{nacionalitat}"
-                           th:classappend="${#fields.hasErrors('nacionalitat')} ? 'is-invalid' : ''">
-                    <div class="invalid-feedback" th:errors="*{nacionalitat}"></div>
-                </div>
+    <!-- ERROR GENERAL -->
+    <div th:if="${errorRegistre}"
+         class="alert alert-danger"
+         th:text="${errorRegistre}">
+    </div>
 
-                <!-- Email -->
-                <div class="mb-3">
-                    <label class="form-label">Email</label>
-                    <input class="form-control"
-                           th:field="*{email}"
-                           th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''"
-                           placeholder="nom@domini.com">
-                    <div class="invalid-feedback" th:errors="*{email}"></div>
-                </div>
+    <!-- FORMULARIO -->
+    <form th:action="${adminCreate} ? @{/admin/clients/nou} : @{/registre}"
+          th:object="${registre}"
+          method="post"
+          enctype="multipart/form-data"
+          class="card shadow-sm p-4">
 
-                <!-- Password -->
-                <div class="mb-3">
-                    <label class="form-label">Password</label>
-                    <input type="password"
-                           class="form-control"
-                           th:field="*{password}"
-                           th:classappend="${#fields.hasErrors('password')} ? 'is-invalid' : ''">
-                    <div class="invalid-feedback" th:errors="*{password}"></div>
-                </div>
-
-                <!-- Telèfon -->
-                <div class="mb-3">
-                    <label class="form-label">Telèfon</label>
-                    <input class="form-control"
-                           th:field="*{telefon}"
-                           th:classappend="${#fields.hasErrors('telefon')} ? 'is-invalid' : ''"
-                           maxlength="9"
-                           placeholder="123456789"
-                           oninput="this.value=this.value.replace(/[^0-9]/g,'')">
-                    <div class="invalid-feedback" th:errors="*{telefon}"></div>
-                </div>
-
-                <!-- Número identificació -->
-                <div class="mb-3">
-                    <label class="form-label">Número identificació</label>
-                    <input class="form-control"
-                           th:field="*{numeroIdentificacio}"
-                           th:classappend="${#fields.hasErrors('numeroIdentificacio')} ? 'is-invalid' : ''"
-                           maxlength="9"
-                           placeholder="12345678Z"
-                           oninput="this.value = this.value.toUpperCase().replace(/[^0-9A-Z]/g,'')">
-                    <div class="invalid-feedback" th:errors="*{numeroIdentificacio}"></div>
-                </div>
-
-                <!-- Caducitat document -->
-                <div class="mb-3">
-                    <label>Caducitat document</label>
-                    <input type="date"
-                           class="form-control"
-                           th:field="*{caducitatDocument}"
-                           th:attr="min=${avui}, max='2060-12-31'"
-                           th:classappend="${#fields.hasErrors('caducitatDocument')} ? 'is-invalid' : ''">
-                    <div class="invalid-feedback" th:errors="*{caducitatDocument}"></div>
-                </div>
-
-                <!-- Imatge document -->
-                <div class="mb-3">
-                    <label class="form-label">Imatge document (DNI/Passaport)</label>
-                    <input type="file"
-                           class="form-control"
-                           th:field="*{documentImage}"
-                           th:classappend="${#fields.hasErrors('documentImage')} ? 'is-invalid' : ''"
-                           accept="image/*">
-                    <div class="invalid-feedback" th:errors="*{documentImage}"></div>
-                </div>
-
-                <!-- Tipus llicència -->
-                <div class="mb-3">
-                    <label class="form-label">Tipus llicència</label>
-                    <input class="form-control"
-                           th:field="*{tipusLlicencia}"
-                           th:classappend="${#fields.hasErrors('tipusLlicencia')} ? 'is-invalid' : ''"
-                           placeholder="B"
-                           oninput="this.value = this.value.toUpperCase()">
-                    <div class="invalid-feedback" th:errors="*{tipusLlicencia}"></div>
-                </div>
-
-                <!-- Caducitat llicència -->
-                <div class="mb-3">
-                    <label>Caducitat llicència</label>
-                    <input type="date"
-                           class="form-control"
-                           th:field="*{caducitatLlicencia}"
-                           th:attr="min=${avui}, max='2060-12-31'"
-                           th:classappend="${#fields.hasErrors('caducitatLlicencia')} ? 'is-invalid' : ''">
-                    <div class="invalid-feedback" th:errors="*{caducitatLlicencia}"></div>
-                </div>
-
-                <!-- Imatge llicència -->
-                <div class="mb-3">
-                    <label class="form-label">Imatge llicència</label>
-                    <input type="file"
-                           class="form-control"
-                           th:field="*{licenseImage}"
-                           th:classappend="${#fields.hasErrors('licenseImage')} ? 'is-invalid' : ''"
-                           accept="image/*">
-                    <div class="invalid-feedback" th:errors="*{licenseImage}"></div>
-                </div>
-
-                <!-- Número targeta -->
-                <div class="mb-3">
-                    <label class="form-label">Número targeta</label>
-                    <input type="text"
-                           class="form-control"
-                           th:field="*{numeroTargeta}"
-                           th:classappend="${#fields.hasErrors('numeroTargeta')} ? 'is-invalid' : ''"
-                           inputmode="numeric"
-                           autocomplete="cc-number"
-                           maxlength="16"
-                           placeholder="16 dígits"
-                           oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,16)">
-                    <div class="invalid-feedback" th:errors="*{numeroTargeta}"></div>
-                </div>
-
-                <!-- Adreça domicili -->
-                <div class="mb-3">
-                    <label class="form-label">Adreça domicili</label>
-                    <input class="form-control"
-                           th:field="*{adrecaDomicili}"
-                           th:classappend="${#fields.hasErrors('adrecaDomicili')} ? 'is-invalid' : ''">
-                    <div class="invalid-feedback" th:errors="*{adrecaDomicili}"></div>
-                </div>
-
-                <button class="btn btn-primary mt-3" type="submit">Registrar</button>
-                <a th:href="@{/vehicles}" class="btn btn-secondary">Cancel·lar</a>
-            </form>
+        <div class="mb-3">
+            <label class="form-label">Nom</label>
+            <input class="form-control"
+                   th:field="*{nom}"
+                   th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid' : ''">
+            <div class="invalid-feedback" th:errors="*{nom}"></div>
         </div>
 
-    </body>
+        <div class="mb-3">
+            <label class="form-label">Cognoms</label>
+            <input class="form-control"
+                   th:field="*{cognoms}"
+                   th:classappend="${#fields.hasErrors('cognoms')} ? 'is-invalid' : ''">
+            <div class="invalid-feedback" th:errors="*{cognoms}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Nacionalitat</label>
+            <input class="form-control"
+                   th:field="*{nacionalitat}"
+                   th:classappend="${#fields.hasErrors('nacionalitat')} ? 'is-invalid' : ''">
+            <div class="invalid-feedback" th:errors="*{nacionalitat}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email"
+                   class="form-control"
+                   th:field="*{email}"
+                   required
+                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''">
+            <div class="invalid-feedback" th:errors="*{email}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password"
+                   class="form-control"
+                   th:field="*{password}"
+                   required>
+            <div class="text-danger"
+                 th:if="${#fields.hasErrors('password')}"
+                 th:errors="*{password}">
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Telèfon</label>
+            <input class="form-control"
+                   th:field="*{telefon}"
+                   maxlength="9"
+                   pattern="[0-9]{9}"
+                   placeholder="123456789"
+                   required
+                   oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+            <div class="text-danger"
+                 th:if="${#fields.hasErrors('telefon')}"
+                 th:errors="*{telefon}">
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Número identificació</label>
+            <input class="form-control"
+                   th:field="*{numeroIdentificacio}"
+                   maxlength="9"
+                   pattern="[0-9]{8}[A-Za-z]"
+                   placeholder="12345678Z"
+                   required
+                   oninput="this.value=this.value.toUpperCase().replace(/[^0-9A-Z]/g,'')">
+            <div class="text-danger"
+                 th:if="${#fields.hasErrors('numeroIdentificacio')}"
+                 th:errors="*{numeroIdentificacio}">
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Caducitat document</label>
+            <input type="date"
+                   class="form-control"
+                   max="2060-12-31"
+                   th:field="*{caducitatDocument}"
+                   required
+                   oninvalid="this.setCustomValidity('La data no pot ser posterior a l\'any 2060')"
+                   oninput="this.setCustomValidity('')">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Imatge document (DNI / Passaport)</label>
+            <input type="file"
+                   name="documentImage"
+                   class="form-control"
+                   accept="image/*"
+                   required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Tipus llicència</label>
+            <input class="form-control"
+                   th:field="*{tipusLlicencia}"
+                   placeholder="B"
+                   required
+                   oninput="this.value=this.value.toUpperCase()">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Caducitat llicència</label>
+            <input type="date"
+                   class="form-control"
+                   max="2060-12-31"
+                   th:field="*{caducitatLlicencia}"
+                   required
+                   oninvalid="this.setCustomValidity('La data no pot ser posterior a l\'any 2060')"
+                   oninput="this.setCustomValidity('')">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Imatge llicència</label>
+            <input type="file"
+                   name="licenseImage"
+                   class="form-control"
+                   accept="image/*"
+                   required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Número targeta</label>
+            <input type="text"
+                   class="form-control"
+                   th:field="*{numeroTargeta}"
+                   maxlength="16"
+                   pattern="[0-9]{16}"
+                   required
+                   autocomplete="cc-number"
+                   inputmode="numeric"
+                   th:classappend="${#fields.hasErrors('numeroTargeta')} ? 'is-invalid' : ''"
+                   oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,16)">
+            <div class="invalid-feedback">
+                El número de targeta ha de tenir exactament 16 dígits.
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Adreça domicili</label>
+            <input class="form-control"
+                   th:field="*{adrecaDomicili}"
+                   required>
+        </div>
+
+        <!-- BOTONES -->
+        <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-success">
+                Registrar
+            </button>
+            <a th:href="@{/vehicles}" class="btn btn-secondary">
+                Cancel·lar
+            </a>
+        </div>
+
+    </form>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
 </html>
 

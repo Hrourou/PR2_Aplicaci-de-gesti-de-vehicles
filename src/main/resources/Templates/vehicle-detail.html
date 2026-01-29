@@ -7,12 +7,17 @@
 
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
               rel="stylesheet">
-        
+
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
         <style>
-            body { background: #f6f6f6; }
-            .page-title { font-weight: 700; letter-spacing: 1px; }
+            body {
+                background: #f6f6f6;
+            }
+            .page-title {
+                font-weight: 700;
+                letter-spacing: 1px;
+            }
             .panel {
                 background: #fff;
                 border-radius: 22px;
@@ -60,9 +65,9 @@
             </div>
 
             <div class="d-flex gap-2">
-                 <a th:href="@{/vehicles}" class="btn btn-outline-dark pill-btn">
+                <a th:href="@{/vehicles}" class="btn btn-outline-dark pill-btn">
                     <i class="bi bi-arrow-left"></i> Tornar al llistat
-                 </a>
+                </a>
             </div>
         </nav>
 
@@ -93,7 +98,7 @@
                                 <div><span class="fw-semibold">Potència:</span> <span th:text="${vehicle.potencia}">0</span> cv</div>
                                 <div><span class="fw-semibold">Preu/dia:</span> <span th:text="${vehicle.preuDia}">0</span> €</div>
                                 <div><span class="fw-semibold">Localització:</span> 
-                                     <span th:text="${vehicle.localitzacio != null ? vehicle.localitzacio.ciutat + ' (' + vehicle.localitzacio.codiPostal + ')' : 'Sense localització'}"></span>
+                                    <span th:text="${vehicle.localitzacio != null ? vehicle.localitzacio.ciutat + ' (' + vehicle.localitzacio.codiPostal + ')' : 'Sense localització'}"></span>
                                 </div>
                             </div>
                         </div>
@@ -101,12 +106,13 @@
                         <div class="soft-divider"></div>
 
                         <div class="d-flex justify-content-center gap-2">
-                            
+
                             <a sec:authorize="hasAnyRole('ADMIN','AGENT')"
                                th:if="${#authorization.expression('hasRole(''ADMIN'')') or (agentLocalitzacioId != null and agentLocalitzacioId == vehicle.localitzacio.codiPostal)}"
                                th:href="@{/vehicles/{matricula}/editar(matricula=${vehicle.matricula})}"
-                               class="btn btn-warning pill-btn text-white">
-                                <i class="bi bi-pencil-fill me-1"></i> Editar
+                               class="btn btn-warning btn-sm">
+                                <i class="bi bi-pencil me-1"></i>
+                                Modificar
                             </a>
 
                         </div>
@@ -134,7 +140,7 @@
                                 <span class="fw-semibold">Fiança Standard</span>
                                 <span class="fw-bold text-primary"><span th:text="${vehicle.fiansaStandard}">0</span> €</span>
                             </div>  
-                            
+
                             <div sec:authorize="hasAnyRole('ADMIN','AGENT')" class="mt-4 p-3 bg-light rounded border">
                                 <small class="text-uppercase text-muted fw-bold" style="font-size: 0.7rem;">Comentari Privat</small>
                                 <p class="mb-0 fst-italic" th:text="${vehicle.comentariPrivat != null and vehicle.comentariPrivat != '' ? vehicle.comentariPrivat : 'Sense comentaris.'}"></p>
@@ -145,7 +151,7 @@
 
                         <div sec:authorize="hasAnyRole('ADMIN','AGENT')"
                              th:if="${#authorization.expression('hasRole(''ADMIN'')') or (agentLocalitzacioId != null and agentLocalitzacioId == vehicle.localitzacio.codiPostal)}">
-                            
+
                             <div class="section-title text-danger">Zona de Gestió</div>
 
                             <div class="d-grid gap-2">
@@ -153,9 +159,11 @@
                                       th:action="@{/vehicles/{mat}/desactivar(mat=${vehicle.matricula})}"
                                       method="post" 
                                       onsubmit="return confirm('Vols desactivar aquest vehicle? No es podrà reservar.');">
-                                    <button class="btn btn-outline-warning w-100 pill-btn" type="submit">
-                                        <i class="bi bi-pause-circle"></i> Desactivar Vehicle
+                                    <button class="btn btn-warning w-100 pill-btn" type="submit">
+                                        <i class="bi bi-pause-circle me-1"></i>
+                                        Desactivar Vehicle
                                     </button>
+
                                 </form>
 
                                 <form th:if="${!vehicle.actiu}"
@@ -171,16 +179,16 @@
                                       method="post"
                                       onsubmit="return confirm('ATENCIÓ: Segur que vols eliminar aquest vehicle permanentment?');">
                                     <button type="submit" class="btn btn-danger w-100 pill-btn mt-2">
-                                        <i class="bi bi-trash3-fill"></i> Eliminar definitivament
+                                        <i class="bi bi-trash3-fill"></i> Eliminar
                                     </button>
                                 </form>
                             </div>
-                            
+
                             <div class="text-center text-muted mt-2" style="font-size: 0.8rem;">
                                 Accions limitades al propietari de la localització.
                             </div>
                         </div>
-                        
+
                         <div sec:authorize="hasRole('AGENT')"
                              th:unless="${agentLocalitzacioId != null and agentLocalitzacioId == vehicle.localitzacio.codiPostal}"
                              class="alert alert-secondary text-center mt-3">
