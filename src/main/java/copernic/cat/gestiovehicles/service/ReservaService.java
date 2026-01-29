@@ -92,16 +92,22 @@ public class ReservaService {
 
         long dies = ChronoUnit.DAYS.between(inici, fi) + 1;
 
+        // Estados que BLOQUEAN disponibilidad:
+        List<EstatReserva> estatsQueBloquegen = List.of(
+                EstatReserva.ACTIVA,
+                EstatReserva.LLIURADA
+        );
+
         return vehicleRepository.findAll().stream()
                 .filter(Vehicle::isActiu)
                 .filter(Vehicle::isDisponible)
                 .filter(v -> v.getMinDiesLloguer() != null && v.getMaxDiesLloguer() != null)
                 .filter(v -> dies >= v.getMinDiesLloguer() && dies <= v.getMaxDiesLloguer())
-                // comprovem que no hi hagi reserves actives que se solapin amb les dates
+                // bloquea si hay solape con ACTIVA o LLIURADA
                 .filter(v -> reservaRepository
-                .trobarReservesSolapades(v.getMatricula(), inici, fi, EstatReserva.ACTIVA)
+                .trobarReservesSolapades(v.getMatricula(), inici, fi, estatsQueBloquegen)
                 .isEmpty())
-                // filtres opcionals
+                // filtros opcionales
                 .filter(v -> tipus == null || tipus.isBlank()
                 || (v.getTipus() != null && v.getTipus().name().equalsIgnoreCase(tipus)))
                 .filter(v -> codiPostal == null || codiPostal.isBlank()
@@ -129,7 +135,12 @@ public class ReservaService {
         }
 
         boolean ocupat = !reservaRepository
-                .trobarReservesSolapades(matricula, inici, fi, EstatReserva.ACTIVA)
+                .trobarReservesSolapades(
+                        matricula,
+                        inici,
+                        fi,
+                        List.of(EstatReserva.ACTIVA, EstatReserva.LLIURADA)
+                )
                 .isEmpty();
 
         if (ocupat) {

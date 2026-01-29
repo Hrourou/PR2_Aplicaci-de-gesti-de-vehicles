@@ -30,7 +30,8 @@ public interface VehicleRepository extends JpaRepository<Vehicle, String> {
       and not exists (
           select 1 from Reserva r
           where r.vehicle = v
-            and r.estat = copernic.cat.gestiovehicles.model.EstatReserva.ACTIVA
+            and r.estat in (copernic.cat.gestiovehicles.model.EstatReserva.ACTIVA,
+                                 copernic.cat.gestiovehicles.model.EstatReserva.LLIURADA)
             and not (r.dataFi < :inici or r.dataInici > :fi)
       )
 """)
