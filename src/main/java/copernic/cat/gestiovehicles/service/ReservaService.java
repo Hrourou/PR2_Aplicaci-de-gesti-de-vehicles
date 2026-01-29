@@ -419,6 +419,26 @@ public class ReservaService {
 
         r.setEstat(EstatReserva.RETORNADA);
         reservaRepository.save(r);
+        ReservaHistoricDoc doc = new ReservaHistoricDoc();
+
+        doc.setReservaId(r.getId());
+        doc.setDataInici(r.getDataInici());
+        doc.setDataFi(r.getDataFi());
+
+        doc.setEstat(r.getEstat().name());
+
+        doc.setVehicleMatricula(r.getVehicle().getMatricula());
+        doc.setVehicleModel(r.getVehicle().getModel());
+
+        doc.setClientDni(r.getClient().getDni());
+        doc.setClientNom(r.getClient().getNom());
+        doc.setClientEmail(r.getClient().getEmail());
+
+        doc.setCreatedAt(LocalDateTime.now());
+        if (!reservaHistoricMongoRepository.existsByReservaId(r.getId())) {
+            reservaHistoricMongoRepository.save(doc);
+        }
+        reservaHistoricMongoRepository.save(doc);
     }
 
 }

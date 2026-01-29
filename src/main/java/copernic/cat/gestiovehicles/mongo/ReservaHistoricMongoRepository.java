@@ -4,7 +4,7 @@
  */
 package copernic.cat.gestiovehicles.mongo;
 
-import java.util.List;
+import java.util.Optional;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
 /**
@@ -12,4 +12,8 @@ import org.springframework.data.mongodb.repository.MongoRepository;
  * @author Oriol
  */
 public interface ReservaHistoricMongoRepository extends MongoRepository<ReservaHistoricDoc, String> {
+
+    Optional<ReservaHistoricDoc> findByReservaId(Long reservaId);
+
+    boolean existsByReservaId(Long reservaId);
 }
