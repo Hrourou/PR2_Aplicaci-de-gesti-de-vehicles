@@ -16,21 +16,21 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Service
 public class AgentService {
-    
+
     // Repositorio para operaciones CRUD
     private final AgentRepository agentRepository;
     // Encoder para cifrar
     private final PasswordEncoder passwordEncoder;
     private final LocalitzacioRepository localitzacioRepository;
-    
+
     // Inyección de dependencias por constructor
     public AgentService(AgentRepository agentRepository,
-                    PasswordEncoder passwordEncoder,
-                    LocalitzacioRepository localitzacioRepository) {
-    this.agentRepository = agentRepository;
-    this.passwordEncoder = passwordEncoder;
-    this.localitzacioRepository = localitzacioRepository;
-}
+            PasswordEncoder passwordEncoder,
+            LocalitzacioRepository localitzacioRepository) {
+        this.agentRepository = agentRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.localitzacioRepository = localitzacioRepository;
+    }
 
     // SOLO PARA ALTA
     public Agent crear(Agent agent) {
@@ -61,61 +61,62 @@ public class AgentService {
         return agentRepository.save(agent);
     }
 
-
-
     // SOLO PARA MODIFICAR
     public Agent actualitzar(Agent agent) {
         // NO tocar rol
-        
+
         return agentRepository.save(agent);
     }
+
     //reotornar la llista completa de agents
     public List<Agent> llistarAgents() {
         return agentRepository.findAll();
     }
     // eliminar un agent per dni
-public void eliminar(String dni) {
-    //cercar per dni
-    Agent agent = agentRepository.findById(dni.trim().toUpperCase())
-            .orElseThrow();
 
-    // si el agent te localizacion
-    if (agent.getLocalitzacio() != null) {
-        Localitzacio loc = agent.getLocalitzacio();
-        //libera la localizacio
-        loc.setAgentAssignat(null);
-        agent.setLocalitzacio(null);
-        // guardar
-        localitzacioRepository.save(loc);
-        agentRepository.save(agent);
+    public void eliminar(String dni) {
+        //cercar per dni
+        Agent agent = agentRepository.findById(dni.trim().toUpperCase())
+                .orElseThrow();
+
+        // si el agent te localizacion
+        if (agent.getLocalitzacio() != null) {
+            Localitzacio loc = agent.getLocalitzacio();
+            //libera la localizacio
+            loc.setAgentAssignat(null);
+            agent.setLocalitzacio(null);
+            // guardar
+            localitzacioRepository.save(loc);
+            agentRepository.save(agent);
+        }
+        //eliminar el agent 
+        agentRepository.delete(agent);
     }
-    //eliminar el agent 
-    agentRepository.delete(agent);
-}
-    
+
     public Agent trobarPerDni(String dni) {
         return agentRepository.findById(dni.trim().toUpperCase()).orElse(null);
     }
+
     //per canviar  contraseña 
     public void actualitzarPassword(Agent agent, String passwordPlain) {
-    agent.setPassword(passwordEncoder.encode(passwordPlain));
-}   
+        agent.setPassword(passwordEncoder.encode(passwordPlain));
+    }
+
     public boolean existeEmail(String email) {
-    return agentRepository.existsByEmailIgnoreCase(email.trim());
-}
+        return agentRepository.existsByEmailIgnoreCase(email.trim());
+    }
+
     // devuelve una contraseña cifrada
     public String encodePassword(String raw) {
         return passwordEncoder.encode(raw);
     }
+
     // comprobar si el email existe en otro agent
     public boolean existeEmailDeOtro(String email, String dniActual) {
-    return agentRepository.existsByEmailIgnoreCaseAndDniNot(
-            email.trim(),
-            dniActual.trim().toUpperCase()
-    );
+        return agentRepository.existsByEmailIgnoreCaseAndDniNot(
+                email.trim(),
+                dniActual.trim().toUpperCase()
+        );
+    }
+
 }
-
-
-    
-}
-

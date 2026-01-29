@@ -11,6 +11,7 @@ import copernic.cat.gestiovehicles.model.Usuaris;
 import copernic.cat.gestiovehicles.repository.LocalitzacioRepository;
 import copernic.cat.gestiovehicles.repository.ReservaRepository;
 import copernic.cat.gestiovehicles.service.AgentService;
+
 import copernic.cat.gestiovehicles.service.LliuramentFotoService;
 import copernic.cat.gestiovehicles.service.ReservaService;
 import jakarta.validation.Valid;
@@ -268,8 +269,6 @@ public class AgentController {
             model.addAttribute("minDataHora", java.time.LocalDateTime.now().withSecond(0).withNano(0));
             return "reserva/lliurament-form";
         }
-
-
 
         reservaService.lliurarReserva(id, dto, fotos);
 
