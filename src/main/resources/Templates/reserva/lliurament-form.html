@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <title>Lliurar vehicle</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    </head>
+    <body class="bg-light">
+
+        <div class="container mt-5" style="max-width: 900px;">
+            <h2 class="mb-4">Lliurar vehicle</h2>
+
+            <div class="card shadow mb-3">
+                <div class="card-body">
+                    <p class="mb-1"><strong>Reserva:</strong> <span th:text="${reserva.id}"></span></p>
+                    <p class="mb-1"><strong>Client:</strong> <span th:text="${reserva.client.email}"></span></p>
+                    <p class="mb-0"><strong>Vehicle:</strong> <span th:text="${reserva.vehicle.matricula}"></span></p>
+                </div>
+            </div>
+
+            <form class="card shadow p-4"
+                  th:action="@{/agents/reserves/{id}/lliurar(id=${reserva.id})}"
+                  th:object="${dto}"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                <div class="mb-3">
+                    <label class="form-label">Data i hora lliurament</label>
+                    <label class="form-label">Data i hora</label>
+                    <input type="datetime-local"
+                           class="form-control"
+                           th:field="*{dataHora}"
+                           th:attr="
+                           min=${#temporals.format(minDataHora, 'yyyy-MM-dd''T''HH:mm')},
+                           max='2060-12-31T23:59'"
+                           required>
+
+                    <div class="text-danger"
+                         th:if="${#fields.hasErrors('dataHora')}"
+                         th:errors="*{dataHora}">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Descripció estat vehicle</label>
+                    <textarea class="form-control"
+                              th:field="*{descripcio}"
+                              maxlength="250"
+                              rows="4"
+                              required></textarea>
+
+                    <div class="text-danger"
+                         th:if="${#fields.hasErrors('descripcio')}"
+                         th:errors="*{descripcio}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Fotos del lliurament</label>
+                        <input type="file"
+                               class="form-control"
+                               name="fotos"
+                               accept="image/*"
+                               multiple>
+                        <small class="text-muted">
+                            Pots pujar cap, una o diverses imatges.
+                        </small>
+                        <div class="form-text">Si el client detecta desperfectes, puja les fotos del moment del lliurament.</div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-success" type="submit"
+                                onclick="return confirm('Confirmes el lliurament del vehicle?');">
+                            Confirmar lliurament
+                        </button>
+                        <a class="btn btn-secondary" th:href="@{/reserves/agent}">
+                            Cancelar
+                        </a>
+                    </div>
+            </form>
+        </div>
+
+    </body>
+</html>

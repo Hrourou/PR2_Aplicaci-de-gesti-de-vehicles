@@ -1,39 +1,67 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
 package copernic.cat.gestiovehicles.model;
+
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
-@Table(name = "localitzacion")
+@Table(name = "localitzacio")
 public class Localitzacio {
 
     @Id
-    private String codiPostal; 
-    
+    @NotBlank(message = "El codi postal és obligatori")
+    @Pattern(regexp = "^[0-9]{5}$", message = "El codi postal ha de tenir exactament 5 dígits")
+    @Column(name = "codi_postal", nullable = false, length = 5)
+    private String codiPostal;
+
+    @NotBlank(message = "El nom és obligatori")
+    @Size(max = 80, message = "Màxim 80 caràcters")
+    @Column(nullable = false, length = 80)
     private String nom;
-    private String adreça;
+
+    @NotBlank(message = "L'adreça és obligatòria")
+    @Size(max = 120, message = "Màxim 120 caràcters")
+    @Column(nullable = false, length = 120)
+    private String adreca;
+
+    @NotBlank(message = "La ciutat és obligatòria")
+    @Size(max = 80, message = "Màxim 80 caràcters")
+    @Column(nullable = false, length = 80)
     private String ciutat;
+
+    // Opcional: vacío o 9 dígitos
+    @Pattern(regexp = "^$|^[0-9]{9}$", message = "El telèfon ha de tenir 9 dígits")
+    @Column(length = 9)
     private String telefonContacte;
+
+    // Opcional: vacío o email
+    @Email(message = "Format d'email no vàlid")
+    @Pattern(regexp = "^$|^.+@.+\\..+$", message = "Format d'email no vàlid")
+    @Column(length = 120)
     private String emailContacte;
+
+    @Min(value = 1, message = "La capacitat no pot ser negativa")
+    @Max(value = 9999, message = "La capacitat màxima és 9999")
     private Integer capacitatVehicles;
+
+    @Column(columnDefinition = "TEXT")
     private String observacions;
 
+    @OneToMany(mappedBy = "localitzacio")
+    private List<Vehicle> vehicles = new ArrayList<>();
 
-    public Localitzacio() {}
+    @OneToOne
+    @JoinColumn(
+        name = "agent_dni",
+        referencedColumnName = "dni",
+        nullable = true,
+        unique = true
+    )
+    private Agent agentAssignat;
 
-    public Localitzacio(String codiPostal, String nom, String adreça, String ciutat, String telefonContacte,
-                        String emailContacte, Integer capacitatVehicles, String observacions) {
-        this.codiPostal = codiPostal;
-        this.nom = nom;
-        this.adreça = adreça;
-        this.ciutat = ciutat;
-        this.telefonContacte = telefonContacte;
-        this.emailContacte = emailContacte;
-        this.capacitatVehicles = capacitatVehicles;
-        this.observacions = observacions;
+
+    public Localitzacio() {
     }
 
     public String getCodiPostal() {
@@ -52,12 +80,12 @@ public class Localitzacio {
         this.nom = nom;
     }
 
-    public String getAdreça() {
-        return adreça;
+    public String getAdreca() {
+        return adreca;
     }
 
-    public void setAdreça(String adreça) {
-        this.adreça = adreça;
+    public void setAdreca(String adreca) {
+        this.adreca = adreca;
     }
 
     public String getCiutat() {
@@ -100,17 +128,22 @@ public class Localitzacio {
         this.observacions = observacions;
     }
 
-    @Override
-    public String toString() {
-        return "Localitzacio{" +
-                "codiPostal='" + codiPostal + '\'' +
-                ", nom='" + nom + '\'' +
-                ", adreça='" + adreça + '\'' +
-                ", ciutat='" + ciutat + '\'' +
-                ", telefonContacte='" + telefonContacte + '\'' +
-                ", emailContacte='" + emailContacte + '\'' +
-                ", capacitatVehicles=" + capacitatVehicles +
-                ", observacions='" + observacions + '\'' +
-                '}';
+    public List<Vehicle> getVehicles() {
+        return vehicles;
     }
+
+    public void setVehicles(List<Vehicle> vehicles) {
+        this.vehicles = vehicles;
+    }
+
+    public Agent getAgentAssignat() {
+        return agentAssignat;
+    }
+
+    public void setAgentAssignat(Agent agent) {
+        this.agentAssignat = agent;
+        
+        
+    }
+
 }

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Consultar Agent</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+          rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5">
+    <h2 class="mb-4">Consultar Agent</h2>
+
+    <div class="card shadow">
+        <div class="card-body">
+
+            <p>
+                <strong>Nom:</strong>
+                <span th:text="${agent.nom}"></span>
+            </p>
+
+            <p>
+                <strong>Cognom:</strong>
+                <span th:text="${agent.cognom}"></span>
+            </p>
+
+            <p>
+                <strong>Email:</strong>
+                <span th:text="${agent.email}"></span>
+            </p>
+
+            <p>
+                <strong>Adreça:</strong>
+                <span th:text="${agent.adreca}"></span>
+            </p>
+
+            <p>
+                <strong>DNI:</strong>
+                <span th:text="${agent.dni}"></span>
+            </p>
+
+            <p>
+                <strong>Localització:</strong>
+                <span th:text="${agent.localitzacio != null 
+                    ? agent.localitzacio.nom 
+                    : '—'}"></span>
+            </p>
+
+            <p>
+                <strong>Rol:</strong>
+                <span th:text="${agent.rol}"></span>
+            </p>
+
+            <hr>
+
+            <a th:href="@{/agents/llista}"
+               class="btn btn-outline-secondary">
+                Tornar
+            </a>
+
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

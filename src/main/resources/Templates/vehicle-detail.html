@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <head>
+        <meta charset="UTF-8">
+        <title>Informació del vehicle</title>
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+              rel="stylesheet">
+
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+        <style>
+            body {
+                background: #f6f6f6;
+            }
+            .page-title {
+                font-weight: 700;
+                letter-spacing: 1px;
+            }
+            .panel {
+                background: #fff;
+                border-radius: 22px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+                padding: 28px;
+            }
+            .vehicle-img-box {
+                border-radius: 22px;
+                border: 1px solid rgba(0,0,0,0.08);
+                padding: 20px;
+                background: #fbfbfb;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 220px;
+            }
+            .vehicle-img {
+                max-height: 180px;
+                width: 100%;
+                object-fit: contain;
+            }
+            .section-title {
+                font-weight: 700;
+                text-align: center;
+                margin-bottom: 14px;
+            }
+            .soft-divider {
+                border-top: 1px solid rgba(0,0,0,0.12);
+                margin: 18px 0;
+            }
+            .pill-btn {
+                border-radius: 999px;
+                padding: 10px 26px;
+                font-weight: 600;
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <nav class="navbar navbar-light bg-white px-4 shadow-sm mb-4">
+            <div class="d-flex align-items-center gap-2">
+                <img th:src="@{/img/logoCoche.jpg}" alt="Logo" height="40">
+                <strong>NOTHINGAN PRI S.A.</strong>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a th:href="@{/vehicles}" class="btn btn-outline-dark pill-btn">
+                    <i class="bi bi-arrow-left"></i> Tornar al llistat
+                </a>
+            </div>
+        </nav>
+
+        <div class="container pb-4">
+            <h1 class="text-center page-title mb-4">INFORMACIÓ DEL VEHICLE</h1>
+
+            <div class="row g-4 align-items-stretch">
+
+                <div class="col-lg-6">
+                    <div class="panel h-100">
+                        <div class="text-end mb-2">
+                            <span th:if="${vehicle.actiu}" class="badge bg-success">Actiu</span>
+                            <span th:unless="${vehicle.actiu}" class="badge bg-danger">Desactivat</span>
+                        </div>
+
+                        <div class="vehicle-img-box mb-3">
+                            <img th:src="@{/vehicles/{matricula}/foto(matricula=${vehicle.matricula}, v=${#dates.createNow().time})}"
+                                 class="vehicle-img"                                  
+                                 alt="Vehicle">
+                        </div>
+
+                        <div class="text-center">
+                            <div class="fw-bold fs-5" th:text="${vehicle.model}">Model</div>
+
+                            <div class="mt-2 text-start px-4">
+                                <div><span class="fw-semibold">Matrícula:</span> <span th:text="${vehicle.matricula}">XXXX</span></div>
+                                <div><span class="fw-semibold">Color:</span> <span th:text="${vehicle.color}">-</span></div>
+                                <div><span class="fw-semibold">Potència:</span> <span th:text="${vehicle.potencia}">0</span> cv</div>
+                                <div><span class="fw-semibold">Preu/dia:</span> <span th:text="${vehicle.preuDia}">0</span> €</div>
+                                <div><span class="fw-semibold">Localització:</span> 
+                                    <span th:text="${vehicle.localitzacio != null ? vehicle.localitzacio.ciutat + ' (' + vehicle.localitzacio.codiPostal + ')' : 'Sense localització'}"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="soft-divider"></div>
+
+                        <div class="d-flex justify-content-center gap-2">
+
+                            <a sec:authorize="hasAnyRole('ADMIN','AGENT')"
+                               th:if="${#authorization.expression('hasRole(''ADMIN'')') or (agentLocalitzacioId != null and agentLocalitzacioId == vehicle.localitzacio.codiPostal)}"
+                               th:href="@{/vehicles/{matricula}/editar(matricula=${vehicle.matricula})}"
+                               class="btn btn-warning btn-sm">
+                                <i class="bi bi-pencil me-1"></i>
+                                Modificar
+                            </a>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="panel h-100 d-flex flex-column">
+                        <div class="section-title">Resum del contracte</div>
+
+                        <div class="px-2 mb-auto">
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="fw-semibold">Km límit</span>
+                                <span th:text="${vehicle.kmLimit}">0</span>
+                            </div>
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="fw-semibold">Mín. dies lloguer</span>
+                                <span th:text="${vehicle.minDiesLloguer}">0</span>
+                            </div>
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="fw-semibold">Màx. dies lloguer</span>
+                                <span th:text="${vehicle.maxDiesLloguer}">0</span>
+                            </div>
+                            <div class="d-flex justify-content-between py-2">
+                                <span class="fw-semibold">Fiança Standard</span>
+                                <span class="fw-bold text-primary"><span th:text="${vehicle.fiansaStandard}">0</span> €</span>
+                            </div>  
+
+                            <div sec:authorize="hasAnyRole('ADMIN','AGENT')" class="mt-4 p-3 bg-light rounded border">
+                                <small class="text-uppercase text-muted fw-bold" style="font-size: 0.7rem;">Comentari Privat</small>
+                                <p class="mb-0 fst-italic" th:text="${vehicle.comentariPrivat != null and vehicle.comentariPrivat != '' ? vehicle.comentariPrivat : 'Sense comentaris.'}"></p>
+                            </div>
+                        </div>
+
+                        <div class="soft-divider"></div>
+
+                        <div sec:authorize="hasAnyRole('ADMIN','AGENT')"
+                             th:if="${#authorization.expression('hasRole(''ADMIN'')') or (agentLocalitzacioId != null and agentLocalitzacioId == vehicle.localitzacio.codiPostal)}">
+
+                            <div class="section-title text-danger">Zona de Gestió</div>
+
+                            <div class="d-grid gap-2">
+                                <form th:if="${vehicle.actiu}"
+                                      th:action="@{/vehicles/{mat}/desactivar(mat=${vehicle.matricula})}"
+                                      method="post" 
+                                      onsubmit="return confirm('Vols desactivar aquest vehicle? No es podrà reservar.');">
+                                    <button class="btn btn-warning w-100 pill-btn" type="submit">
+                                        <i class="bi bi-pause-circle me-1"></i>
+                                        Desactivar Vehicle
+                                    </button>
+
+                                </form>
+
+                                <form th:if="${!vehicle.actiu}"
+                                      th:action="@{/vehicles/{mat}/activar(mat=${vehicle.matricula})}"
+                                      method="post"
+                                      onsubmit="return confirm('Vols reactivar aquest vehicle?');">
+                                    <button class="btn btn-outline-success w-100 pill-btn" type="submit">
+                                        <i class="bi bi-play-circle"></i> Activar Vehicle
+                                    </button>
+                                </form>
+
+                                <form th:action="@{/vehicles/{matricula}/eliminar(matricula=${vehicle.matricula})}"
+                                      method="post"
+                                      onsubmit="return confirm('ATENCIÓ: Segur que vols eliminar aquest vehicle permanentment?');">
+                                    <button type="submit" class="btn btn-danger w-100 pill-btn mt-2">
+                                        <i class="bi bi-trash3-fill"></i> Eliminar
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="text-center text-muted mt-2" style="font-size: 0.8rem;">
+                                Accions limitades al propietari de la localització.
+                            </div>
+                        </div>
+
+                        <div sec:authorize="hasRole('AGENT')"
+                             th:unless="${agentLocalitzacioId != null and agentLocalitzacioId == vehicle.localitzacio.codiPostal}"
+                             class="alert alert-secondary text-center mt-3">
+                            <i class="bi bi-lock-fill"></i> No pots gestionar vehicles d'altres seus.
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <title>Dades usuari</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+              rel="stylesheet">
+    </head>
+
+    <body class="bg-light">
+
+        <div class="container mt-5">
+            <h2 class="mb-4">Dades del registre</h2>
+
+            <div class="card shadow">
+                <div class="card-body">
+
+                    <p><strong>Nom:</strong> <span th:text="${usuari.nom}"></span></p>
+                    <p><strong>Email:</strong> <span th:text="${usuari.email}"></span></p>
+                    <p><strong>Rol:</strong> <span th:text="${usuari.rol}"></span></p>
+                    <p><strong>Estat:</strong> <span th:text="${usuari.estatValidacio}"></span></p>
+
+                    <!-- SI ES CLIENT -->
+                    <div th:if="${usuari instanceof T(copernic.cat.gestiovehicles.model.Client)}"
+                         th:with="c=${usuari}">
+
+                        <hr>
+                        <p><strong>Cognoms:</strong> <span th:text="${c.cognoms}"></span></p>
+                        <p><strong>Nacionalitat:</strong> <span th:text="${c.nacionalitat}"></span></p>
+                        <p><strong>Telèfon:</strong> <span th:text="${c.telefon}"></span></p>
+                        <p><strong>DNI:</strong> <span th:text="${c.numeroIdentificacio}"></span></p>
+                        <p><strong>Caducitat DNI:</strong> <span th:text="${c.caducitatDocument}"></span></p>
+                        <p><strong>Llicència:</strong> <span th:text="${c.tipusLlicencia}"></span></p>
+                        <p><strong>Caducitat llicència:</strong> <span th:text="${c.caducitatLlicencia}"></span></p>
+                        <p><strong>Targeta:</strong> <span th:text="${c.numeroTargeta}"></span></p>
+                        <p><strong>Adreça:</strong> <span th:text="${c.adrecaDomicili}"></span></p>
+
+                        <hr>
+
+                        <h5>DNI</h5>
+                        <img th:src="@{/clients/image/{id}(id=${c.dniImageId})}"
+                             class="img-fluid mb-3"
+                             style="max-height:250px"
+                             alt="DNI">
+
+                        <h5>Llicència</h5>
+                        <img th:src="@{/clients/image/{id}(id=${c.llicenciaImageId})}"
+                             class="img-fluid"
+                             style="max-height:250px"
+                             alt="Llicència">
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex gap-2">
+
+                        <!-- SOLO SI ESTÁ PENDIENTE -->
+                        <div th:if="${usuari.estatValidacio.name() == 'PENDENT' or !usuari.enabled}" class="d-flex gap-2">
+
+                            <form th:action="@{/admin/validacions/{dni}/acceptar(dni=${usuari.dni})}" method="post">
+                                <button class="btn btn-success">Acceptar</button>
+                            </form>
+
+                            <form th:action="@{/admin/validacions/{dni}/rebutjar(dni=${usuari.dni})}"
+                                  method="post"
+                                  onsubmit="return confirm('Eliminar aquest usuari?');">
+                                <button class="btn btn-danger">Rebutjar</button>
+                            </form>
+
+                            <a th:href="${backUrl}" class="btn btn-outline-secondary">
+                                Tornar
+                            </a>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-3"
+                             th:if="${usuari.estatValidacio.name() != 'PENDENT' and usuari.enabled}">
+                            <a th:href="${backUrl}" class="btn btn-outline-secondary">
+                                Tornar
+                            </a>
+                        </div>
+
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </body>
+</html>

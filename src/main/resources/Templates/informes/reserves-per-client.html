@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <title>Informe reserves per client</title>
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+              rel="stylesheet">
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+              rel="stylesheet">
+    </head>
+
+    <body class="bg-light">
+
+        <div class="container mt-5">
+
+            <!-- CABECERA -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="mb-0">Informe reserves per client (històric)</h2>
+
+                <a sec:authorize="hasRole('AGENT')"
+                   th:href="@{/agent}"
+                   class="btn btn-outline-secondary mt-3">
+                    Tornar
+                </a>
+
+                <!-- ADMIN -->
+                <a sec:authorize="hasRole('ADMIN')"
+                   th:href="@{/admin}"
+                   class="btn btn-outline-secondary mt-3">
+                    Tornar
+                </a>
+            </div>
+
+            <!-- FILTRES -->
+            <form method="get"
+                  th:action="@{/informes/reserves-per-client}"
+                  class="row g-2 mb-3">
+
+                <div class="col-md-6">
+                    <select name="clientDni" class="form-select">
+                        <option value="" th:selected="${clientSeleccionat == ''}">
+                            -- Tots els clients --
+                        </option>
+
+                        <option th:each="c : ${clients}"
+                                th:value="${c.dni}"
+                                th:text="${c.nom + ' (' + c.dni + ')'}"
+                                th:selected="${clientSeleccionat == c.dni}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <button class="btn btn-primary w-100" type="submit">
+                        <i class="bi bi-search"></i> Filtrar
+                    </button>
+                </div>
+
+                <div class="col-md-3">
+                    <a th:href="@{/informes/reserves-per-client}"
+                       class="btn btn-outline-secondary w-100">
+                        Veure totes
+                    </a>
+                </div>
+            </form>
+
+            <!-- MENSAJE SIN RESULTADOS -->
+            <p th:if="${cercat and #lists.isEmpty(files)}"
+               class="text-danger mb-3">
+                No s'han trobat reserves amb aquests filtres.
+            </p>
+
+            <!-- TABLA -->
+            <div class="card shadow-sm">
+                <div class="card-body p-0">
+
+                    <table class="table table-hover mb-0">
+                        <thead class="table-secondary">
+                            <tr>
+                                <th>Data</th>
+                                <th>Vehicle</th>
+                                <th>Client</th>
+                                <th>Import</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr th:each="r : ${files}">
+                                <td th:text="${#temporals.format(r.data, 'dd/MM/yyyy')}"></td>
+                                <td th:text="${r.vehicle}"></td>
+                                <td th:text="${r.client}"></td>
+                                <td th:text="${#numbers.formatDecimal(r.importTotal, 1, 2)}"></td>
+                            </tr>
+
+                            <!-- SIN DATOS -->
+                            <tr th:if="${#lists.isEmpty(files)}">
+                                <td colspan="4"
+                                    class="text-center text-muted py-4">
+                                    No hi ha reserves per mostrar
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+
+            <!-- TOTALES -->
+            <div th:if="${!#lists.isEmpty(files)}"
+                 class="d-flex justify-content-between mt-3">
+                <div>
+                    <strong>Total reserves:</strong>
+                    <span th:text="${totalReserves}"></span>
+                </div>
+                <div>
+                    <strong>Import total:</strong>
+                    <span th:text="${#numbers.formatDecimal(totalImport, 1, 2)}"></span>
+                </div>
+            </div>
+
+        </div>
+
+    </body>
+</html>

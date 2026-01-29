@@ -19,7 +19,7 @@ public class VehicleFoto {
     private Long id;
 
     @Lob
-    @Column(name="image_data", columnDefinition = "LONGBLOB", nullable = false)
+    @Column(name = "image_data", columnDefinition = "LONGBLOB", nullable = false)
     private byte[] imageData;
 
     @Column(nullable = false)
@@ -28,6 +28,18 @@ public class VehicleFoto {
     @ManyToOne
     @JoinColumn(name = "vehicle_matricula", nullable = false)
     private Vehicle vehicle;
+
+    @ManyToOne
+    @JoinColumn(name = "incidencia_id")
+    private Incidencia incidencia;
+
+    public Incidencia getIncidencia() {
+        return incidencia;
+    }
+
+    public void setIncidencia(Incidencia incidencia) {
+        this.incidencia = incidencia;
+    }
 
     public Long getId() {
         return id;
@@ -57,4 +69,4 @@ public class VehicleFoto {
         this.vehicle = vehicle;
     }
 }
-
+ 

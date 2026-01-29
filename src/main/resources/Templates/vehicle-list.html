@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <head>
+        <meta charset="UTF-8">
+        <title>Llistat de Vehicles</title>
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+              rel="stylesheet">
+
+        <!-- Bootstrap Icons -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+              rel="stylesheet">
+    </head>
+
+    <body class="bg-light">
+
+        <!-- HEADER -->
+        <nav class="navbar navbar-light bg-white px-4 shadow-sm">
+            <div class="d-flex align-items-center">
+                <img th:src="@{/img/logoCoche.jpg}" alt="Logo" height="40" class="me-2">
+                <strong>NOTHINGAN PRI S.A.</strong>
+            </div>
+
+            <!-- LOGIN / REGISTRO (NO autenticado) -->
+            <div sec:authorize="!isAuthenticated()">
+                <a th:href="@{/vehicles/login}" class="btn btn-dark me-2">
+                    Iniciar sesión
+                </a>
+                <a th:href="@{/registre}" class="btn btn-outline-dark">
+                    Registrar-se
+                </a>
+            </div>
+
+            <!-- INFO USUARIO (autenticado) -->
+            <div sec:authorize="hasRole('CLIENT')" class="dropdown">
+                <button class="btn btn-outline-dark dropdown-toggle"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false">
+                    <i class="bi bi-person-circle me-1"></i>
+                    <span sec:authentication="name"></span>
+                </button>
+
+                <ul class="dropdown-menu dropdown-menu-end shadow">
+                    <li class="dropdown-header text-muted">
+                        <strong sec:authentication="name"></strong>
+                    </li>
+
+                    <li>
+                        <span class="dropdown-item-text">
+                            Rol:
+                            <span sec:authorize="hasRole('ADMIN')">Administrador</span>
+                            <span sec:authorize="hasRole('AGENT')">Agent</span>
+                            <span sec:authorize="hasRole('CLIENT')">Client</span>
+                        </span>
+                    </li>
+
+                    <li><hr class="dropdown-divider"></li>
+
+                    <li>
+                        <a th:href="@{/perfil}" class="dropdown-item">
+                            <i class="bi bi-gear me-2"></i> El meu perfil
+                        </a>
+                    </li>
+
+                    <li><hr class="dropdown-divider"></li>
+
+                    <li>
+                        <form th:action="@{/vehicles/logout}" method="post">
+                            <button class="dropdown-item text-danger" type="submit">
+                                Tancar sessió
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+            
+            <div sec:authorize="hasAnyRole('ADMIN','AGENT')" class="d-flex align-items-center">
+    <span class="me-3 text-muted small" sec:authentication="name"></span>
+    </div>
+            
+        </nav>
+        <div class="container mt-3">
+
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div th:if="${ok}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <span th:text="${ok}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+        </div>
+
+        <!-- FILTRES -->
+        <form th:action="@{/vehicles}" method="get" class="bg-secondary bg-opacity-25 p-3 rounded d-flex gap-2 justify-content-center">
+            <input type="text" class="form-control w-25" name="modelFiltre"
+                   placeholder="Filtrar per nom vehicle" th:value="${param.modelFiltre}">
+
+            <input type="number" class="form-control w-25" name="preuMax"
+                   placeholder="Filtrar per preu màxim" th:value="${param.preuMax}">
+
+
+            <select class="form-select w-25" name="localitzacio">
+                <option value="">Filtrar per localització</option>
+                <option th:each="loc : ${localitzacions}"
+                        th:value="${loc.codiPostal}"
+                        th:text="${loc.ciutat + ' (' + loc.codiPostal + ')'}"
+                        th:selected="${param.localitzacio == loc.codiPostal}">
+                </option>
+            </select>
+
+            <button class="btn btn-dark" type="submit">Cercar</button>
+        </form>
+
+
+        <!-- BOTONES SUPERIORES -->
+        <div class="container mt-4 d-flex justify-content-between align-items-center">
+            <div class="d-flex gap-2">
+                <!-- TODOS los autenticados -->
+                <a sec:authorize="hasRole('AGENT')"
+                   th:href="@{/agent}"
+                   class="btn btn-outline-secondary mt-3">
+                    Tornar
+                </a>
+
+                <!-- ADMIN -->
+                <a sec:authorize="hasRole('ADMIN')"
+                   th:href="@{/admin}"
+                   class="btn btn-outline-secondary mt-3">
+                    Tornar
+                </a>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a sec:authorize="isAuthenticated()"
+                   th:href="@{/reserves/consultar}"
+                   class="btn btn-outline-primary">
+                    <i class="bi bi-eye"></i>
+                    Les meves reserves
+                </a>
+
+                <!-- ADMIN + AGENT -->
+                <a sec:authorize="hasAnyRole('ADMIN','AGENT')"
+                   th:href="@{/vehicles/nou}"
+                   class="btn btn-success">
+                    Nou vehicle
+                </a>
+            </div>
+        </div>
+
+        <!-- GRID DE VEHICLES -->
+        <div class="container mt-4">
+            <div class="row g-4">
+
+                <div class="col-md-4" th:each="vehicle : ${vehicles}">
+                    <div class="card shadow-sm h-100">
+
+                        <img th:src="@{/vehicles/{matricula}/foto(matricula=${vehicle.matricula}, v=${#dates.createNow().time})}"
+                             class="card-img-top"
+                             style="height: 200px; object-fit: cover;"
+                             alt="Vehicle">
+
+                        <div class="card-body text-center">
+                            <h5 th:text="${vehicle.model}">Model</h5>
+
+                            <p class="fw-bold">
+                                Preu/Dia: <span th:text="${vehicle.preuDia}">0</span> €
+                            </p>
+
+                            <p class="text-muted">
+                                Matrícula: <span th:text="${vehicle.matricula}"></span>
+                            </p>
+
+                            <a class="btn btn-outline-primary btn-sm"
+                               th:href="@{/vehicles/{matricula}(matricula=${vehicle.matricula})}">
+                                <i class="bi bi-eye"></i>
+                                Informació vehicle
+                            </a>
+
+                            <!-- Reservar SOLO CLIENT y SOLO si está activo -->
+                            <a 
+                                th:if="${vehicle.actiu}"
+                                th:href="@{/reserves/alta}"
+                                class="btn btn-outline-success btn-sm">
+                                Fer una reserva
+                            </a>
+
+                            <span th:if="${!vehicle.actiu}"
+                                  class="badge bg-danger mt-2">
+                                Vehicle desactivat
+                            </span>
+
+                            <!-- ACTIVAR / DESACTIVAR SOLO ADMIN -->
+                            <div class="d-flex gap-2 justify-content-center mt-2"
+                                 sec:authorize="hasAnyRole('ADMIN','AGENT')"
+                                 th:if="${#authorization.expression('hasRole(''ADMIN'')') or (agentLocalitzacioId != null and agentLocalitzacioId == vehicle.localitzacio.codiPostal)}">
+
+                                <form th:if="${!vehicle.actiu}"
+                                      th:action="@{/vehicles/{mat}/activar(mat=${vehicle.matricula})}"
+                                      method="post"
+                                      onsubmit="return confirm('Vols activar aquest vehicle?');">
+                                    <button class="btn btn-success btn-sm" type="submit">Activar</button>
+                                </form>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Bootstrap JS -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    </body>
+</html>

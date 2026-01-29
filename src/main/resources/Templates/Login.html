@@ -34,11 +34,13 @@
         <div class="container login-container">
             <div class="card login-card p-4 shadow">
                 <h2 class="login-title text-center mb-4">Inici de Sessió</h2>
-
+                <div th:if="${param.pending}" class="alert alert-warning mt-3">
+                    El teu compte està pendent de validació per un administrador.
+                </div>
                 <form th:action="@{/vehicles/login}" method="post">
                     <div class="mb-4">
                         <label for="email" class="form-label">Email</label>
-                        <input type="text" 
+                        <input type="email" 
                                id="email"
                                name="email" 
                                class="form-control form-control-lg" 
@@ -60,8 +62,12 @@
                         <button type="submit" class="btn btn-primary btn-login">Entrar</button>
                     </div>
 
-                    <div th:if="${error}" class="alert alert-danger mt-3 mb-0" role="alert">
-                        <p class="mb-0" th:text="${error}"></p>
+                    <div th:if="${param.errorEmail}" class="alert alert-danger mt-3 mb-0">
+                        Format d’email incorrecte.
+                    </div>
+
+                    <div th:if="${param.error}" class="alert alert-danger mt-3 mb-0">
+                        Credencials incorrectes.
                     </div>
                 </form>
             </div>

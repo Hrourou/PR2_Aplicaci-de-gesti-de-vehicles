@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Admin</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <div class="card shadow-sm p-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+            <h2 class="mb-0">Dashboard Admin</h2>
+            
+            <div class="dropdown">
+                <button class="btn btn-outline-dark dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-person-circle me-1"></i>
+                    <span sec:authentication="name"></span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow border-primary">
+                    <li class="dropdown-header">Control Total</li>
+                    <li>
+                        <a th:href="@{/perfil}" class="dropdown-item">
+                            <i class="bi bi-shield-lock me-2"></i> El meu perfil
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form th:action="@{/vehicles/logout}" method="post">
+                            <button class="dropdown-item text-danger" type="submit">
+                                <i class="bi bi-power me-2"></i> Tancar sessió
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="list-group mb-4">
+            <a th:href="@{/agents/llista}" class="list-group-item list-group-item-action">
+                <i class="bi bi-person-badge me-2"></i> Gestió d'agents
+            </a>
+            <a th:href="@{/admin/validacions/pendents}" class="list-group-item list-group-item-action">
+                <i class="bi bi-person-check me-2"></i> Gestió de clients (Pendents)
+            </a>
+            <a th:href="@{/vehicles}" class="list-group-item list-group-item-action">
+                <i class="bi bi-car-front-fill me-2"></i> Gestió de vehicles
+            </a>
+            <a th:href="@{/reserves/agent}" class="list-group-item list-group-item-action">
+                <i class="bi bi-calendar-event me-2"></i> Gestió de reserves
+            </a>
+            <a th:href="@{/localitzacions}" class="list-group-item list-group-item-action">
+                <i class="bi bi-geo-alt me-2"></i> Gestió de localitzacions
+            </a>
+            <a th:href="@{/incidencies/list}" class="list-group-item list-group-item-action">
+                <i class="bi bi-clipboard-data me-2"></i> Gestió d'incidències
+            </a>
+            <a th:href="@{/informes/incidencies}" class="list-group-item list-group-item-action border-top mt-2">
+                <i class="bi bi-bar-chart-line me-2"></i> Informe incidencies
+            </a>
+            <a th:href="@{/informes/reserves-per-client}" class="list-group-item list-group-item-action">
+                <i class="bi bi-pie-chart me-2"></i> Informe reserves
+            </a>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+

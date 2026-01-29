@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <title>Usuaris pendents</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+              rel="stylesheet">
+    </head>
+
+    <body class="bg-light">
+
+        <div class="container mt-5">
+            <h2 class="mb-4">Usuaris pendents de validació</h2>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <a th:href="@{/admin/validacions/usuaris}" class="btn btn-outline-primary">
+                    Llista Usuaris
+                </a>
+
+                <a sec:authorize="hasRole('AGENT')"
+                   th:href="@{/agent}"
+                   class="btn btn-outline-secondary mt-3">
+                    Tornar
+                </a>
+
+                <!-- ADMIN -->
+                <a sec:authorize="hasRole('ADMIN')"
+                   th:href="@{/admin}"
+                   class="btn btn-outline-secondary mt-3">
+                    Tornar
+                </a>
+                
+            </div>
+
+            <table class="table table-striped shadow-sm">
+                <thead class="table-secondary">
+                    <tr>
+                        <th>Nom</th>
+                        <th>Email</th>
+                        <th>Rol</th>
+                        <th>Accions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="u : ${usuaris}">
+                        <td th:text="${u.nom}"></td>
+                        <td th:text="${u.email}"></td>
+                        <td th:text="${u.rol}"></td>
+                        <td class="d-flex gap-2">
+                            <a th:href="@{/admin/validacions/{dni}/detall(dni=${u.dni})}"
+                               class="btn btn-outline-primary btn-sm">
+                                Dades
+                            </a>
+
+                            <form th:action="@{/admin/validacions/{dni}/acceptar(dni=${u.dni})}"
+                                  method="post">
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    Acceptar
+                                </button>
+                            </form>
+
+                            <form th:action="@{/admin/validacions/{dni}/rebutjar(dni=${u.dni})}"
+                                  method="post"
+                                  onsubmit="return confirm('Segur que vols rebutjar i eliminar aquest usuari?');">
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    Rebutjar
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- AGENT -->
+
+        </div>
+
+    </body>
+</html>
+
+

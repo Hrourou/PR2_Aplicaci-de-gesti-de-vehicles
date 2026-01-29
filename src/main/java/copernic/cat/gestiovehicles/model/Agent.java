@@ -6,16 +6,38 @@ import jakarta.persistence.*;
 @Table(name = "agents")
 public class Agent extends Usuaris {
 
-    @Column(nullable = false)
-    private String oficina;
+    private String cognom;
+    private String adreca;
+
+    @Column(unique = true, nullable = false)
+    private String email;
+
+    @OneToOne(mappedBy = "agentAssignat")
+    private Localitzacio localitzacio;
 
     public Agent() {}
 
-    public String getOficina() {
-        return oficina;
+    public String getCognom() {
+        return cognom;
     }
 
-    public void setOficina(String oficina) {
-        this.oficina = oficina;
+    public void setCognom(String cognom) {
+        this.cognom = cognom;
+    }
+
+    public String getAdreca() {
+        return adreca;
+    }
+
+    public void setAdreca(String adreca) {
+        this.adreca = adreca;
+    }
+
+    public Localitzacio getLocalitzacio() {
+        return localitzacio;
+    }
+
+    public void setLocalitzacio(Localitzacio localitzacio) {
+        this.localitzacio = localitzacio;
     }
 }

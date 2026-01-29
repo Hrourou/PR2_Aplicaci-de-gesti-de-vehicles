@@ -1,42 +1,30 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package copernic.cat.gestiovehicles.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import copernic.cat.gestiovehicles.model.Incidencia;
-import copernic.cat.gestiovehicles.model.Vehicle;
-import copernic.cat.gestiovehicles.repository.IncidenciaRepository;
-import copernic.cat.gestiovehicles.repository.VehicleRepository;
-import java.util.List;
 /**
  *
- * @author Achraf
+ * @author bharr
  */
+import copernic.cat.gestiovehicles.model.EstatIncidencia;
+import copernic.cat.gestiovehicles.model.Incidencia;
+import org.springframework.web.multipart.MultipartFile;
+import java.util.List;
+
+public interface IncidenciaService {
+
+    Incidencia abrirIncidencia(Incidencia incidencia, List<MultipartFile> files) throws Exception;
+
+  
+    Incidencia tancarIncidencia(Long idIncidencia);
 
 
-@Service
-public class IncidenciaService {
+    Incidencia modificarIncidencia(Long incidenciaId, Incidencia dadesNovas, List<MultipartFile> files) throws Exception;
+// en IncidenciaService.java
 
-    @Autowired
-    private IncidenciaRepository incidenciaRepository;
+    void eliminarFotoDeIncidencia(Long incidenciaId, Long fotoId);
+    
+     List<Incidencia> filtrarIncidencies(String matricula,
+                                         String localitzacioCodiPostal,
+                                         String dniClient,
+                                         EstatIncidencia estat);
 
-    @Autowired
-    private VehicleRepository vehicleRepository;
-
-    public Incidencia altaIncidencia(Incidencia incidencia) {
-        return incidenciaRepository.save(incidencia);
-    }
-
-    // Traer todos los vehículos para el formulario
-    public List<Vehicle> getAllVehicles() {
-        return vehicleRepository.findAll();
-    }
-
-    // Tipos de incidencias
-    public List<String> getTipusIncidencies() {
-        return List.of("Mecànica", "Elèctrica", "Cosmètica", "Altres");
-    }
 }

@@ -1,8 +1,14 @@
 package copernic.cat.gestiovehicles.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,33 +18,89 @@ public class Vehicle {
 
     @Id
     @Column(length = 10, nullable = false)
-    @Size(max = 10, message = "La matrícula no pot tenir més de 10 caràcters")
-    @NotBlank(message = "La matrícula es obligatoria")
-    private String matricula; // PK
+    @Size(max = 10)
+    @NotBlank(message = "La matrícula és obligatòria")
+    private String matricula;
 
-    // Datos comerciales
-    private String tipus;
-    private String motor;
-    private int potencia;
+    @Size(max = 50, message = "Màxim 50 caràcters")
+    @NotBlank(message = "El model és obligatori")
+    @Column(name = "model", nullable = false)
+    private String model;
+
+    @NotNull(message = "La potència és obligatòria")
+    @Min(value = 1, message = "La potència ha de ser com a mínim 1")
+    @Max(value = 2000, message = "La potència és massa alta")
+    private Integer potencia;
+
+    @Size(max = 30, message = "Màxim 30 caràcters")
+    @NotBlank(message = "El color és obligatori")
     private String color;
-    private double preuHora;
-    private int kmLimit;
-    private int minDiesLloguer;
-    private int maxDiesLloguer;
-    private double fiansaStandard;
 
-    // Documentos simples (si quieres seguir usando rutas)
+    @NotNull(message = "El preu per dia és obligatori")
+    @PositiveOrZero(message = "El preu per dia no pot ser negatiu")
+    @Digits(integer = 4, fraction = 2, message = "Format incorrecte (ex: 20.50)")
+    @Column(name = "preu_dia", precision = 6, scale = 2, nullable = false)
+    private BigDecimal preuDia;
+
+    @NotNull(message = "El límit de km és obligatori")
+    @PositiveOrZero(message = "El límit de km no pot ser negatiu")
+    @Max(value = 10000, message = "El límit de km és massa alt")
+    private Integer kmLimit;
+
+    @NotNull(message = "El mínim de dies és obligatori")
+    @Min(value = 1, message = "El mínim de dies ha de ser com a mínim 1")
+    @Max(value = 364, message = "El mínim de dies ha de ser com a màxim 364")
+    private Integer minDiesLloguer;
+
+    @NotNull(message = "El màxim de dies és obligatori")
+    @Min(value = 1, message = "El màxim de dies ha de ser com a mínim 1")
+    @Max(value = 365, message = "Massa dies màxims")
+    private Integer maxDiesLloguer;
+
+    @NotNull(message = "La fiança és obligatòria")
+    @PositiveOrZero(message = "La fiança no pot ser negativa")
+    @Digits(integer = 5, fraction = 2, message = "Format incorrecte (ex: 200.00)")
+    @Column(name = "fiansa_standard", precision = 7, scale = 2, nullable = false)
+    private BigDecimal fiansaStandard;
+
+    @ManyToOne
+    @JoinColumn(name = "localitzacio_codi_postal", referencedColumnName = "codi_postal", nullable = false)
+    private Localitzacio localitzacio;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TipusVehicle tipus;
+
     @ElementCollection
-    @CollectionTable(name = "vehicle_documents", joinColumns = @JoinColumn(name = "vehicle_matricula"))
+    @CollectionTable(
+            name = "vehicle_documents",
+            joinColumns = @JoinColumn(name = "vehicle_matricula")
+    )
     @Column(name = "document_path")
     private List<String> documents = new ArrayList<>();
 
     @Column(columnDefinition = "TEXT")
     private String comentariPrivat;
 
-    // Relación con Reserva
     @OneToMany(mappedBy = "vehicle", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Reserva> reserves = new ArrayList<>();
+
+    @OneToMany(mappedBy = "vehicle", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<VehicleFoto> fotos = new ArrayList<>();
+
+    @Column(name = "disponible", nullable = false)
+    private boolean disponible = true;
+
+    @Column(nullable = false)
+    private boolean actiu = true;
+
+    public boolean isDisponible() {
+        return disponible;
+    }
+
+    public void setDisponible(boolean disponible) {
+        this.disponible = disponible;
+    }
 
     public Vehicle() {
     }
@@ -52,27 +114,27 @@ public class Vehicle {
         this.matricula = matricula;
     }
 
-    public String getTipus() {
+    public String getModel() {
+        return model;
+    }
+
+    public void setModel(String model) {
+        this.model = model;
+    }
+
+    public TipusVehicle getTipus() {
         return tipus;
     }
 
-    public void setTipus(String tipus) {
+    public void setTipus(TipusVehicle tipus) {
         this.tipus = tipus;
     }
 
-    public String getMotor() {
-        return motor;
-    }
-
-    public void setMotor(String motor) {
-        this.motor = motor;
-    }
-
-    public int getPotencia() {
+    public Integer getPotencia() {
         return potencia;
     }
 
-    public void setPotencia(int potencia) {
+    public void setPotencia(Integer potencia) {
         this.potencia = potencia;
     }
 
@@ -84,43 +146,43 @@ public class Vehicle {
         this.color = color;
     }
 
-    public double getPreuHora() {
-        return preuHora;
+    public BigDecimal getPreuDia() {
+        return preuDia;
     }
 
-    public void setPreuHora(double preuHora) {
-        this.preuHora = preuHora;
+    public void setPreuDia(BigDecimal preuDia) {
+        this.preuDia = preuDia;
     }
 
-    public int getKmLimit() {
+    public Integer getKmLimit() {
         return kmLimit;
     }
 
-    public void setKmLimit(int kmLimit) {
+    public void setKmLimit(Integer kmLimit) {
         this.kmLimit = kmLimit;
     }
 
-    public int getMinDiesLloguer() {
+    public Integer getMinDiesLloguer() {
         return minDiesLloguer;
     }
 
-    public void setMinDiesLloguer(int minDiesLloguer) {
+    public void setMinDiesLloguer(Integer minDiesLloguer) {
         this.minDiesLloguer = minDiesLloguer;
     }
 
-    public int getMaxDiesLloguer() {
+    public Integer getMaxDiesLloguer() {
         return maxDiesLloguer;
     }
 
-    public void setMaxDiesLloguer(int maxDiesLloguer) {
+    public void setMaxDiesLloguer(Integer maxDiesLloguer) {
         this.maxDiesLloguer = maxDiesLloguer;
     }
 
-    public double getFiansaStandard() {
+    public BigDecimal getFiansaStandard() {
         return fiansaStandard;
     }
 
-    public void setFiansaStandard(double fiansaStandard) {
+    public void setFiansaStandard(BigDecimal fiansaStandard) {
         this.fiansaStandard = fiansaStandard;
     }
 
@@ -147,4 +209,29 @@ public class Vehicle {
     public void setReserves(List<Reserva> reserves) {
         this.reserves = reserves;
     }
+
+    public List<VehicleFoto> getFotos() {
+        return fotos;
+    }
+
+    public void setFotos(List<VehicleFoto> fotos) {
+        this.fotos = fotos;
+    }
+
+    public Localitzacio getLocalitzacio() {
+        return localitzacio;
+    }
+
+    public void setLocalitzacio(Localitzacio localitzacio) {
+        this.localitzacio = localitzacio;
+    }
+
+    public boolean isActiu() {
+        return actiu;
+    }
+
+    public void setActiu(boolean actiu) {
+        this.actiu = actiu;
+    }
+
 }
