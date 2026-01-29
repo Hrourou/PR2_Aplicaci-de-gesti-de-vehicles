@@ -16,13 +16,27 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
         <div class="container mt-5">
             <h2 class="mb-4">Usuaris pendents de validació</h2>
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <a th:href="@{/admin/validacions/usuaris}" class="btn btn-primary">
+                <a th:href="@{/admin/validacions/usuaris}" class="btn btn-outline-primary">
                     Llista Usuaris
                 </a>
+
+                <a sec:authorize="hasRole('AGENT')"
+                   th:href="@{/agent}"
+                   class="btn btn-outline-secondary mt-3">
+                    Tornar
+                </a>
+
+                <!-- ADMIN -->
+                <a sec:authorize="hasRole('ADMIN')"
+                   th:href="@{/admin}"
+                   class="btn btn-outline-secondary mt-3">
+                    Tornar
+                </a>
+                
             </div>
 
-            <table class="table table-striped shadow">
-                <thead class="table-dark">
+            <table class="table table-striped shadow-sm">
+                <thead class="table-secondary">
                     <tr>
                         <th>Nom</th>
                         <th>Email</th>
@@ -37,7 +51,7 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                         <td th:text="${u.rol}"></td>
                         <td class="d-flex gap-2">
                             <a th:href="@{/admin/validacions/{dni}/detall(dni=${u.dni})}"
-                               class="btn btn-info btn-sm">
+                               class="btn btn-outline-primary btn-sm">
                                 Dades
                             </a>
 
@@ -60,7 +74,8 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                 </tbody>
             </table>
 
-            <a th:href="@{/vehicles}" class="btn btn-secondary mt-3">Tornar</a>
+            <!-- AGENT -->
+
         </div>
 
     </body>

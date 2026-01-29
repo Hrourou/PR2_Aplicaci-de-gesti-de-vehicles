@@ -41,6 +41,7 @@ public class SecurityConfig {
                         "/agents/**",
                         "/reserves/agent",
                         "/incidencies/**",
+                        "/vehicles/nou",
                         "/admin/validacions/usuaris",
                         "/admin/clients/**"
                 ).hasAnyRole("ADMIN", "AGENT")

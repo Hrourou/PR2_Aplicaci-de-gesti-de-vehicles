@@ -100,40 +100,33 @@
         <div class="container mt-4 d-flex justify-content-between align-items-center">
             <div class="d-flex gap-2">
                 <!-- TODOS los autenticados -->
-                <a sec:authorize="isAuthenticated()"
-                   th:href="@{/reserves/consultar}"
-                   class="btn btn-outline-primary">
-                    Les meves reserves
+                <a sec:authorize="hasRole('AGENT')"
+                   th:href="@{/agent}"
+                   class="btn btn-outline-secondary mt-3">
+                    Tornar
+                </a>
+
+                <!-- ADMIN -->
+                <a sec:authorize="hasRole('ADMIN')"
+                   th:href="@{/admin}"
+                   class="btn btn-outline-secondary mt-3">
+                    Tornar
                 </a>
             </div>
 
             <div class="d-flex gap-2">
-                <!-- SOLO ADMIN -->
-                <a sec:authorize="hasRole('ADMIN')"
-                   th:href="@{/localitzacions}"
+                <a sec:authorize="isAuthenticated()"
+                   th:href="@{/reserves/consultar}"
                    class="btn btn-outline-primary">
-                    Llista localitzacions
+                    <i class="bi bi-eye"></i>
+                    Les meves reserves
                 </a>
 
                 <!-- ADMIN + AGENT -->
                 <a sec:authorize="hasAnyRole('ADMIN','AGENT')"
                    th:href="@{/vehicles/nou}"
-                   class="btn btn-primary">
+                   class="btn btn-success">
                     Nou vehicle
-                </a>
-
-                <!-- SOLO ADMIN -->
-                <a sec:authorize="hasRole('ADMIN')"
-                   th:href="@{/agents/llista}"
-                   class="btn btn-info ms-2">
-                    Agents
-                </a>
-
-                <!-- ADMIN + AGENT -->
-                <a sec:authorize="hasAnyRole('ADMIN','AGENT')"
-                   th:href="@{/admin/validacions/pendents}"
-                   class="btn btn-warning">
-                    Usuaris
                 </a>
             </div>
         </div>
@@ -163,6 +156,7 @@
 
                             <a class="btn btn-outline-primary btn-sm"
                                th:href="@{/vehicles/{matricula}(matricula=${vehicle.matricula})}">
+                                <i class="bi bi-eye"></i>
                                 Informació vehicle
                             </a>
 
@@ -183,13 +177,6 @@
                             <div class="d-flex gap-2 justify-content-center mt-2"
                                  sec:authorize="hasAnyRole('ADMIN','AGENT')"
                                  th:if="${#authorization.expression('hasRole(''ADMIN'')') or (agentLocalitzacioId != null and agentLocalitzacioId == vehicle.localitzacio.codiPostal)}">
-
-                                <form th:if="${vehicle.actiu}"
-                                      th:action="@{/vehicles/{mat}/desactivar(mat=${vehicle.matricula})}"
-                                      method="post"
-                                      onsubmit="return confirm('Vols desactivar aquest vehicle?');">
-                                    <button class="btn btn-danger btn-sm" type="submit">Desactivar</button>
-                                </form>
 
                                 <form th:if="${!vehicle.actiu}"
                                       th:action="@{/vehicles/{mat}/activar(mat=${vehicle.matricula})}"
