@@ -13,8 +13,8 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
         <div class="container mt-5">
             <h2 class="mb-3">Resultats cerca</h2>
             <a th:href="@{/reserves/agent}" class="btn btn-outline-secondary">
-                    Tornar
-                </a>
+                Tornar
+            </a>
 
             <div th:if="${#lists.isEmpty(reserves)}" class="alert alert-warning">
                 No s'han trobat reserves amb aquests filtres.
@@ -45,19 +45,49 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this temp
                                 </td>
                                 <td th:text="${r.estat}"></td>
                                 <td class="text-end">
-                                    <!-- Lliurar SOLO si ACTIVA -->
-                                    <a th:if="${r.estat.name() == 'ACTIVA'}"
+
+                                    <!-- LLIURAR -->
+                                    <a th:if="${r.estat.name() == 'ACTIVA' and
+                                       #authorization.expression(
+                                       'hasRole(''ADMIN'') or @vehicleSecurity.reservaEsDeLaSevaLocalitzacio(authentication, ' + r.id + ')'
+                                       )}"
                                        th:href="@{/agents/reserves/{id}/lliurar(id=${r.id})}"
                                        class="btn btn-success btn-sm">
                                         Lliurar
                                     </a>
 
-                                    <!-- Retornar SOLO si LLIURADA -->
-                                    <a th:if="${r.estat.name() == 'LLIURADA'}"
+                                    <span th:if="${r.estat.name() == 'ACTIVA' and
+                                          !#authorization.expression(
+                                          'hasRole(''ADMIN'') or @vehicleSecurity.reservaEsDeLaSevaLocalitzacio(authentication, ' + r.id + ')'
+                                          )}"
+                                          class="badge bg-warning text-dark">
+                                        No és de la teva localització
+                                    </span>
+
+                                    <!-- RETORNAR -->
+                                    <a th:if="${r.estat.name() == 'LLIURADA' and
+                                       #authorization.expression(
+                                       'hasRole(''ADMIN'') or @vehicleSecurity.reservaEsDeLaSevaLocalitzacio(authentication, ' + r.id + ')'
+                                       )}"
                                        th:href="@{/agents/reserves/{id}/retornar(id=${r.id})}"
                                        class="btn btn-primary btn-sm">
                                         Retornar
                                     </a>
+
+                                    <span th:if="${r.estat.name() == 'LLIURADA' and
+                                          !#authorization.expression(
+                                          'hasRole(''ADMIN'') or @vehicleSecurity.reservaEsDeLaSevaLocalitzacio(authentication, ' + r.id + ')'
+                                          )}"
+                                          class="badge bg-warning text-dark">
+                                        No és de la teva localització
+                                    </span>
+
+                                    <!-- Estado no válido -->
+                                    <span th:if="${r.estat.name() != 'ACTIVA' and r.estat.name() != 'LLIURADA'}"
+                                          class="badge bg-secondary">
+                                        Acció no disponible
+                                    </span>
+
                                 </td>
 
                             </tr>

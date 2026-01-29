@@ -1,84 +1,98 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Resultats retorn</title>
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-</head>
+    <head>
+        <meta charset="UTF-8">
+        <title>Resultats retorn</title>
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    </head>
 
-<body class="bg-light">
+    <body class="bg-light">
 
-<div class="container mt-5">
+        <div class="container mt-5">
 
-    <h2 class="mb-3">Resultats de la cerca (Retorn)</h2>
+            <h2 class="mb-3">Resultats de la cerca (Retorn)</h2>
 
-    <a th:href="@{/agents/retorn}"
-       class="btn btn-outline-secondary">
-        Tornar
-    </a>
+            <a th:href="@{/agents/retorn}"
+               class="btn btn-outline-secondary">
+                Tornar
+            </a>
 
-    <!-- SIN RESULTADOS -->
-    <div th:if="${#lists.isEmpty(reserves)}"
-         class="alert alert-warning mt-3">
-        No s'han trobat reserves amb aquests filtres.
-    </div>
+            <!-- SIN RESULTADOS -->
+            <div th:if="${#lists.isEmpty(reserves)}"
+                 class="alert alert-warning mt-3">
+                No s'han trobat reserves amb aquests filtres.
+            </div>
 
-    <!-- RESULTADOS -->
-    <div th:if="${!#lists.isEmpty(reserves)}"
-         class="card shadow mt-3">
-        <div class="card-body">
+            <!-- RESULTADOS -->
+            <div th:if="${!#lists.isEmpty(reserves)}"
+                 class="card shadow mt-3">
+                <div class="card-body">
 
-            <table class="table align-middle">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Client</th>
-                        <th>Vehicle</th>
-                        <th>Dates</th>
-                        <th>Estat</th>
-                        <th></th>
-                    </tr>
-                </thead>
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Client</th>
+                                <th>Vehicle</th>
+                                <th>Dates</th>
+                                <th>Estat</th>
+                                <th></th>
+                            </tr>
+                        </thead>
 
-                <tbody>
-                    <tr th:each="r : ${reserves}">
-                        <td th:text="${r.id}"></td>
-                        <td th:text="${r.client.email}"></td>
-                        <td th:text="${r.vehicle.matricula}"></td>
+                        <tbody>
+                            <tr th:each="r : ${reserves}">
+                                <td th:text="${r.id}"></td>
+                                <td th:text="${r.client.email}"></td>
+                                <td th:text="${r.vehicle.matricula}"></td>
 
-                        <td>
-                            <span th:text="${r.dataInici}"></span>
-                            →
-                            <span th:text="${r.dataFi}"></span>
-                        </td>
+                                <td>
+                                    <span th:text="${r.dataInici}"></span>
+                                    →
+                                    <span th:text="${r.dataFi}"></span>
+                                </td>
 
-                        <td th:text="${r.estat}"></td>
+                                <td th:text="${r.estat}"></td>
 
-                        <td class="text-end">
-                            <!-- Retornar SOLO si LLIURADA -->
-                            <a th:if="${r.estat.name() == 'LLIURADA'}"
-                               th:href="@{/agents/reserves/{id}/retornar(id=${r.id})}"
-                               class="btn btn-primary btn-sm">
-                                Retornar
-                            </a>
+                                <td class="text-end">
 
-                            <!-- Si no es LLIURADA -->
-                            <button th:if="${r.estat.name() != 'LLIURADA'}"
-                                    class="btn btn-secondary btn-sm"
-                                    disabled>
-                                No es pot retornar
-                            </button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+                                    <!-- Puede retornar: ADMIN o agent de la misma localización Y estado LLIURADA -->
+                                    <a th:if="${r.estat.name() == 'LLIURADA' and
+                                       #authorization.expression(
+                                       'hasRole(''ADMIN'') or @vehicleSecurity.reservaEsDeLaSevaLocalitzacio(authentication, ' + r.id + ')'
+                                       )}"
+                                       th:href="@{/agents/reserves/{id}/retornar(id=${r.id})}"
+                                       class="btn btn-primary btn-sm">
+                                        Retornar
+                                    </a>
+
+                                    <!-- Estado NO válido -->
+                                    <span th:if="${r.estat.name() != 'LLIURADA'}"
+                                          class="badge bg-secondary">
+                                        No es pot retornar
+                                    </span>
+
+                                    <!-- Estado OK pero localización incorrecta -->
+                                    <span th:if="${r.estat.name() == 'LLIURADA' and
+                                          !#authorization.expression(
+                                          'hasRole(''ADMIN'') or @vehicleSecurity.reservaEsDeLaSevaLocalitzacio(authentication, ' + r.id + ')'
+                                          )}"
+                                          class="badge bg-warning text-dark">
+                                        No és de la teva localització
+                                    </span>
+
+                                </td>
+
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
 
         </div>
-    </div>
 
-</div>
-
-</body>
+    </body>
 </html>
 

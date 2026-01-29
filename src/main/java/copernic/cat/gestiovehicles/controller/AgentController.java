@@ -232,6 +232,7 @@ public class AgentController {
     }
 
     @GetMapping("/reserves/{id}/lliurar")
+    @PreAuthorize("hasRole('ADMIN') or @vehicleSecurity.reservaEsDeLaSevaLocalitzacio(authentication, #id)")
     public String formLliurar(@PathVariable Long id, Model model) {
         Reserva r = reservaRepository.findById(id).orElseThrow();
 
@@ -246,6 +247,7 @@ public class AgentController {
     }
 
     @PostMapping("/reserves/{id}/lliurar")
+    @PreAuthorize("hasRole('ADMIN') or @vehicleSecurity.reservaEsDeLaSevaLocalitzacio(authentication, #id)")
     public String guardarLliurament(
             @PathVariable Long id,
             @Valid @ModelAttribute("dto") LliuramentReservaDto dto,
@@ -298,6 +300,7 @@ public class AgentController {
     }
 
     @GetMapping("/reserves/{id}/retornar")
+    @PreAuthorize("hasRole('ADMIN') or @vehicleSecurity.reservaEsDeLaSevaLocalitzacio(authentication, #id)")
     public String formRetornar(@PathVariable Long id, Model model) {
         Reserva r = reservaRepository.findById(id).orElseThrow();
 
@@ -317,6 +320,7 @@ public class AgentController {
     }
 
     @PostMapping("/reserves/{id}/retornar")
+    @PreAuthorize("hasRole('ADMIN') or @vehicleSecurity.reservaEsDeLaSevaLocalitzacio(authentication, #id)")
     public String guardarRetornar(
             @PathVariable Long id,
             @Valid @ModelAttribute("dto") RetornReservaDto dto,
