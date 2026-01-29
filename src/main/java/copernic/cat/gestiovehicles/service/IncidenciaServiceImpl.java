@@ -239,14 +239,14 @@ public class IncidenciaServiceImpl implements IncidenciaService {
      */
     @Override
     @Transactional
-    public Incidencia tancarIncidencia(Long idIncidencia, Double costFinal) {
+    public Incidencia tancarIncidencia(Long idIncidencia) {
 
         Incidencia inc = incidenciaRepository.findById(idIncidencia)
                 .orElseThrow(() -> new IllegalArgumentException("Incidència no trobada amb id: " + idIncidencia));
 
         // 1) cerrar en SQL
         inc.setEstat(EstatIncidencia.TANCADA);
-        inc.setCost(costFinal);
+        Double cost = inc.getCost();
         if (inc.getDataFi() == null) {
             inc.setDataFi(LocalDateTime.now());
         }

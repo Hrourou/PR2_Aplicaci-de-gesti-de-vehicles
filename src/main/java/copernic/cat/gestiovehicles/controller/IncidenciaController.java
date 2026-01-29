@@ -247,40 +247,34 @@ public class IncidenciaController {
     }
 
     @PostMapping("/tancar/{id}")
-    public String tancarIncidencia(
-            @PathVariable Long id,
-            @RequestParam(value = "costFinal", required = false) Double costFinal,
-            Principal principal
-    ) {
-        Incidencia incidencia = incidenciaRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Incidència no trobada"));
+public String tancarIncidencia(@PathVariable Long id, Principal principal) {
 
-        // Principal puede ser null en algunos flujos (por seguridad)
-        if (principal == null) {
-            return "redirect:/incidencies/list?error=NoAuth";
-        }
-
-        Usuaris usuari = usuariRepository.findByEmail(principal.getName());
-        if (usuari == null) {
-            return "redirect:/incidencies/list?error=NoUser";
-        }
-
-        // Authentication se obtiene del SecurityContext, no casteando Principal
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !auth.isAuthenticated()) {
-            return "redirect:/incidencies/list?error=NoAuth";
-        }
-
-        // Validación de permisos
-        if (!validarPermisGestio(usuari, incidencia.getVehicle(), auth)) {
-            return "redirect:/incidencies/list?error=NoPermisTancar";
-        }
-
-        // ✅ Llamar a la versión correcta del service (la que copia a Mongo)
-        incidenciaService.tancarIncidencia(id, costFinal);
-
-        return "redirect:/incidencies/list";
+    // (mantén tus checks de permisos si quieres, pero sin cost)
+    if (principal == null) {
+        return "redirect:/incidencies/list?error=NoAuth";
     }
+
+    Usuaris usuari = usuariRepository.findByEmail(principal.getName());
+    if (usuari == null) {
+        return "redirect:/incidencies/list?error=NoUser";
+    }
+
+    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+    if (auth == null || !auth.isAuthenticated()) {
+        return "redirect:/incidencies/list?error=NoAuth";
+    }
+
+    Incidencia incidencia = incidenciaRepository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Incidència no trobada"));
+
+    if (!validarPermisGestio(usuari, incidencia.getVehicle(), auth)) {
+        return "redirect:/incidencies/list?error=NoPermisTancar";
+    }
+
+    incidenciaService.tancarIncidencia(id);
+
+    return "redirect:/incidencies/list";
+}
 
     @GetMapping("/editar/{id}")
     public String mostrarFormEditar(@PathVariable Long id, Model model, Principal principal) {
