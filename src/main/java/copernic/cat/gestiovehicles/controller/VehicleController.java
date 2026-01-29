@@ -157,6 +157,7 @@ public class VehicleController {
     }
 
     // CREAR
+    // CREAR
     @PostMapping("/nou")
     public String crearVehicle(
             @Valid @ModelAttribute("vehicle") Vehicle vehicle,
@@ -166,54 +167,62 @@ public class VehicleController {
             Model model
     ) {
         Agent agent = getAgentAutenticat();
-        if (agent != null) {
+
+        // Si es agente, forzamos su localización
+        if (agent != null && agent.getLocalitzacio() != null) {
             localitzacioCodiPostal = agent.getLocalitzacio().getCodiPostal();
         }
 
+        // Validación localització
         if (localitzacioCodiPostal == null || localitzacioCodiPostal.isBlank()) {
             result.rejectValue("localitzacio", "NotNull", "La localització és obligatòria");
         }
 
+        // Validación min/max dies
+        if (vehicle.getMinDiesLloguer() != null && vehicle.getMaxDiesLloguer() != null
+                && vehicle.getMinDiesLloguer() > vehicle.getMaxDiesLloguer()) {
+            result.rejectValue("minDiesLloguer", "invalid",
+                    "Els dies mínims no poden ser més grans que els dies màxims");
+            result.rejectValue("maxDiesLloguer", "invalid",
+                    "Els dies màxims han de ser igual o més grans que els dies mínims");
+        }
+
+        // Si hay errores de validación -> volver al form con TODO cargado
         if (result.hasErrors()) {
-            model.addAttribute("mode", "create");
-            model.addAttribute("tipusVehicles", TipusVehicle.values());
-            if (agent != null) {
-                model.addAttribute("localitzacions", Collections.singletonList(agent.getLocalitzacio()));
-            } else {
-                model.addAttribute("localitzacions", localitzacioRepository.findAll());
-            }
+            carregarModelVehicleForm(model, agent);
             return "vehicle-form";
         }
 
-        vehicle.setMatricula(vehicle.getMatricula().toUpperCase());
+        // Normalizar matrícula (antes de comprobar si existe)
+        if (vehicle.getMatricula() != null) {
+            vehicle.setMatricula(vehicle.getMatricula().trim().toUpperCase());
+        }
 
+        // Matrícula repetida -> volver al form con TODO cargado
         if (vehicleRepository.existsById(vehicle.getMatricula())) {
-            model.addAttribute("mode", "create");
-            model.addAttribute("localitzacions", localitzacioRepository.findAll());
+            carregarModelVehicleForm(model, agent);
             model.addAttribute("errorMatricula", "La matrícula ja està registrada");
             return "vehicle-form";
         }
 
+        // Buscar localització
         Localitzacio loc = localitzacioRepository.findById(localitzacioCodiPostal)
                 .orElseThrow(() -> new IllegalArgumentException("Localització no trobada"));
 
+        // Comprobar capacidad
         long ocupats = vehicleRepository.countByLocalitzacio_CodiPostal(localitzacioCodiPostal);
         if (ocupats >= loc.getCapacitatVehicles()) {
-            model.addAttribute("mode", "create");
-            model.addAttribute("localitzacions", localitzacioRepository.findAll());
+            carregarModelVehicleForm(model, agent);
             model.addAttribute("errorLocalitzacio",
                     "Aquesta localització ja està plena (" + ocupats + "/" + loc.getCapacitatVehicles() + ")");
             return "vehicle-form";
         }
-        if (vehicle.getMinDiesLloguer() != null && vehicle.getMaxDiesLloguer() != null
-                && vehicle.getMinDiesLloguer() > vehicle.getMaxDiesLloguer()) {
-            result.rejectValue("minDiesLloguer", "invalid", "Els dies mínims no poden ser més grans que els dies màxims");
-            result.rejectValue("maxDiesLloguer", "invalid", "Els dies màxims han de ser igual o més grans que els dies mínims");
-        }
 
+        // Guardar
         vehicle.setLocalitzacio(loc);
         vehicleRepository.save(vehicle);
 
+        // Guardar foto opcional
         if (imageFile != null && !imageFile.isEmpty()) {
             try {
                 VehicleFoto foto = new VehicleFoto();
@@ -227,6 +236,19 @@ public class VehicleController {
         }
 
         return "redirect:/vehicles";
+    }
+
+    private void carregarModelVehicleForm(Model model, Agent agent) {
+        model.addAttribute("tipusVehicles", TipusVehicle.values());
+        model.addAttribute("mode", "create");
+
+        if (agent != null && agent.getLocalitzacio() != null) {
+            model.addAttribute("localitzacions", Collections.singletonList(agent.getLocalitzacio()));
+            model.addAttribute("isAgent", true);
+        } else {
+            model.addAttribute("localitzacions", localitzacioRepository.findAll());
+            model.addAttribute("isAgent", false);
+        }
     }
 
     // DETALLE
