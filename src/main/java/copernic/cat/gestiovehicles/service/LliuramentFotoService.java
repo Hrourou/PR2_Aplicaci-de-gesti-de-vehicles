@@ -5,15 +5,16 @@
 package copernic.cat.gestiovehicles.service;
 
 import com.mongodb.client.gridfs.model.GridFSFile;
+import java.io.InputStream;
 import org.bson.types.ObjectId;
-import org.springframework.data.mongodb.gridfs.GridFsResource;
-import org.springframework.data.mongodb.gridfs.GridFsTemplate;
+import org.springframework.core.io.Resource;
+
+import static org.springframework.data.mongodb.core.query.Criteria.where;
+import static org.springframework.data.mongodb.core.query.Query.query;
 import org.springframework.data.mongodb.gridfs.GridFsOperations;
+import org.springframework.data.mongodb.gridfs.GridFsTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.io.InputStream;
-
 
 /**
  *
@@ -43,15 +44,19 @@ public class LliuramentFotoService {
         }
     }
 
-    public GridFsResource obtenirFotoResource(String hexId) {
-        GridFSFile gf = gridFsTemplate.findOne(
-                org.springframework.data.mongodb.core.query.Query.query(
-                        org.springframework.data.mongodb.core.query.Criteria.where("_id").is(new ObjectId(hexId))
-                )
-        );
-        if (gf == null) {
-            return null;
-        }
-        return gridFsOperations.getResource(gf);
+    public GridFSFile trobarFitxerPerId(String fotoId) {
+        // GridFS guarda _id como ObjectId, y tú guardas hexString => conviértelo
+        ObjectId oid = new ObjectId(fotoId);
+        return gridFsTemplate.findOne(query(where("_id").is(oid)));
+    }
+
+    public Resource obtenirResource(GridFSFile file) {
+        return gridFsOperations.getResource(file);
+    }
+
+    public String obtenirContentType(GridFSFile file) {
+        // Como tú lo guardas en store(..., contentType), normalmente viene aquí:
+        String ct = (file.getMetadata() != null) ? file.getMetadata().getString("_contentType") : null;
+        return (ct != null && !ct.isBlank()) ? ct : "image/jpeg";
     }
 }

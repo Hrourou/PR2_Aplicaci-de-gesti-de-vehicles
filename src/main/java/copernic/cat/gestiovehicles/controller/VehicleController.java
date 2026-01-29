@@ -16,6 +16,7 @@ import copernic.cat.gestiovehicles.repository.VehicleFotoRepository;
 import copernic.cat.gestiovehicles.repository.VehicleRepository;
 import jakarta.validation.Valid;
 import java.util.Collections;
+import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -76,19 +77,55 @@ public class VehicleController {
 
     // LISTA
     @GetMapping
-    public String llistarVehicles(Model model) {
-        model.addAttribute("vehicles", vehicleRepository.findAll());
+    public String llistarVehicles(
+            @RequestParam(required = false) String modelFiltre,
+            @RequestParam(required = false) java.math.BigDecimal preuMax,
+            @RequestParam(required = false) String localitzacio,
+            Model model
+    ) {
 
-        // Obtener localitzacio del agent autenticado (si existe)
+        // 1) Base: todos los vehículos
+        List<Vehicle> vehicles = vehicleRepository.findAll();
+
+        // 2) Filtro por modelo (contiene)
+        if (modelFiltre != null && !modelFiltre.isBlank()) {
+            String txt = modelFiltre.trim().toLowerCase();
+            vehicles = vehicles.stream()
+                    .filter(v -> v.getModel() != null && v.getModel().toLowerCase().contains(txt))
+                    .toList();
+        }
+
+        // 3) Filtro por precio máximo
+        if (preuMax != null) {
+            vehicles = vehicles.stream()
+                    .filter(v -> v.getPreuDia() != null && v.getPreuDia().compareTo(preuMax) <= 0)
+                    .toList();
+        }
+
+        // 4) Filtro por localización (codiPostal)
+        if (localitzacio != null && !localitzacio.isBlank()) {
+            String cp = localitzacio.trim();
+            vehicles = vehicles.stream()
+                    .filter(v -> v.getLocalitzacio() != null
+                    && cp.equals(v.getLocalitzacio().getCodiPostal()))
+                    .toList();
+        }
+
+        // 5) Guardar resultado
+        model.addAttribute("vehicles", vehicles);
+
+        // ✅ para llenar el select del filtro de localización
+        model.addAttribute("localitzacions", localitzacioRepository.findAll());
+
+        // --- TU PARTE: Obtener localitzacio del agent autenticado ---
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken)) {
-            String username = auth.getName(); // suele ser el email
+            String username = auth.getName();
             Usuaris usuari = usuariRepository.findByEmail(username);
             if (usuari instanceof Agent) {
                 Agent agent = (Agent) usuari;
                 Localitzacio loc = agent.getLocalitzacio();
                 if (loc != null) {
-                    // usamos codiPostal como id de la localitzacio (String)
                     model.addAttribute("agentLocalitzacioId", loc.getCodiPostal());
                 }
             }

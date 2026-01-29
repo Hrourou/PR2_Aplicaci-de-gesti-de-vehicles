@@ -1,5 +1,6 @@
 package copernic.cat.gestiovehicles.controller;
 
+import com.mongodb.client.gridfs.model.GridFSFile;
 import copernic.cat.gestiovehicles.dto.LliuramentReservaDto;
 import copernic.cat.gestiovehicles.dto.RetornReservaDto;
 import copernic.cat.gestiovehicles.model.Agent;
@@ -10,6 +11,7 @@ import copernic.cat.gestiovehicles.model.Usuaris;
 import copernic.cat.gestiovehicles.repository.LocalitzacioRepository;
 import copernic.cat.gestiovehicles.repository.ReservaRepository;
 import copernic.cat.gestiovehicles.service.AgentService;
+import copernic.cat.gestiovehicles.service.LliuramentFotoService;
 import copernic.cat.gestiovehicles.service.ReservaService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -17,6 +19,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import org.springframework.core.io.Resource;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -28,14 +33,17 @@ public class AgentController {
     private final LocalitzacioRepository localitzacioRepository;
     private final ReservaRepository reservaRepository;
     private final ReservaService reservaService;
+    private final LliuramentFotoService lliuramentFotoService;
 
     public AgentController(AgentService agentService,
             LocalitzacioRepository localitzacioRepository, ReservaRepository reservaRepository,
-            ReservaService reservaService) {
+            ReservaService reservaService,
+            LliuramentFotoService lliuramentFotoService) {
         this.agentService = agentService;
         this.localitzacioRepository = localitzacioRepository;
         this.reservaRepository = reservaRepository;
         this.reservaService = reservaService;
+        this.lliuramentFotoService = lliuramentFotoService;
 
     }
 
@@ -47,45 +55,43 @@ public class AgentController {
     }
 
     // ====== ALTA (GUARDAR) ======
-@PostMapping("/guardar")
-public String guardar(
-        @Valid @ModelAttribute("agent") Agent agent,
-        BindingResult result,
-        Model model
-) {
+    @PostMapping("/guardar")
+    public String guardar(
+            @Valid @ModelAttribute("agent") Agent agent,
+            BindingResult result,
+            Model model
+    ) {
 
-    if (agent.getDni() != null) {
-        agent.setDni(agent.getDni().trim().toUpperCase());
-    }
-
-    agent.setRol(Usuaris.Rol.AGENT);
-    agent.setLocalitzacio(null);
-
-    try {
-        agentService.crear(agent);
-
-    } catch (IllegalArgumentException e) {
-
-        switch (e.getMessage()) {
-            case "dni_existe" ->
-                result.rejectValue("dni", "dni.exists", "Aquest DNI ja existeix");
-
-            case "email_existe" ->
-                result.rejectValue("email", "email.exists", "Aquest email ja existeix");
-
-            case "password_corta" ->
-                result.rejectValue("password", "password.short",
-                        "La contrasenya ha de tenir mínim 8 caràcters");
+        if (agent.getDni() != null) {
+            agent.setDni(agent.getDni().trim().toUpperCase());
         }
 
-        model.addAttribute("agent", agent);
-        return "agent/alta";
+        agent.setRol(Usuaris.Rol.AGENT);
+        agent.setLocalitzacio(null);
+
+        try {
+            agentService.crear(agent);
+
+        } catch (IllegalArgumentException e) {
+
+            switch (e.getMessage()) {
+                case "dni_existe" ->
+                    result.rejectValue("dni", "dni.exists", "Aquest DNI ja existeix");
+
+                case "email_existe" ->
+                    result.rejectValue("email", "email.exists", "Aquest email ja existeix");
+
+                case "password_corta" ->
+                    result.rejectValue("password", "password.short",
+                            "La contrasenya ha de tenir mínim 8 caràcters");
+            }
+
+            model.addAttribute("agent", agent);
+            return "agent/alta";
+        }
+
+        return "redirect:/agents/llista";
     }
-
-    return "redirect:/agents/llista";
-}
-
-
 
     // ====== LISTA ======
     @GetMapping("/llista")
@@ -105,7 +111,6 @@ public String guardar(
         return "redirect:/agents/llista";
     }
 
-
     // ====== MODIFICAR ======
     @GetMapping("/modificar/{dni}")
     public String formulariModificar(@PathVariable String dni, Model model) {
@@ -118,7 +123,6 @@ public String guardar(
         return "agent/modificar";
     }
 
-
     // ====== ACTUALITZAR ======
     @PostMapping("/actualitzar")
     public String actualitzar(
@@ -127,50 +131,49 @@ public String guardar(
             Model model
     ) {
 
-    String dni = agentForm.getDni() == null
-            ? null
-            : agentForm.getDni().trim().toUpperCase();
+        String dni = agentForm.getDni() == null
+                ? null
+                : agentForm.getDni().trim().toUpperCase();
 
-    if (dni == null || dni.isBlank()) {
-        return "redirect:/agents/llista";
-    }
+        if (dni == null || dni.isBlank()) {
+            return "redirect:/agents/llista";
+        }
 
-    Agent agentBD = agentService.trobarPerDni(dni);
-    if (agentBD == null) {
-        return "redirect:/agents/llista";
-    }
+        Agent agentBD = agentService.trobarPerDni(dni);
+        if (agentBD == null) {
+            return "redirect:/agents/llista";
+        }
 
-    //  EMAIL DUPLICADO (solo si cambia)
-    if (agentService.existeEmailDeOtro(agentForm.getEmail(), dni)) {
+        //  EMAIL DUPLICADO (solo si cambia)
+        if (agentService.existeEmailDeOtro(agentForm.getEmail(), dni)) {
 
-    result.rejectValue("email", "email.exists", "Aquest email ja existeix");
-    model.addAttribute("agent", agentForm);
-    return "agent/modificar";
-    }
-
-
-    //  PASSWORD opcional
-    if (agentForm.getPassword() != null && !agentForm.getPassword().isBlank()) {
-        if (agentForm.getPassword().length() < 8) {
-            result.rejectValue("password", "password.short",
-                    "La contrasenya ha de tenir mínim 8 caràcters");
+            result.rejectValue("email", "email.exists", "Aquest email ja existeix");
             model.addAttribute("agent", agentForm);
             return "agent/modificar";
         }
 
-        agentBD.setPassword(agentService.encodePassword(agentForm.getPassword()));
+        //  PASSWORD opcional
+        if (agentForm.getPassword() != null && !agentForm.getPassword().isBlank()) {
+            if (agentForm.getPassword().length() < 8) {
+                result.rejectValue("password", "password.short",
+                        "La contrasenya ha de tenir mínim 8 caràcters");
+                model.addAttribute("agent", agentForm);
+                return "agent/modificar";
+            }
+
+            agentBD.setPassword(agentService.encodePassword(agentForm.getPassword()));
+        }
+
+        // Campos editables
+        agentBD.setNom(agentForm.getNom());
+        agentBD.setCognom(agentForm.getCognom());
+        agentBD.setAdreca(agentForm.getAdreca());
+        agentBD.setEmail(agentForm.getEmail());
+
+        agentService.actualitzar(agentBD);
+
+        return "redirect:/agents/llista";
     }
-
-    // Campos editables
-    agentBD.setNom(agentForm.getNom());
-    agentBD.setCognom(agentForm.getCognom());
-    agentBD.setAdreca(agentForm.getAdreca());
-    agentBD.setEmail(agentForm.getEmail());
-
-    agentService.actualitzar(agentBD);
-
-    return "redirect:/agents/llista";
-}
 
     // ====== CONSULTAR ======
     @GetMapping("/consultar/{dni}")
@@ -347,6 +350,28 @@ public String guardar(
         reservaService.retornarReserva(id, dto);
 
         return "redirect:/agents/retorn?ok";
+    }
+
+    @GetMapping("/reserves/foto-lliurament/{fotoId}")
+    @ResponseBody
+    public ResponseEntity<Resource> veureFotoLliurament(@PathVariable String fotoId) {
+        GridFSFile file;
+        try {
+            file = lliuramentFotoService.trobarFitxerPerId(fotoId);
+        } catch (Exception e) {
+            return ResponseEntity.notFound().build();
+        }
+
+        if (file == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Resource res = lliuramentFotoService.obtenirResource(file);
+        String contentType = lliuramentFotoService.obtenirContentType(file);
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(contentType))
+                .body(res);
     }
 
 }
